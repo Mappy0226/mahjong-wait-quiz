@@ -19,6 +19,7 @@ COUNTDOWN_DURATION = 3.0
 QUESTION_DURATION = 30.0
 CUTIN_DURATION = 0.70
 ANSWER_DURATION = 10.0
+RESULT_AUTO_ADVANCE_DURATION = 10.0
 DEFAULT_TARGET_SCORE = 5
 PLAYER_SLOTS = ("P1", "P2", "P3")
 ROOM_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 紛らわしい文字(0,O,1,I)を除外
@@ -182,7 +183,7 @@ class BattleRoom:
             if token != self.round_token or self.phase != "question":
                 return
             self.question_remaining_sec = 0.0
-            self.finish_round("時間切れ！（30秒）")
+            await self.finish_round("時間切れ！（30秒）")
             await self.broadcast()
 
     async def handle_buzz(self, pid: str):
@@ -222,9 +223,9 @@ class BattleRoom:
         if actual == self.waits:
             self.scores[pid] = self.scores.get(pid, 0) + 1
             if self.scores[pid] >= self.target_score:
-                self.finish_round(f"{pid} 正解！ +1点（規定点到達！）", pending_winner=pid)
+                await self.finish_round(f"{pid} 正解！ +1点（規定点到達！）", pending_winner=pid)
             else:
-                self.finish_round(f"{pid} 正解！ +1点")
+                await self.finish_round(f"{pid} 正解！ +1点")
             await self.broadcast()
         else:
             if pid not in self.failed:
@@ -234,10 +235,10 @@ class BattleRoom:
     async def _after_failed(self, pid: str | None, reason: str):
         alive = sorted(self.players.keys())
         if alive and all(p in self.failed for p in alive):
-            self.finish_round("全員不正解！" if reason == "不正解" else f"{pid} 時間切れ！全員回答終了")
+            await self.finish_round("全員不正解！" if reason == "不正解" else f"{pid} 時間切れ！全員回答終了")
             await self.broadcast()
         elif self.question_remaining_sec <= 0.0:
-            self.finish_round(f"{pid} {reason}！時間切れ")
+            await self.finish_round(f"{pid} {reason}！時間切れ")
             await self.broadcast()
         else:
             rem = self.question_remaining_sec
@@ -247,7 +248,28 @@ class BattleRoom:
             self._schedule_timer(rem, self._on_question_timeout)
             await self.broadcast()
 
-    def finish_round(self, msg: str, pending_winner: str | None = None):
+    async def _on_result_timeout(self, token: int, duration: float):
+        await asyncio.sleep(duration)
+        async with self.lock:
+            if token != self.round_token or self.phase != "result" or self.mode != "public":
+                return
+            await self.advance_from_result()
+
+    async def advance_from_result(self):
+        if self.phase != "result":
+            return
+        if self.pending_winner:
+            w = self.pending_winner
+            self.pending_winner = None
+            self.winner = w
+            self.phase = "gameover"
+            self.phase_deadline_ms = 0.0
+            self.message = f"優勝は {w}！（{self.scores.get(w, 0)}点）"
+            await self.broadcast()
+        else:
+            await self.start_countdown("次の問題まで…", reroll_suit=True)
+
+    async def finish_round(self, msg: str, pending_winner: str | None = None):
         if self.timer_task and not self.timer_task.done():
             self.timer_task.cancel()
         self.round_token += 1
@@ -256,8 +278,13 @@ class BattleRoom:
         self.pending_winner = pending_winner
         self.phase = "result"
         waits_str = ", ".join(f"{n}{self.suffix}" for n in self.waits)
-        guide = "ホストが「結果発表へ」を押すと優勝画面へ進みます" if pending_winner else "ホストが「次へ」を押すと進みます"
+        if self.mode == "public":
+            guide = f"{int(RESULT_AUTO_ADVANCE_DURATION)}秒後に自動で進みます"
+        else:
+            guide = "ホストが「結果発表へ」を押すと優勝画面へ進みます" if pending_winner else "ホストが「次へ」を押すと進みます"
         self.message = f"{msg}  正解: [{waits_str}]（{guide}）"
+        if self.mode == "public":
+            self._schedule_timer(RESULT_AUTO_ADVANCE_DURATION, self._on_result_timeout)
 
 
 # 物理的に分離した部屋管理（オンライン対戦とフレンド戦は絶対に混ざらない）
@@ -388,15 +415,9 @@ async def _run_room_ws(
                         await room.start_countdown(msg, reroll_suit=room.phase == "gameover")
                 elif action == "next_round" and pid == "P1":
                     if room.phase == "result":
-                        if room.pending_winner:
-                            w = room.pending_winner
-                            room.pending_winner = None
-                            room.winner = w
-                            room.phase = "gameover"
-                            room.message = f"優勝は {w}！（{room.scores.get(w, 0)}点）"
-                            await room.broadcast()
-                        else:
-                            await room.start_countdown("次の問題まで…", reroll_suit=True)
+                        if room.timer_task and not room.timer_task.done():
+                            room.timer_task.cancel()
+                        await room.advance_from_result()
                 elif action == "buzz":
                     await room.handle_buzz(pid)
                 elif action == "answer":
