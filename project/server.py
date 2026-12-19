@@ -1,6 +1,8 @@
 import asyncio
 from dataclasses import dataclass, field
 from pathlib import Path
+import secrets
+import time
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -19,6 +21,7 @@ CUTIN_DURATION = 0.70
 ANSWER_DURATION = 10.0
 DEFAULT_TARGET_SCORE = 5
 PLAYER_SLOTS = ("P1", "P2", "P3")
+ROOM_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 紛らわしい文字(0,O,1,I)を除外
 
 app = FastAPI(title="Mahjong Wait Quiz")
 
@@ -40,6 +43,17 @@ class CheckRequest(BaseModel):
     selected: list[int]
 
 
+class CreatePrivateRoomRequest(BaseModel):
+    target_score: int = DEFAULT_TARGET_SCORE
+
+
+def _generate_room_id(existing: dict[str, "BattleRoom"], length: int = 6) -> str:
+    while True:
+        code = "".join(secrets.choice(ROOM_ID_ALPHABET) for _ in range(length))
+        if code not in existing:
+            return code
+
+
 def build_question_payload(suit: str | None = None) -> dict:
     chosen_suit, hand, waits = generate_question(suit)
     return {
@@ -54,7 +68,9 @@ def build_question_payload(suit: str | None = None) -> dict:
 @dataclass
 class BattleRoom:
     room_id: str
+    mode: str = "private"  # "public" | "private"
     target_score: int = DEFAULT_TARGET_SCORE
+    created_at: float = field(default_factory=time.time)
     players: dict[str, WebSocket] = field(default_factory=dict)
     scores: dict[str, int] = field(default_factory=dict)
     failed: list[str] = field(default_factory=list)
@@ -85,6 +101,7 @@ class BattleRoom:
         return {
             "type": "state",
             "room_id": self.room_id,
+            "mode": self.mode,
             "phase": self.phase,
             "players": sorted(self.players.keys()),
             "scores": {pid: self.scores.get(pid, 0) for pid in sorted(self.scores.keys())},
@@ -243,7 +260,9 @@ class BattleRoom:
         self.message = f"{msg}  正解: [{waits_str}]（{guide}）"
 
 
-ROOMS: dict[str, BattleRoom] = {}
+# 物理的に分離した部屋管理（オンライン対戦とフレンド戦は絶対に混ざらない）
+PUBLIC_ROOMS: dict[str, BattleRoom] = {}
+PRIVATE_ROOMS: dict[str, BattleRoom] = {}
 
 
 @app.get("/")
@@ -275,10 +294,63 @@ def api_check(req: CheckRequest):
     return {"correct": actual == expected, "waits": expected}
 
 
-@app.websocket("/ws/{room_id}")
-async def ws_battle(websocket: WebSocket, room_id: str):
+@app.post("/api/rooms/private")
+def create_private_room(req: CreatePrivateRoomRequest):
+    target_score = max(1, min(20, int(req.target_score)))
+    room_id = _generate_room_id(PRIVATE_ROOMS, length=6)
+    PRIVATE_ROOMS[room_id] = BattleRoom(
+        room_id=room_id,
+        mode="private",
+        target_score=target_score,
+    )
+    return {"room_id": room_id, "mode": "private", "target_score": target_score}
+
+
+@app.get("/api/rooms/public")
+def list_public_rooms():
+    rooms = []
+    for rid, room in PUBLIC_ROOMS.items():
+        if room.phase == "lobby" and len(room.players) < len(PLAYER_SLOTS):
+            rooms.append({
+                "room_id": rid,
+                "players": len(room.players),
+                "max_players": len(PLAYER_SLOTS),
+                "target_score": room.target_score,
+            })
+    return {"rooms": rooms}
+
+
+@app.post("/api/rooms/public/join")
+def join_or_create_public_room(target_score: int = DEFAULT_TARGET_SCORE):
+    for rid, room in PUBLIC_ROOMS.items():
+        if room.phase == "lobby" and len(room.players) < len(PLAYER_SLOTS):
+            return {"room_id": rid, "mode": "public", "created": False}
+    room_id = _generate_room_id(PUBLIC_ROOMS, length=6)
+    PUBLIC_ROOMS[room_id] = BattleRoom(
+        room_id=room_id,
+        mode="public",
+        target_score=max(1, min(20, int(target_score))),
+    )
+    return {"room_id": room_id, "mode": "public", "created": True}
+
+
+async def _run_room_ws(
+    websocket: WebSocket,
+    rooms: dict[str, BattleRoom],
+    room_id: str,
+    mode: str,
+):
+    room = rooms.get(room_id)
+    if room is None:
+        await websocket.accept()
+        await websocket.send_json({
+            "type": "error",
+            "message": "部屋が存在しないか、すでに終了しています。",
+        })
+        await websocket.close()
+        return
+
     await websocket.accept()
-    room = ROOMS.setdefault(room_id, BattleRoom(room_id=room_id))
 
     async with room.lock:
         active = [pid for pid in PLAYER_SLOTS if pid in room.players]
@@ -296,6 +368,7 @@ async def ws_battle(websocket: WebSocket, room_id: str):
         "player": pid,
         "is_host": is_host,
         "room_id": room_id,
+        "mode": mode,
     })
 
     async with room.lock:
@@ -334,9 +407,19 @@ async def ws_battle(websocket: WebSocket, room_id: str):
                 room.timer_task.cancel()
             room.round_token += 1
             if not room.players:
-                ROOMS.pop(room_id, None)
+                rooms.pop(room_id, None)
             else:
                 room.phase = "lobby"
                 room.buzzer = None
                 room.message = f"{pid} が切断しました。再入室を待っています。"
                 await room.broadcast()
+
+
+@app.websocket("/ws/public/{room_id}")
+async def ws_public(websocket: WebSocket, room_id: str):
+    await _run_room_ws(websocket, PUBLIC_ROOMS, room_id.upper(), "public")
+
+
+@app.websocket("/ws/private/{room_id}")
+async def ws_private(websocket: WebSocket, room_id: str):
+    await _run_room_ws(websocket, PRIVATE_ROOMS, room_id.upper(), "private")
