@@ -16,6 +16,7 @@ STATIC_DIR = BASE_DIR / "static"
 ASSETS_DIR = BASE_DIR / "assets"
 
 COUNTDOWN_DURATION = 3.0
+PUBLIC_AUTO_START_COUNTDOWN = 5.0
 QUESTION_DURATION = 30.0
 CUTIN_DURATION = 0.70
 ANSWER_DURATION = 10.0
@@ -143,7 +144,7 @@ class BattleRoom:
         self.phase_deadline_ms = loop.time() * 1000.0 + duration * 1000.0
         self.timer_task = asyncio.create_task(coro_factory(token, duration))
 
-    async def start_countdown(self, msg: str, reroll_suit: bool = True):
+    async def start_countdown(self, msg: str, reroll_suit: bool = True, duration: float = COUNTDOWN_DURATION):
         if reroll_suit:
             self.suit = None
         self.phase = "countdown"
@@ -155,11 +156,11 @@ class BattleRoom:
         self.winner = None
         self.question_remaining_sec = QUESTION_DURATION
         self.message = msg
-        self._schedule_timer(COUNTDOWN_DURATION, self._on_countdown_end)
+        self._schedule_timer(duration, self._on_countdown_end)
         await self.broadcast()
 
-    async def _on_countdown_end(self, token: int, _duration: float):
-        await asyncio.sleep(COUNTDOWN_DURATION)
+    async def _on_countdown_end(self, token: int, duration: float):
+        await asyncio.sleep(duration)
         async with self.lock:
             if token != self.round_token or self.phase != "countdown":
                 return
@@ -267,7 +268,7 @@ class BattleRoom:
             self.message = f"優勝は {w}！（{self.scores.get(w, 0)}点）"
             await self.broadcast()
         else:
-            await self.start_countdown("次の問題まで…", reroll_suit=True)
+            await self.start_countdown("次の問題まで…", reroll_suit=True, duration=COUNTDOWN_DURATION)
 
     async def finish_round(self, msg: str, pending_winner: str | None = None):
         if self.timer_task and not self.timer_task.done():
@@ -401,6 +402,13 @@ async def _run_room_ws(
 
     async with room.lock:
         await room.broadcast()
+        if mode == "public" and room.phase == "lobby" and len(room.players) == len(PLAYER_SLOTS):
+            room.scores = {k: 0 for k in room.players}
+            await room.start_countdown(
+                f"3人揃いました！{int(PUBLIC_AUTO_START_COUNTDOWN)}秒後に自動スタートします！",
+                reroll_suit=True,
+                duration=PUBLIC_AUTO_START_COUNTDOWN,
+            )
 
     try:
         while True:
@@ -408,12 +416,12 @@ async def _run_room_ws(
             action = data.get("type")
 
             async with room.lock:
-                if action == "start_game" and pid == "P1":
+                if action == "start_game" and pid == "P1" and mode != "public":
                     if room.phase in ("lobby", "gameover"):
                         room.scores = {k: 0 for k in room.players}
                         msg = "ゲーム開始！" if room.phase == "lobby" else "再戦スタート！"
-                        await room.start_countdown(msg, reroll_suit=room.phase == "gameover")
-                elif action == "next_round" and pid == "P1":
+                        await room.start_countdown(msg, reroll_suit=room.phase == "gameover", duration=COUNTDOWN_DURATION)
+                elif action == "next_round" and pid == "P1" and mode != "public":
                     if room.phase == "result":
                         if room.timer_task and not room.timer_task.done():
                             room.timer_task.cancel()
