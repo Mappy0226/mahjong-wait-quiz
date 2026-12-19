@@ -316,12 +316,13 @@ def list_public_rooms():
                 "players": len(room.players),
                 "max_players": len(PLAYER_SLOTS),
                 "target_score": room.target_score,
+                "phase": room.phase,
             })
     return {"rooms": rooms}
 
 
 @app.post("/api/rooms/public/join")
-def join_or_create_public_room(target_score: int = DEFAULT_TARGET_SCORE):
+def join_or_create_public_room():
     for rid, room in PUBLIC_ROOMS.items():
         if room.phase == "lobby" and len(room.players) < len(PLAYER_SLOTS):
             return {"room_id": rid, "mode": "public", "created": False}
@@ -329,7 +330,7 @@ def join_or_create_public_room(target_score: int = DEFAULT_TARGET_SCORE):
     PUBLIC_ROOMS[room_id] = BattleRoom(
         room_id=room_id,
         mode="public",
-        target_score=max(1, min(20, int(target_score))),
+        target_score=DEFAULT_TARGET_SCORE,
     )
     return {"room_id": room_id, "mode": "public", "created": True}
 
@@ -423,3 +424,6 @@ async def ws_public(websocket: WebSocket, room_id: str):
 @app.websocket("/ws/private/{room_id}")
 async def ws_private(websocket: WebSocket, room_id: str):
     await _run_room_ws(websocket, PRIVATE_ROOMS, room_id.upper(), "private")
+```[cite: 3]
+
+FastAPI側は余計なクエリ引数も無視するため、フロント側が `/api/rooms/public/join?target_score=5` を送っても、引数なしで送ってもそのまま動きます。
