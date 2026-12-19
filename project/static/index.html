@@ -284,14 +284,12 @@
           <div id="private-created-info" style="font-size:0.82rem;color:var(--accent);"></div>
         </div>
 
-        <!-- 3. オンライン対戦（クイック参加・公開部屋一覧） -->
+        <!-- 3. オンライン対戦（5点先取固定） -->
         <div class="mode-card">
           <h2>3. オンライン対戦</h2>
-          <p>公開ルーム（<code>PUBLIC_ROOMS</code>）でマッチング。空き部屋に入るか新規作成します。</p>
+          <p>公開ルーム（<code>PUBLIC_ROOMS</code>）でマッチング。ルールは<strong>5点先取固定</strong>です。</p>
           <div class="field-row">
-            <label for="public-target-score">目標点</label>
-            <input id="public-target-score" type="number" min="1" max="20" value="5" style="width:74px;">
-            <button class="btn btn-danger" id="quick-public-btn" type="button">クイック参加</button>
+            <button class="btn btn-danger" id="quick-public-btn" type="button" style="flex:1;">クイック参加（5点先取）</button>
             <button class="btn" id="refresh-public-btn" type="button">更新</button>
           </div>
           <div class="room-list" id="public-room-list">
@@ -472,14 +470,13 @@
           const rid = String(r.room_id || r.id || "");
           const count = r.players_count ?? (Array.isArray(r.players) ? r.players.length : 0);
           const maxP = r.max_players ?? 3;
-          const target = r.target_score ?? 5;
           const phase = r.phase || "lobby";
           const item = document.createElement("div");
           item.className = "room-item";
           item.innerHTML = `
             <div class="room-meta">
               <strong>部屋 ${rid}</strong>
-              <span>${count}/${maxP}人 ・ ${target}点先取 ・ ${phase}</span>
+              <span>${count}/${maxP}人 ・ 5点先取 ・ ${phase}</span>
             </div>
           `;
           const joinBtn = document.createElement("button");
@@ -713,9 +710,8 @@
     };
 
     document.getElementById("quick-public-btn").onclick = async () => {
-      const targetScore = Math.max(1, Math.min(20, Number(document.getElementById("public-target-score").value || 5)));
       try {
-        const res = await fetch(`/api/rooms/public/join?target_score=${encodeURIComponent(targetScore)}`, {
+        const res = await fetch("/api/rooms/public/join?target_score=5", {
           method: "POST",
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -731,7 +727,14 @@
 
     // ソロ・対戦操作
     document.getElementById("solo-submit").onclick = async () => {
-      if (!current || selected.size === 0) return;
+      if (!current) {
+        document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。";
+        return;
+      }
+      if (selected.size === 0) {
+        document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。";
+        return;
+      }
       const r = await fetch("/api/check", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
