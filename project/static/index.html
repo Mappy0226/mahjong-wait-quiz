@@ -105,27 +105,6 @@
       color: #fff;
       font-weight: 600;
     }
-    .room-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      max-height: 190px;
-      overflow-y: auto;
-    }
-    .room-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.32);
-      border: 1px solid rgba(255,255,255,0.1);
-      font-size: 0.85rem;
-    }
-    .room-meta { display: flex; flex-direction: column; gap: 2px; }
-    .room-meta strong { color: var(--accent); }
-    .room-meta span { font-size: 0.78rem; color: rgba(255,255,255,0.78); }
 
     /* HUD */
     .hud-row {
@@ -278,23 +257,18 @@
             <button class="btn btn-green" id="create-private-btn" type="button">部屋を作成</button>
           </div>
           <div class="field-row">
-            <input id="private-room-id" type="text" maxlength="6" placeholder="1~6桁ID（例: A1B2C3）" style="flex:1;min-width:130px;text-transform:uppercase;">
+            <input id="private-room-id" type="text" maxlength="6" placeholder="部屋ID（1〜6桁・例: A1B2C3）" style="flex:1;min-width:130px;text-transform:uppercase;">
             <button class="btn btn-accent" id="join-private-btn" type="button">IDで参加</button>
           </div>
           <div id="private-created-info" style="font-size:0.82rem;color:var(--accent);"></div>
         </div>
 
-        <!-- 3. オンライン対戦（5点先取固定） -->
+        <!-- 3. オンライン対戦（クイック参加・5点先取・3人で自動開始） -->
         <div class="mode-card">
           <h2>3. オンライン対戦</h2>
-          <p>公開ルーム（<code>PUBLIC_ROOMS</code>）でマッチング。ルールは<strong>5点先取固定</strong>です。</p>
-          <div class="field-row">
-            <button class="btn btn-danger" id="quick-public-btn" type="button" style="flex:1;">クイック参加（5点先取）</button>
-            <button class="btn" id="refresh-public-btn" type="button">更新</button>
-          </div>
-          <div class="room-list" id="public-room-list">
-            <div class="room-item"><span>公開部屋を読み込み中…</span></div>
-          </div>
+          <p>クイック参加で自動マッチング。<strong>5点先取固定</strong>、3人揃ったら5秒カウントダウン後に自動開始し、結果後は10秒で次へ進みます。</p>
+          <button class="btn btn-danger" id="quick-public-btn" type="button">クイック参加</button>
+          <div id="public-match-status" style="font-size:0.82rem;color:rgba(255,255,255,0.82);">待機中</div>
         </div>
       </div>
     </section>
@@ -360,7 +334,6 @@
     let state = null;
     let localRemaining = 0;
     let lastCutinToken = -1;
-    let publicPollTimer = null;
 
     const tileSrc = (suit, n) => `/tiles/${PREFIX[suit]}${n}.png`;
 
@@ -426,71 +399,16 @@
       document.getElementById("game-area").style.display = "none";
       document.getElementById("back-lobby-btn").style.display = "none";
       document.getElementById("conn-pill").textContent = "モード選択中";
-      fetchPublicRooms();
-      startPublicPolling();
+      document.getElementById("public-match-status").textContent = "待機中";
     }
 
     function enterGameArea(nextMode, pillText) {
       mode = nextMode;
-      stopPublicPolling();
       document.getElementById("lobby-panel").style.display = "none";
       document.getElementById("game-area").style.display = "";
       document.getElementById("back-lobby-btn").style.display = "";
       document.getElementById("conn-pill").textContent = pillText;
       document.getElementById("victory-card").classList.remove("show");
-    }
-
-    function startPublicPolling() {
-      stopPublicPolling();
-      publicPollTimer = setInterval(() => {
-        if (mode === "lobby") fetchPublicRooms();
-      }, 5000);
-    }
-
-    function stopPublicPolling() {
-      if (publicPollTimer) {
-        clearInterval(publicPollTimer);
-        publicPollTimer = null;
-      }
-    }
-
-    async function fetchPublicRooms() {
-      const listEl = document.getElementById("public-room-list");
-      try {
-        const res = await fetch("/api/rooms/public");
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const rooms = Array.isArray(data) ? data : (data.rooms || []);
-        if (!rooms.length) {
-          listEl.innerHTML = `<div class="room-item"><span>現在、公開部屋はありません。「クイック参加」で新規作成できます。</span></div>`;
-          return;
-        }
-        listEl.innerHTML = "";
-        for (const r of rooms) {
-          const rid = String(r.room_id || r.id || "");
-          const count = r.players_count ?? (Array.isArray(r.players) ? r.players.length : 0);
-          const maxP = r.max_players ?? 3;
-          const phase = r.phase || "lobby";
-          const item = document.createElement("div");
-          item.className = "room-item";
-          item.innerHTML = `
-            <div class="room-meta">
-              <strong>部屋 ${rid}</strong>
-              <span>${count}/${maxP}人 ・ 5点先取 ・ ${phase}</span>
-            </div>
-          `;
-          const joinBtn = document.createElement("button");
-          joinBtn.type = "button";
-          joinBtn.className = "btn btn-green";
-          joinBtn.textContent = "参加";
-          joinBtn.disabled = count >= maxP;
-          joinBtn.onclick = () => connectBattleSocket("public", rid);
-          item.appendChild(joinBtn);
-          listEl.appendChild(item);
-        }
-      } catch (_) {
-        listEl.innerHTML = `<div class="room-item"><span>公開部屋一覧を取得できませんでした。</span></div>`;
-      }
     }
 
     async function loadSolo() {
@@ -565,10 +483,11 @@
     }
 
     function syncBattleBtns() {
+      const hostBtn = document.getElementById("host-btn");
       if (!state || !ws || ws.readyState !== WebSocket.OPEN) {
         document.getElementById("buzz-btn").disabled = true;
         document.getElementById("submit-btn").disabled = true;
-        document.getElementById("host-btn").style.display = "none";
+        hostBtn.style.display = "none";
         return;
       }
       const failed = state.failed || [];
@@ -576,7 +495,13 @@
       const canAns = state.phase === "answering" && myId === state.buzzer;
       document.getElementById("buzz-btn").disabled = !canBuzz;
       document.getElementById("submit-btn").disabled = !(canAns && selected.size > 0);
-      const hostBtn = document.getElementById("host-btn");
+
+      // オンライン対戦は自動進行・自動開始のためホスト手動ボタンは非表示
+      if (state.mode === "public") {
+        hostBtn.style.display = "none";
+        return;
+      }
+
       if (isHost && (state.phase === "lobby" || state.phase === "gameover")) {
         hostBtn.style.display = "";
         hostBtn.textContent = state.phase === "lobby" ? "ゲーム開始" : "もう一度対戦";
@@ -591,10 +516,11 @@
     function renderTimerOnly() {
       if (!state) return;
       const el = document.getElementById("timer-box");
-      if (state.phase === "countdown") el.textContent = `次の問題まで ${Math.max(1, Math.ceil(localRemaining))}秒`;
+      if (state.phase === "countdown") el.textContent = `開始まで ${Math.max(1, Math.ceil(localRemaining))}秒`;
       else if (state.phase === "question") el.textContent = `問題残り ${localRemaining.toFixed(1)}秒`;
       else if (state.phase === "cutin") el.textContent = "CUT IN!";
       else if (state.phase === "answering") el.textContent = `回答残り ${localRemaining.toFixed(1)}秒`;
+      else if (state.phase === "result" && state.mode === "public") el.textContent = `次へ ${Math.max(1, Math.ceil(localRemaining))}秒`;
       else el.textContent = `${state.target_score || 5}点先取`;
     }
 
@@ -671,7 +597,7 @@
 
     setInterval(() => {
       if ((mode === "private" || mode === "public") && state && localRemaining > 0) {
-        if (["countdown", "question", "answering"].includes(state.phase)) {
+        if (["countdown", "question", "answering", "result"].includes(state.phase)) {
           localRemaining = Math.max(0, localRemaining - 0.1);
           renderTimerOnly();
         }
@@ -710,20 +636,18 @@
     };
 
     document.getElementById("quick-public-btn").onclick = async () => {
+      const statusEl = document.getElementById("public-match-status");
+      statusEl.textContent = "マッチング中…";
       try {
-        const res = await fetch("/api/rooms/public/join?target_score=5", {
-          method: "POST",
-        });
+        const res = await fetch("/api/rooms/public/join", { method: "POST" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
         const roomId = String(data.room_id || "").toUpperCase();
         if (roomId) connectBattleSocket("public", roomId);
       } catch (_) {
-        alert("オンライン対戦への参加に失敗しました。");
+        statusEl.textContent = "参加に失敗しました。";
       }
     };
-
-    document.getElementById("refresh-public-btn").onclick = fetchPublicRooms;
 
     // ソロ・対戦操作
     document.getElementById("solo-submit").onclick = async () => {
@@ -754,7 +678,7 @@
       syncBattleBtns();
     };
     document.getElementById("host-btn").onclick = () => {
-      if (!state) return;
+      if (!state || state.mode === "public") return;
       if (state.phase === "lobby" || state.phase === "gameover") ws?.send(JSON.stringify({ type: "start_game" }));
       else if (state.phase === "result") ws?.send(JSON.stringify({ type: "next_round" }));
     };
@@ -778,8 +702,6 @@
         const j = await r.json();
         assetFiles = j.files || [];
       } catch (_) {}
-      fetchPublicRooms();
-      startPublicPolling();
     })();
   </script>
 </body>
