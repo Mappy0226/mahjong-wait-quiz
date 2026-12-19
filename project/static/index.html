@@ -386,9 +386,23 @@
       }
     }
 
+    function leaveCurrentRoomSocket() {
+      if (!ws) return;
+      const currentWs = ws;
+      ws = null;
+      try {
+        if (currentWs.readyState === WebSocket.OPEN) {
+          currentWs.send(JSON.stringify({ type: "leave" }));
+        }
+      } catch (_) {}
+      try {
+        currentWs.close();
+      } catch (_) {}
+    }
+
     function showLobby() {
       mode = "lobby";
-      if (ws) { ws.close(); ws = null; }
+      leaveCurrentRoomSocket();
       state = null;
       myId = null;
       isHost = false;
@@ -431,7 +445,7 @@
     function connectBattleSocket(channel, roomId) {
       const cleanId = String(roomId || "").trim().toUpperCase();
       if (!cleanId) return;
-      if (ws) { ws.close(); ws = null; }
+      leaveCurrentRoomSocket();
       state = null;
       myId = null;
       isHost = false;
