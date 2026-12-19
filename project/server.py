@@ -100,13 +100,14 @@ class BattleRoom:
         return max(0.0, (self.phase_deadline_ms - now_ms) / 1000.0)
 
     def snapshot(self) -> dict:
+        active_pids = sorted(self.players.keys())
         return {
             "type": "state",
             "room_id": self.room_id,
             "mode": self.mode,
             "phase": self.phase,
-            "players": sorted(self.players.keys()),
-            "scores": {pid: self.scores.get(pid, 0) for pid in sorted(self.scores.keys())},
+            "players": active_pids,
+            "scores": {pid: self.scores.get(pid, 0) for pid in active_pids},
             "target_score": self.target_score,
             "suit": self.suit,
             "suit_label": self.suit_label,
@@ -351,6 +352,7 @@ def list_public_rooms():
 
 @app.post("/api/rooms/public/join")
 def join_or_create_public_room():
+    # まだ開始前（lobby）で空きがある部屋があれば優先的に入る
     for rid, room in PUBLIC_ROOMS.items():
         if room.phase == "lobby" and len(room.players) < len(PLAYER_SLOTS):
             return {"room_id": rid, "mode": "public", "created": False}
@@ -361,6 +363,73 @@ def join_or_create_public_room():
         target_score=DEFAULT_TARGET_SCORE,
     )
     return {"room_id": room_id, "mode": "public", "created": True}
+
+
+async def _remove_player_from_room(
+    rooms: dict[str, BattleRoom],
+    room: BattleRoom,
+    room_id: str,
+    pid: str,
+    websocket: WebSocket,
+    voluntary: bool,
+):
+    if room.players.get(pid) is not websocket:
+        return
+
+    room.players.pop(pid, None)
+    room.scores.pop(pid, None)
+    if pid in room.failed:
+        room.failed.remove(pid)
+
+    if not room.players:
+        if room.timer_task and not room.timer_task.done():
+            room.timer_task.cancel()
+        room.round_token += 1
+        rooms.pop(room_id, None)
+        return
+
+    reason = "退出しました" if voluntary else "切断しました"
+
+    if room.phase == "countdown" and room.mode == "public" and len(room.players) < len(PLAYER_SLOTS):
+        # 3人揃って始まった5秒カウントダウン中に抜けた場合は待機に戻す
+        if room.timer_task and not room.timer_task.done():
+            room.timer_task.cancel()
+        room.round_token += 1
+        room.phase_deadline_ms = 0.0
+        room.phase = "lobby"
+        room.buzzer = None
+        room.message = f"{pid} が{reason}。3人揃うのを待っています…"
+        await room.broadcast()
+        return
+
+    if room.mode == "private" and room.phase not in ("lobby", "gameover"):
+        if room.timer_task and not room.timer_task.done():
+            room.timer_task.cancel()
+        room.round_token += 1
+        room.phase_deadline_ms = 0.0
+        room.phase = "lobby"
+        room.buzzer = None
+        room.message = f"{pid} が{reason}。再入室を待っています。"
+        await room.broadcast()
+        return
+
+    # オンライン対戦（public）の進行中・結果中は試合をリセットせず継続
+    if room.buzzer == pid:
+        rem = room.question_remaining_sec
+        room.buzzer = None
+        if room.phase in ("cutin", "answering"):
+            room.phase = "question"
+            room.message = f"{pid} が{reason}。早押しを再開します！"
+            room._schedule_timer(rem, room._on_question_timeout)
+        else:
+            room.message = f"{pid} が{reason}。"
+    elif room.pending_winner == pid:
+        room.pending_winner = None
+        room.message = f"{pid} が{reason}。"
+    else:
+        room.message = f"{pid} が{reason}。"
+
+    await room.broadcast()
 
 
 async def _run_room_ws(
@@ -410,12 +479,17 @@ async def _run_room_ws(
                 duration=PUBLIC_AUTO_START_COUNTDOWN,
             )
 
+    left_voluntarily = False
     try:
         while True:
             data = await websocket.receive_json()
             action = data.get("type")
 
             async with room.lock:
+                if action == "leave":
+                    left_voluntarily = True
+                    await _remove_player_from_room(rooms, room, room_id, pid, websocket, voluntary=True)
+                    break
                 if action == "start_game" and pid == "P1" and mode != "public":
                     if room.phase in ("lobby", "gameover"):
                         room.scores = {k: 0 for k in room.players}
@@ -431,18 +505,14 @@ async def _run_room_ws(
                 elif action == "answer":
                     await room.handle_answer(pid, data.get("selected", []))
     except WebSocketDisconnect:
-        async with room.lock:
-            room.players.pop(pid, None)
-            if room.timer_task and not room.timer_task.done():
-                room.timer_task.cancel()
-            room.round_token += 1
-            if not room.players:
-                rooms.pop(room_id, None)
-            else:
-                room.phase = "lobby"
-                room.buzzer = None
-                room.message = f"{pid} が切断しました。再入室を待っています。"
-                await room.broadcast()
+        if not left_voluntarily:
+            async with room.lock:
+                await _remove_player_from_room(rooms, room, room_id, pid, websocket, voluntary=False)
+    finally:
+        try:
+            await websocket.close()
+        except Exception:
+            pass
 
 
 @app.websocket("/ws/public/{room_id}")
