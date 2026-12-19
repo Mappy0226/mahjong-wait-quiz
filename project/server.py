@@ -424,6 +424,3 @@ async def ws_public(websocket: WebSocket, room_id: str):
 @app.websocket("/ws/private/{room_id}")
 async def ws_private(websocket: WebSocket, room_id: str):
     await _run_room_ws(websocket, PRIVATE_ROOMS, room_id.upper(), "private")
-```[cite: 3]
-
-FastAPI側は余計なクエリ引数も無視するため、フロント側が `/api/rooms/public/join?target_score=5` を送っても、引数なしで送ってもそのまま動きます。
