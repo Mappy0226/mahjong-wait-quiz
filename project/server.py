@@ -1,0 +1,342 @@
+import asyncio
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel
+
+from mahjong_logic import SUIT_FILE_PREFIX, SUIT_LABELS, SUIT_SUFFIX, generate_question
+
+BASE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = BASE_DIR / "static"
+ASSETS_DIR = BASE_DIR / "assets"
+
+COUNTDOWN_DURATION = 3.0
+QUESTION_DURATION = 30.0
+CUTIN_DURATION = 0.70
+ANSWER_DURATION = 10.0
+DEFAULT_TARGET_SCORE = 5
+PLAYER_SLOTS = ("P1", "P2", "P3")
+
+app = FastAPI(title="Mahjong Wait Quiz")
+
+# 牌画像 (circle1.png ... character9.png)
+for prefix in SUIT_FILE_PREFIX.values():
+    for i in range(1, 10):
+        img_path = BASE_DIR / f"{prefix}{i}.png"
+        if img_path.exists():
+            @app.get(f"/tiles/{prefix}{i}.png")
+            def _tile(path: Path = img_path):
+                return FileResponse(path)
+
+if ASSETS_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=ASSETS_DIR), name="assets")
+
+
+class CheckRequest(BaseModel):
+    waits: list[int]
+    selected: list[int]
+
+
+def build_question_payload(suit: str | None = None) -> dict:
+    chosen_suit, hand, waits = generate_question(suit)
+    return {
+        "suit": chosen_suit,
+        "suit_label": SUIT_LABELS[chosen_suit],
+        "suffix": SUIT_SUFFIX[chosen_suit],
+        "hand": hand,
+        "waits": sorted(set(waits)),
+    }
+
+
+@dataclass
+class BattleRoom:
+    room_id: str
+    target_score: int = DEFAULT_TARGET_SCORE
+    players: dict[str, WebSocket] = field(default_factory=dict)
+    scores: dict[str, int] = field(default_factory=dict)
+    failed: list[str] = field(default_factory=list)
+    phase: str = "lobby"  # lobby | countdown | question | cutin | answering | result | gameover
+    suit: str | None = None
+    hand: list[int] = field(default_factory=list)
+    waits: list[int] = field(default_factory=list)
+    suit_label: str = ""
+    suffix: str = ""
+    buzzer: str | None = None
+    pending_winner: str | None = None
+    winner: str | None = None
+    message: str = "参加者を待っています…"
+    phase_duration: float = 0.0
+    phase_deadline_ms: float = 0.0
+    question_remaining_sec: float = QUESTION_DURATION
+    round_token: int = 0
+    timer_task: asyncio.Task | None = None
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+
+    def remaining_sec(self) -> float:
+        if self.phase_deadline_ms <= 0:
+            return 0.0
+        now_ms = asyncio.get_running_loop().time() * 1000.0
+        return max(0.0, (self.phase_deadline_ms - now_ms) / 1000.0)
+
+    def snapshot(self) -> dict:
+        return {
+            "type": "state",
+            "room_id": self.room_id,
+            "phase": self.phase,
+            "players": sorted(self.players.keys()),
+            "scores": {pid: self.scores.get(pid, 0) for pid in sorted(self.scores.keys())},
+            "target_score": self.target_score,
+            "suit": self.suit,
+            "suit_label": self.suit_label,
+            "suffix": self.suffix,
+            "hand": self.hand,
+            "waits": self.waits if self.phase in ("result", "gameover") else [],
+            "buzzer": self.buzzer,
+            "failed": list(self.failed),
+            "pending_winner": self.pending_winner,
+            "winner": self.winner,
+            "message": self.message,
+            "phase_duration": self.phase_duration,
+            "remaining": round(self.remaining_sec(), 2),
+            "round_token": self.round_token,
+        }
+
+    async def broadcast(self):
+        payload = self.snapshot()
+        dead: list[str] = []
+        for pid, ws in self.players.items():
+            try:
+                await ws.send_json(payload)
+            except Exception:
+                dead.append(pid)
+        for pid in dead:
+            self.players.pop(pid, None)
+
+    def _schedule_timer(self, duration: float, coro_factory):
+        if self.timer_task and not self.timer_task.done():
+            self.timer_task.cancel()
+        self.round_token += 1
+        token = self.round_token
+        loop = asyncio.get_running_loop()
+        self.phase_duration = duration
+        self.phase_deadline_ms = loop.time() * 1000.0 + duration * 1000.0
+        self.timer_task = asyncio.create_task(coro_factory(token, duration))
+
+    async def start_countdown(self, msg: str, reroll_suit: bool = True):
+        if reroll_suit:
+            self.suit = None
+        self.phase = "countdown"
+        self.hand = []
+        self.waits = []
+        self.buzzer = None
+        self.failed = []
+        self.pending_winner = None
+        self.winner = None
+        self.question_remaining_sec = QUESTION_DURATION
+        self.message = msg
+        self._schedule_timer(COUNTDOWN_DURATION, self._on_countdown_end)
+        await self.broadcast()
+
+    async def _on_countdown_end(self, token: int, _duration: float):
+        await asyncio.sleep(COUNTDOWN_DURATION)
+        async with self.lock:
+            if token != self.round_token or self.phase != "countdown":
+                return
+            q = build_question_payload(self.suit)
+            self.suit = q["suit"]
+            self.suit_label = q["suit_label"]
+            self.suffix = q["suffix"]
+            self.hand = q["hand"]
+            self.waits = q["waits"]
+            self.failed = []
+            self.buzzer = None
+            self.phase = "question"
+            self.question_remaining_sec = QUESTION_DURATION
+            self.message = f"【{self.suit_label}】早押しボタンを押して回答しよう！（30秒・4枚使いも待ちに含む）"
+            self._schedule_timer(QUESTION_DURATION, self._on_question_timeout)
+            await self.broadcast()
+
+    async def _on_question_timeout(self, token: int, duration: float):
+        await asyncio.sleep(duration)
+        async with self.lock:
+            if token != self.round_token or self.phase != "question":
+                return
+            self.question_remaining_sec = 0.0
+            self.finish_round("時間切れ！（30秒）")
+            await self.broadcast()
+
+    async def handle_buzz(self, pid: str):
+        if self.phase != "question" or pid in self.failed or self.buzzer is not None:
+            return
+        self.question_remaining_sec = self.remaining_sec()
+        self.phase = "cutin"
+        self.buzzer = pid
+        self.message = f"{pid} が早押しカットイン！"
+        self._schedule_timer(CUTIN_DURATION, self._on_cutin_end)
+        await self.broadcast()
+
+    async def _on_cutin_end(self, token: int, _duration: float):
+        await asyncio.sleep(CUTIN_DURATION)
+        async with self.lock:
+            if token != self.round_token or self.phase != "cutin":
+                return
+            self.phase = "answering"
+            self.message = f"{self.buzzer} が回答中！（10秒）"
+            self._schedule_timer(ANSWER_DURATION, self._on_answer_timeout)
+            await self.broadcast()
+
+    async def _on_answer_timeout(self, token: int, _duration: float):
+        await asyncio.sleep(ANSWER_DURATION)
+        async with self.lock:
+            if token != self.round_token or self.phase != "answering":
+                return
+            pid = self.buzzer
+            if pid and pid not in self.failed:
+                self.failed.append(pid)
+            await self._after_failed(pid, reason="時間切れ")
+
+    async def handle_answer(self, pid: str, selected: list[int]):
+        if self.phase != "answering" or self.buzzer != pid:
+            return
+        actual = sorted(set(int(x) for x in selected))
+        if actual == self.waits:
+            self.scores[pid] = self.scores.get(pid, 0) + 1
+            if self.scores[pid] >= self.target_score:
+                self.finish_round(f"{pid} 正解！ +1点（規定点到達！）", pending_winner=pid)
+            else:
+                self.finish_round(f"{pid} 正解！ +1点")
+            await self.broadcast()
+        else:
+            if pid not in self.failed:
+                self.failed.append(pid)
+            await self._after_failed(pid, reason="不正解")
+
+    async def _after_failed(self, pid: str | None, reason: str):
+        alive = sorted(self.players.keys())
+        if alive and all(p in self.failed for p in alive):
+            self.finish_round("全員不正解！" if reason == "不正解" else f"{pid} 時間切れ！全員回答終了")
+            await self.broadcast()
+        elif self.question_remaining_sec <= 0.0:
+            self.finish_round(f"{pid} {reason}！時間切れ")
+            await self.broadcast()
+        else:
+            rem = self.question_remaining_sec
+            self.phase = "question"
+            self.buzzer = None
+            self.message = f"{pid} {reason}！ まだの人は早押しできるぞ！"
+            self._schedule_timer(rem, self._on_question_timeout)
+            await self.broadcast()
+
+    def finish_round(self, msg: str, pending_winner: str | None = None):
+        if self.timer_task and not self.timer_task.done():
+            self.timer_task.cancel()
+        self.round_token += 1
+        self.phase_deadline_ms = 0.0
+        self.buzzer = None
+        self.pending_winner = pending_winner
+        self.phase = "result"
+        waits_str = ", ".join(f"{n}{self.suffix}" for n in self.waits)
+        guide = "ホストが「結果発表へ」を押すと優勝画面へ進みます" if pending_winner else "ホストが「次へ」を押すと進みます"
+        self.message = f"{msg}  正解: [{waits_str}]（{guide}）"
+
+
+ROOMS: dict[str, BattleRoom] = {}
+
+
+@app.get("/")
+def index():
+    return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/api/assets")
+def list_assets():
+    if not ASSETS_DIR.exists():
+        return {"files": []}
+    exts = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+    files = sorted(
+        p.name for p in ASSETS_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in exts
+    )
+    return {"files": files}
+
+
+@app.get("/api/question")
+def api_question(suit: str | None = None):
+    return build_question_payload(suit)
+
+
+@app.post("/api/check")
+def api_check(req: CheckRequest):
+    expected = sorted(set(req.waits))
+    actual = sorted(set(req.selected))
+    return {"correct": actual == expected, "waits": expected}
+
+
+@app.websocket("/ws/{room_id}")
+async def ws_battle(websocket: WebSocket, room_id: str):
+    await websocket.accept()
+    room = ROOMS.setdefault(room_id, BattleRoom(room_id=room_id))
+
+    async with room.lock:
+        active = [pid for pid in PLAYER_SLOTS if pid in room.players]
+        if len(active) >= len(PLAYER_SLOTS):
+            await websocket.send_json({"type": "error", "message": "この部屋は満員です（3人まで）。"})
+            await websocket.close()
+            return
+        pid = next(slot for slot in PLAYER_SLOTS if slot not in room.players)
+        room.players[pid] = websocket
+        room.scores.setdefault(pid, 0)
+        is_host = pid == "P1"
+
+    await websocket.send_json({
+        "type": "welcome",
+        "player": pid,
+        "is_host": is_host,
+        "room_id": room_id,
+    })
+
+    async with room.lock:
+        await room.broadcast()
+
+    try:
+        while True:
+            data = await websocket.receive_json()
+            action = data.get("type")
+
+            async with room.lock:
+                if action == "start_game" and pid == "P1":
+                    if room.phase in ("lobby", "gameover"):
+                        room.scores = {k: 0 for k in room.players}
+                        msg = "ゲーム開始！" if room.phase == "lobby" else "再戦スタート！"
+                        await room.start_countdown(msg, reroll_suit=room.phase == "gameover")
+                elif action == "next_round" and pid == "P1":
+                    if room.phase == "result":
+                        if room.pending_winner:
+                            w = room.pending_winner
+                            room.pending_winner = None
+                            room.winner = w
+                            room.phase = "gameover"
+                            room.message = f"優勝は {w}！（{room.scores.get(w, 0)}点）"
+                            await room.broadcast()
+                        else:
+                            await room.start_countdown("次の問題まで…", reroll_suit=True)
+                elif action == "buzz":
+                    await room.handle_buzz(pid)
+                elif action == "answer":
+                    await room.handle_answer(pid, data.get("selected", []))
+    except WebSocketDisconnect:
+        async with room.lock:
+            room.players.pop(pid, None)
+            if room.timer_task and not room.timer_task.done():
+                room.timer_task.cancel()
+            room.round_token += 1
+            if not room.players:
+                ROOMS.pop(room_id, None)
+            else:
+                room.phase = "lobby"
+                room.buzzer = None
+                room.message = f"{pid} が切断しました。再入室を待っています。"
+                await room.broadcast()

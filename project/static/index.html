@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>麻雀待ち当て 早押し対戦</title>
+  <style>
+    :root { --bg: #147346; --panel: rgba(0,0,0,0.24); --accent: #ffd859; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; font-family: system-ui, sans-serif; background: var(--bg); color: #fff; }
+    .wrap { max-width: 1040px; margin: 0 auto; position: relative; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .panel { background: var(--panel); padding: 10px 12px; border-radius: 10px; margin-bottom: 10px; }
+    .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .players { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .player-badge { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .player-badge img { width: 34px; height: 34px; object-fit: cover; border-radius: 6px; background: rgba(255,255,255,0.15); }
+    .player-badge.failed { opacity: 0.45; }
+    .timer { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    #hand { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
+    #choices { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+    #hand img, #choices img { width: 100%; height: auto; display: block; background: #fff; border-radius: 4px; }
+    .tile-btn { padding: 0; border: 2px solid transparent; border-radius: 6px; background: #fff; cursor: pointer; }
+    .tile-btn.selected { border-color: var(--accent); transform: translateY(-4px); }
+    .tile-btn.answer { border-color: #ff7828; }
+    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    button.act { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700; color: #fff; cursor: pointer; }
+    button.act:disabled { opacity: 0.45; cursor: not-allowed; }
+    #solo-submit, #submit-btn { background: #328cdc; }
+    #solo-next, #host-btn { background: #2fa05a; }
+    #buzz-btn { background: #e6503c; }
+    .battle-bar { display: none; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+    .battle-bar.show { display: flex; }
+
+    .cutin-overlay {
+      display: none; position: fixed; inset: 0; z-index: 40;
+      background: rgba(0,0,0,0.45); align-items: center; justify-content: center; pointer-events: none;
+    }
+    .cutin-overlay.show { display: flex; }
+    .cutin-band {
+      width: 100%; min-height: 160px; background: rgba(20,24,34,0.94);
+      border-top: 4px solid #ffd746; border-bottom: 4px solid #ffd746;
+      display: flex; align-items: center; justify-content: center; gap: 16px; padding: 14px 24px;
+      animation: cutinSlide var(--dur, 0.7s) ease forwards;
+    }
+    .cutin-band img { max-height: 125px; border-radius: 8px; }
+    .cutin-text { font-size: 2rem; font-weight: 900; color: #ffeb78; }
+    @keyframes cutinSlide {
+      0%   { transform: translateX(100%); opacity: 0; }
+      25%  { transform: translateX(0);    opacity: 1; }
+      80%  { transform: translateX(0);    opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
+
+    .victory-card {
+      display: none; margin-top: 12px; background: rgba(0,0,0,0.45);
+      border: 2px solid var(--accent); border-radius: 12px; padding: 16px; text-align: center;
+    }
+    .victory-card.show { display: block; }
+    .victory-card img { max-height: 180px; border-radius: 10px; margin-bottom: 8px; }
+    .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1 style="margin:0;font-size:1.1rem;">麻雀待ち当て 早押し対戦（最大3人）</h1>
+      <div>
+        <button id="tab-solo" type="button">ソロ練習</button>
+        <button id="tab-battle" type="button">対戦</button>
+      </div>
+    </div>
+
+    <div class="panel battle-bar" id="battle-bar">
+      <input id="room-id" value="1234" style="width:90px;padding:6px;" />
+      <button id="join-btn" type="button">入室</button>
+      <span id="ws-status">未接続</span>
+    </div>
+
+    <div class="panel hud-row">
+      <div class="players" id="players-hud">SOLO</div>
+      <div class="timer" id="timer-box">SOLO</div>
+    </div>
+    <div class="panel" id="msg">読み込み中…</div>
+
+    <div class="panel" id="hand-panel">
+      <div style="margin-bottom:6px;font-size:0.9rem;">手牌（13枚）</div>
+      <div id="hand"></div>
+    </div>
+
+    <div class="panel" id="choices-panel">
+      <div style="margin-bottom:6px;font-size:0.9rem;">待ち牌を選択（1〜9）</div>
+      <div id="choices"></div>
+    </div>
+
+    <div class="actions" id="solo-actions">
+      <button class="act" id="solo-submit" type="button">回答する</button>
+      <button class="act" id="solo-next" type="button">次の問題</button>
+    </div>
+
+    <div class="actions" id="battle-actions" style="display:none;">
+      <button class="act" id="buzz-btn" type="button" disabled>早押し (Space)</button>
+      <button class="act" id="submit-btn" type="button" disabled>回答決定 (Enter)</button>
+      <button class="act" id="host-btn" type="button" style="display:none;">ゲーム開始</button>
+    </div>
+
+    <div class="victory-card" id="victory-card">
+      <img id="victory-img" alt="優勝イラスト" style="display:none;" />
+      <div class="victory-title" id="victory-title"></div>
+    </div>
+  </div>
+
+  <div class="cutin-overlay" id="cutin-overlay">
+    <div class="cutin-band" id="cutin-band">
+      <img id="cutin-img" alt="カットイン" style="display:none;" />
+      <div class="cutin-text" id="cutin-text"></div>
+    </div>
+  </div>
+
+  <script>
+    const PREFIX = { pin: "circle", sou: "bamboo", man: "character" };
+    const CHAR_FILES = {
+      P1: { icon: "hawk_icon.png",  cutin: "hawk_cutin.png",  victory: "hawk_win.png",  label: "鷹" },
+      P2: { icon: "cat_icon.png",   cutin: "cat_cutin.png",   victory: "cat_win.png",   label: "猫" },
+      P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ" },
+    };
+
+    let assetFiles = [];
+    let mode = "solo", current = null, selected = new Set();
+    let ws = null, myId = null, isHost = false, state = null;
+    let localRemaining = 0, lastCutinToken = -1;
+
+    const tileSrc = (suit, n) => `/tiles/${PREFIX[suit]}${n}.png`;
+
+    function setBoardVisible(visible) {
+      const disp = visible ? "" : "none";
+      document.getElementById("hand-panel").style.display = disp;
+      document.getElementById("choices-panel").style.display = disp;
+    }
+
+    function resolvePlayerAsset(pid, kind) {
+      const entry = CHAR_FILES[pid];
+      if (!entry) return null;
+      const filename = entry[kind];
+      if (!filename) return null;
+      if (assetFiles.length === 0 || assetFiles.includes(filename)) {
+        return `/assets/${filename}`;
+      }
+      return null;
+    }
+
+    function drawTiles(suit, hand, canSelect, waits = null) {
+      const handEl = document.getElementById("hand");
+      handEl.innerHTML = "";
+      if (suit && Array.isArray(hand) && hand.length === 13) {
+        for (const n of hand) {
+          const img = document.createElement("img");
+          img.src = tileSrc(suit, n);
+          handEl.appendChild(img);
+        }
+      }
+      const chEl = document.getElementById("choices");
+      chEl.innerHTML = "";
+      if (!suit) return;
+      for (let n = 1; n <= 9; n++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile-btn";
+        if (canSelect && selected.has(n)) btn.classList.add("selected");
+        if (waits && waits.includes(n)) btn.classList.add("answer");
+        const img = document.createElement("img");
+        img.src = tileSrc(suit, n);
+        btn.appendChild(img);
+        btn.onclick = () => {
+          if (!canSelect) return;
+          selected.has(n) ? selected.delete(n) : selected.add(n);
+          drawTiles(suit, hand, canSelect, waits);
+          syncBattleBtns();
+        };
+        chEl.appendChild(btn);
+      }
+    }
+
+    async function loadSolo() {
+      selected.clear();
+      document.getElementById("victory-card").classList.remove("show");
+      setBoardVisible(true);
+      const r = await fetch("/api/question");
+      current = await r.json();
+      document.getElementById("players-hud").textContent = "SOLO";
+      document.getElementById("timer-box").textContent = "SOLO";
+      document.getElementById("msg").textContent = `【${current.suit_label}】`;
+      drawTiles(current.suit, current.hand, true, null);
+    }
+
+    function syncBattleBtns() {
+      if (!state) return;
+      const failed = state.failed || [];
+      const canBuzz = state.phase === "question" && myId && !failed.includes(myId);
+      const canAns = state.phase === "answering" && myId === state.buzzer;
+      document.getElementById("buzz-btn").disabled = !canBuzz;
+      document.getElementById("submit-btn").disabled = !(canAns && selected.size > 0);
+      const hostBtn = document.getElementById("host-btn");
+      if (isHost && (state.phase === "lobby" || state.phase === "gameover")) {
+        hostBtn.style.display = "";
+        hostBtn.textContent = state.phase === "lobby" ? "ゲーム開始" : "もう一度対戦";
+      } else if (isHost && state.phase === "result") {
+        hostBtn.style.display = "";
+        hostBtn.textContent = state.pending_winner ? "結果発表へ" : "次の問題へ";
+      } else {
+        hostBtn.style.display = "none";
+      }
+    }
+
+    function renderTimerOnly() {
+      if (!state) return;
+      const el = document.getElementById("timer-box");
+      if (state.phase === "countdown") el.textContent = `次の問題まで ${Math.max(1, Math.ceil(localRemaining))}秒`;
+      else if (state.phase === "question") el.textContent = `問題残り ${localRemaining.toFixed(1)}秒`;
+      else if (state.phase === "cutin") el.textContent = "CUT IN!";
+      else if (state.phase === "answering") el.textContent = `回答残り ${localRemaining.toFixed(1)}秒`;
+      else el.textContent = `${state.target_score || 5}点先取`;
+    }
+
+    function triggerCutin(pid, dur) {
+      const overlay = document.getElementById("cutin-overlay");
+      const band = document.getElementById("cutin-band");
+      const img = document.getElementById("cutin-img");
+      const text = document.getElementById("cutin-text");
+      const label = CHAR_FILES[pid]?.label || pid;
+      band.style.setProperty("--dur", `${Math.max(0.2, dur)}s`);
+      text.textContent = `CUT IN!  ${pid}（${label}）`;
+      const url = resolvePlayerAsset(pid, "cutin");
+      if (url) { img.src = url; img.style.display = ""; } else { img.style.display = "none"; }
+      overlay.classList.remove("show");
+      void band.offsetWidth;
+      overlay.classList.add("show");
+      clearTimeout(triggerCutin._t);
+      triggerCutin._t = setTimeout(() => overlay.classList.remove("show"), dur * 1000);
+    }
+
+    function renderBattle() {
+      if (!state) return;
+      const playersEl = document.getElementById("players-hud");
+      playersEl.innerHTML = "";
+      const failed = state.failed || [];
+      for (const pid of (state.players || [])) {
+        const div = document.createElement("div");
+        div.className = "player-badge" + (failed.includes(pid) ? " failed" : "");
+        const iconUrl = resolvePlayerAsset(pid, "icon");
+        if (iconUrl) {
+          const img = document.createElement("img");
+          img.src = iconUrl;
+          img.alt = pid;
+          div.appendChild(img);
+        }
+        const mark = failed.includes(pid) ? "×" : (pid === state.buzzer ? "★" : "");
+        const span = document.createElement("span");
+        span.textContent = `${pid}:${(state.scores && state.scores[pid]) || 0}${mark}`;
+        div.appendChild(span);
+        playersEl.appendChild(div);
+      }
+
+      renderTimerOnly();
+      document.getElementById("msg").textContent = state.message || "";
+
+      const showHand = ["question", "cutin", "answering", "result"].includes(state.phase);
+      setBoardVisible(showHand);
+      const canAns = state.phase === "answering" && myId === state.buzzer;
+      const waits = state.phase === "result" ? (state.waits || []) : null;
+      if (showHand) {
+        drawTiles(state.suit, state.hand, canAns, waits);
+      } else {
+        drawTiles(null, [], false, null);
+      }
+
+      const vCard = document.getElementById("victory-card");
+      if (state.phase === "gameover" && state.winner) {
+        const label = CHAR_FILES[state.winner]?.label || state.winner;
+        vCard.classList.add("show");
+        document.getElementById("victory-title").textContent = `優勝: ${state.winner}（${label}）！`;
+        const vUrl = resolvePlayerAsset(state.winner, "victory");
+        const vImg = document.getElementById("victory-img");
+        if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; } else { vImg.style.display = "none"; }
+      } else {
+        vCard.classList.remove("show");
+      }
+
+      if (state.phase === "cutin" && state.buzzer && state.round_token !== lastCutinToken) {
+        lastCutinToken = state.round_token;
+        triggerCutin(state.buzzer, state.phase_duration || 0.7);
+      }
+      syncBattleBtns();
+    }
+
+    setInterval(() => {
+      if (mode === "battle" && state && localRemaining > 0) {
+        if (["countdown", "question", "answering"].includes(state.phase)) {
+          localRemaining = Math.max(0, localRemaining - 0.1);
+          renderTimerOnly();
+        }
+      }
+    }, 100);
+
+    document.getElementById("tab-solo").onclick = () => {
+      mode = "solo";
+      if (ws) { ws.close(); ws = null; }
+      state = null;
+      document.getElementById("battle-bar").classList.remove("show");
+      document.getElementById("solo-actions").style.display = "";
+      document.getElementById("battle-actions").style.display = "none";
+      loadSolo();
+    };
+
+    document.getElementById("tab-battle").onclick = () => {
+      mode = "battle";
+      document.getElementById("battle-bar").classList.add("show");
+      document.getElementById("solo-actions").style.display = "none";
+      document.getElementById("battle-actions").style.display = "";
+      document.getElementById("players-hud").textContent = "未入室";
+      document.getElementById("timer-box").textContent = "--";
+      document.getElementById("msg").textContent = "部屋IDを入力して「入室」を押してください";
+      setBoardVisible(false);
+      drawTiles(null, [], false, null);
+    };
+
+    document.getElementById("join-btn").onclick = () => {
+      if (ws) ws.close();
+      const rid = (document.getElementById("room-id").value || "1234").trim();
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      ws = new WebSocket(`${proto}//${location.host}/ws/${encodeURIComponent(rid)}`);
+      ws.onmessage = (ev) => {
+        const m = JSON.parse(ev.data);
+        if (m.type === "welcome") {
+          myId = m.player;
+          isHost = !!m.is_host;
+          const label = CHAR_FILES[myId]?.label || "";
+          document.getElementById("ws-status").textContent = `${myId}${label ? ` (${label})` : ""}${isHost ? " / HOST" : ""}`;
+        }
+        if (m.type === "state") {
+          const prevPhase = state ? state.phase : null;
+          state = m;
+          localRemaining = Number(m.remaining || 0);
+          if (prevPhase !== "answering" && m.phase === "answering" && m.buzzer === myId) selected.clear();
+          renderBattle();
+        }
+      };
+    };
+
+    document.getElementById("solo-submit").onclick = async () => {
+      if (!current || selected.size === 0) return;
+      const r = await fetch("/api/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ waits: current.waits, selected: [...selected] })
+      });
+      const d = await r.json();
+      document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
+      drawTiles(current.suit, current.hand, false, d.waits);
+    };
+
+    document.getElementById("solo-next").onclick = loadSolo;
+    document.getElementById("buzz-btn").onclick = () => ws?.send(JSON.stringify({ type: "buzz" }));
+    document.getElementById("submit-btn").onclick = () => {
+      if (!selected.size) return;
+      ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
+      selected.clear();
+      syncBattleBtns();
+    };
+    document.getElementById("host-btn").onclick = () => {
+      if (!state) return;
+      if (state.phase === "lobby" || state.phase === "gameover") ws?.send(JSON.stringify({ type: "start_game" }));
+      else if (state.phase === "result") ws?.send(JSON.stringify({ type: "next_round" }));
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (mode !== "battle" || !state) return;
+      const failed = state.failed || [];
+      if (e.code === "Space" && state.phase === "question" && myId && !failed.includes(myId)) {
+        e.preventDefault();
+        ws?.send(JSON.stringify({ type: "buzz" }));
+      } else if (e.code === "Enter" && state.phase === "answering" && myId === state.buzzer && selected.size > 0) {
+        e.preventDefault();
+        ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
+        selected.clear();
+      }
+    });
+
+    (async () => {
+      try {
+        const r = await fetch("/api/assets");
+        const j = await r.json();
+        assetFiles = j.files || [];
+      } catch (_) {}
+      loadSolo();
+    })();
+  </script>
+</body>
+</html>
