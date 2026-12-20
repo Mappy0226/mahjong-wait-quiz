@@ -30,6 +30,7 @@
       --danger: #e6503c;
       --blue: #328cdc;
       --green: #2fa05a;
+      --peer: #38e8ff;
     }
     * { box-sizing: border-box; }
     body {
@@ -60,6 +61,8 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-muted { opacity: 0.55; }
     .btn:hover:not(:disabled) { filter: brightness(1.12); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-accent { background: var(--accent); color: #1b221e; border-color: transparent; }
@@ -144,14 +147,35 @@
       border-radius: 4px;
     }
     .tile-btn {
+      position: relative;
       padding: 0;
       border: 2px solid transparent;
       border-radius: 6px;
       background: #fff;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
     .tile-btn.selected { border-color: var(--accent); transform: translateY(-4px); }
+    .tile-btn.peer-selected {
+      border-color: var(--peer);
+      transform: translateY(-4px);
+      box-shadow: 0 0 12px rgba(56, 232, 255, 0.75);
+    }
+    .tile-btn.peer-selected::after {
+      content: "選択";
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--peer);
+      color: #0b242a;
+      font-size: 0.62rem;
+      font-weight: 900;
+      padding: 1px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
     .tile-btn.answer { border-color: #ff7828; box-shadow: 0 0 0 2px rgba(255,120,40,0.45); }
 
     .actions { display: flex; gap: 10px; margin-top: 12px; }
@@ -260,6 +284,9 @@
     <div class="top">
       <h1>清一色 待ち当て早押し対戦（最大3人）</h1>
       <div class="top-actions">
+        <button class="btn btn-sm" id="bgm-toggle-btn" type="button">BGM: ON</button>
+        <button class="btn btn-sm" id="se-toggle-btn" type="button">SE: ON</button>
+        <span class="status-pill" id="site-online-pill">在籍: --人</span>
         <span class="status-pill" id="conn-pill">モード選択中</span>
         <button class="btn" id="back-lobby-btn" type="button" style="display:none;">モード選択へ戻る</button>
       </div>
@@ -324,7 +351,7 @@
       </div>
 
       <div class="panel" id="choices-panel">
-        <div style="margin-bottom:6px;font-size:0.9rem;">待ち牌を選択（1〜9）</div>
+        <div id="choices-label" style="margin-bottom:6px;font-size:0.9rem;">待ち牌を選択（1〜9）</div>
         <div id="choices"></div>
       </div>
 
@@ -366,6 +393,9 @@
       P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ" },
     };
 
+    const presenceClientId =
+      (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
     let assetFiles = [];
     let mode = "lobby"; // "lobby" | "solo" | "private" | "public"
     let current = null;
@@ -376,9 +406,282 @@
     let state = null;
     let localRemaining = 0;
     let lastCutinToken = -1;
+    let lastCountdownKey = "";
+    let lastPeerPreviewKey = "";
+    let lastPeerTickAt = 0;
     let confettiRaf = null;
 
+    // ===== サウンド（Web Audio API） =====
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let bgmEnabled = localStorage.getItem("mwq_bgm") !== "0";
+    let seEnabled = localStorage.getItem("mwq_se") !== "0";
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = "sine", gainVal = 0.12, delay = 0, endFreq = null) {
+      if (!seEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
+    }
+
+    function playNoiseBurst(duration = 0.16, gainVal = 0.07, delay = 0) {
+      if (!seEnabled) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const sampleCount = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, ctx.currentTime + delay);
+      filter.frequency.exponentialRampToValueAtTime(4200, ctx.currentTime + delay + duration);
+      filter.Q.value = 1.2;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start(ctx.currentTime + delay);
+    }
+
+    function playClickSE() {
+      playTone(620, 0.055, "triangle", 0.09, 0, 760);
+    }
+
+    function playPeerSelectSE() {
+      const now = performance.now();
+      if (now - lastPeerTickAt < 100) return; // 連打ノイズ防止
+      lastPeerTickAt = now;
+      playTone(520, 0.045, "sine", 0.04, 0, 640);
+    }
+
+    function playBuzzSE() {
+      playTone(880, 0.12, "square", 0.09, 0, 1180);
+      playTone(1320, 0.16, "triangle", 0.1, 0.06);
+    }
+
+    function playCutinSE() {
+      // 「シュバッ！」＋上昇チャイム
+      playNoiseBurst(0.18, 0.08, 0);
+      playTone(660, 0.12, "sawtooth", 0.05, 0.02, 1320);
+      playTone(1046.5, 0.22, "triangle", 0.11, 0.08, 1567.98);
+    }
+
+    function playJoinSE() {
+      playTone(587.33, 0.09, "triangle", 0.09, 0.0);
+      playTone(880.00, 0.16, "triangle", 0.10, 0.08);
+    }
+
+    function playCorrectSE() {
+      playTone(523.25, 0.11, "triangle", 0.13, 0.0);
+      playTone(659.25, 0.11, "triangle", 0.13, 0.09);
+      playTone(783.99, 0.13, "triangle", 0.14, 0.18);
+      playTone(1046.5, 0.28, "triangle", 0.15, 0.27);
+    }
+
+    function playWrongSE() {
+      playTone(210, 0.18, "sawtooth", 0.1, 0.0, 170);
+      playTone(155, 0.30, "sawtooth", 0.1, 0.17, 120);
+    }
+
+    function playTimeoutSE() {
+      // 全員不正解・時間切れ用の下降チャイム
+      playTone(440, 0.16, "triangle", 0.10, 0.0, 392);
+      playTone(349.23, 0.18, "triangle", 0.10, 0.14, 311.13);
+      playTone(261.63, 0.42, "triangle", 0.11, 0.28, 220);
+    }
+
+    function playVictoryFanfare() {
+      // 優勝ファンファーレ
+      playTone(523.25, 0.13, "triangle", 0.14, 0.00);
+      playTone(659.25, 0.13, "triangle", 0.14, 0.11);
+      playTone(783.99, 0.13, "triangle", 0.14, 0.22);
+      playTone(1046.5, 0.22, "triangle", 0.16, 0.33);
+      // 締めの和音
+      playTone(523.25, 0.70, "triangle", 0.10, 0.52);
+      playTone(659.25, 0.70, "triangle", 0.10, 0.52);
+      playTone(783.99, 0.70, "triangle", 0.10, 0.52);
+      playTone(1046.5, 0.80, "triangle", 0.12, 0.52);
+    }
+
+    function playCountdownSE(sec) {
+      if (sec <= 1) {
+        playTone(1046.5, 0.22, "triangle", 0.14, 0, 1174.66);
+      } else {
+        playTone(698.46, 0.11, "triangle", 0.11);
+      }
+    }
+
+    function startBGM() {
+      if (!bgmEnabled || bgmTimer) return;
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+
+      const melody = [
+        523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+        440.00, 0, 523.25, 659.25, 783.99, 0, 659.25, 0,
+      ];
+      const bass = [
+        130.81, 0, 130.81, 0, 196.00, 0, 196.00, 0,
+        174.61, 0, 174.61, 0, 196.00, 0, 164.81, 0,
+      ];
+
+      bgmTimer = setInterval(() => {
+        if (!bgmEnabled || !audioCtx || audioCtx.state !== "running") return;
+        const i = bgmStep % melody.length;
+        const now = audioCtx.currentTime;
+
+        const mFreq = melody[i];
+        if (mFreq > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(mFreq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.028, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        const bFreq = bass[i];
+        if (bFreq > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(bFreq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.035, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.21);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+
+        bgmStep += 1;
+      }, 220);
+    }
+
+    function stopBGM() {
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+    }
+
+    function syncAudioButtons() {
+      const bgmBtn = document.getElementById("bgm-toggle-btn");
+      const seBtn = document.getElementById("se-toggle-btn");
+      bgmBtn.textContent = `BGM: ${bgmEnabled ? "ON" : "OFF"}`;
+      seBtn.textContent = `SE: ${seEnabled ? "ON" : "OFF"}`;
+      bgmBtn.classList.toggle("btn-muted", !bgmEnabled);
+      seBtn.classList.toggle("btn-muted", !seEnabled);
+    }
+
+    document.getElementById("bgm-toggle-btn").onclick = () => {
+      bgmEnabled = !bgmEnabled;
+      localStorage.setItem("mwq_bgm", bgmEnabled ? "1" : "0");
+      if (bgmEnabled) {
+        ensureAudioContext();
+        startBGM();
+      } else {
+        stopBGM();
+      }
+      syncAudioButtons();
+      playClickSE();
+    };
+
+    document.getElementById("se-toggle-btn").onclick = () => {
+      seEnabled = !seEnabled;
+      localStorage.setItem("mwq_se", seEnabled ? "1" : "0");
+      syncAudioButtons();
+      if (seEnabled) {
+        ensureAudioContext();
+        playClickSE();
+      }
+    };
+
+    const unlockAudio = () => {
+      ensureAudioContext();
+      if (bgmEnabled) startBGM();
+    };
+    window.addEventListener("pointerdown", unlockAudio, { once: true });
+    window.addEventListener("keydown", unlockAudio, { once: true });
+
     const tileSrc = (suit, n) => `/tiles/${PREFIX[suit]}${n}.png`;
+
+    function updateSiteOnlinePill(count) {
+      const el = document.getElementById("site-online-pill");
+      if (el && typeof count === "number") {
+        el.textContent = `在籍: ${count}人`;
+      }
+    }
+
+    async function sendPresenceHeartbeat() {
+      try {
+        const res = await fetch("/api/presence/heartbeat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ client_id: presenceClientId, mode }),
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        updateSiteOnlinePill(data.online);
+      } catch (_) {}
+    }
+
+    function sendPresenceLeave() {
+      const payload = JSON.stringify({ client_id: presenceClientId, mode });
+      try {
+        if (navigator.sendBeacon) {
+          const blob = new Blob([payload], { type: "application/json" });
+          navigator.sendBeacon("/api/presence/leave", blob);
+          return;
+        }
+      } catch (_) {}
+      try {
+        fetch("/api/presence/leave", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: payload,
+          keepalive: true,
+        });
+      } catch (_) {}
+    }
 
     function setBoardVisible(visible) {
       const disp = visible ? "" : "none";
@@ -397,7 +700,7 @@
       return null;
     }
 
-    function drawTiles(suit, hand, canSelect, waits = null) {
+    function drawTiles(suit, hand, canSelect, waits = null, peerSelected = null) {
       const handEl = document.getElementById("hand");
       handEl.innerHTML = "";
       if (suit && Array.isArray(hand) && hand.length === 13) {
@@ -410,11 +713,13 @@
       const chEl = document.getElementById("choices");
       chEl.innerHTML = "";
       if (!suit) return;
+      const peerSet = new Set(Array.isArray(peerSelected) ? peerSelected : []);
       for (let n = 1; n <= 9; n++) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "tile-btn";
         if (canSelect && selected.has(n)) btn.classList.add("selected");
+        if (!canSelect && peerSet.has(n)) btn.classList.add("peer-selected");
         if (waits && waits.includes(n)) btn.classList.add("answer");
         const img = document.createElement("img");
         img.src = tileSrc(suit, n);
@@ -422,7 +727,11 @@
         btn.onclick = () => {
           if (!canSelect) return;
           selected.has(n) ? selected.delete(n) : selected.add(n);
-          drawTiles(suit, hand, canSelect, waits);
+          playClickSE();
+          if ((mode === "private" || mode === "public") && state && state.phase === "answering" && myId === state.buzzer) {
+            ws?.send(JSON.stringify({ type: "select_preview", selected: [...selected] }));
+          }
+          drawTiles(suit, hand, canSelect, waits, peerSelected);
           syncBattleBtns();
         };
         chEl.appendChild(btn);
@@ -444,12 +753,15 @@
     }
 
     function showLobby() {
+      playClickSE();
       mode = "lobby";
       leaveCurrentRoomSocket();
       state = null;
       myId = null;
       isHost = false;
       selected.clear();
+      lastCountdownKey = "";
+      lastPeerPreviewKey = "";
       document.getElementById("cutin-overlay").classList.remove("show");
       document.getElementById("wrong-overlay").classList.remove("show");
       document.getElementById("victory-card").classList.remove("show");
@@ -458,6 +770,7 @@
       document.getElementById("back-lobby-btn").style.display = "none";
       document.getElementById("conn-pill").textContent = "モード選択中";
       document.getElementById("public-match-status").textContent = "待機中";
+      sendPresenceHeartbeat();
     }
 
     function enterGameArea(nextMode, pillText) {
@@ -467,13 +780,16 @@
       document.getElementById("back-lobby-btn").style.display = "";
       document.getElementById("conn-pill").textContent = pillText;
       document.getElementById("victory-card").classList.remove("show");
+      sendPresenceHeartbeat();
     }
 
     async function loadSolo() {
+      playClickSE();
       selected.clear();
       enterGameArea("solo", "ソロ練習");
       document.getElementById("solo-actions").style.display = "";
       document.getElementById("battle-actions").style.display = "none";
+      document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9）";
       setBoardVisible(true);
 
       const suit = document.getElementById("solo-suit").value;
@@ -483,7 +799,7 @@
       document.getElementById("players-hud").textContent = "SOLO";
       document.getElementById("timer-box").textContent = "SOLO";
       document.getElementById("msg").textContent = `【${current.suit_label || current.suit}】待ち牌を選んで「回答する」を押してください。`;
-      drawTiles(current.suit, current.hand, true, null);
+      drawTiles(current.suit, current.hand, true, null, null);
     }
 
     function triggerConfetti() {
@@ -554,6 +870,8 @@
       isHost = false;
       selected.clear();
       lastCutinToken = -1;
+      lastCountdownKey = "";
+      lastPeerPreviewKey = "";
 
       const labelPrefix = channel === "private" ? "フレンド戦" : "オンライン対戦";
       enterGameArea(channel, `${labelPrefix} / ${cleanId}`);
@@ -563,7 +881,7 @@
       document.getElementById("timer-box").textContent = "--";
       document.getElementById("msg").textContent = `ルーム ${cleanId} に接続しています…`;
       setBoardVisible(false);
-      drawTiles(null, [], false, null);
+      drawTiles(null, [], false, null, null);
 
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
       const path = channel === "private"
@@ -581,31 +899,63 @@
             `${labelPrefix} / ${cleanId}（${myId}${charLabel ? `:${charLabel}` : ""}${isHost ? " / HOST" : ""}）`;
         }
         if (m.type === "state") {
+          const prevPlayers = state ? (state.players || []) : [];
           const prevPhase = state ? state.phase : null;
           const prevFailed = state ? (state.failed || []) : [];
           const prevScores = state ? (state.scores || {}) : {};
           state = m;
           localRemaining = Number(m.remaining || 0);
 
+          // 入室音（切断・退出音は鳴らさない）
+          const nextPlayers = m.players || [];
+          if (state && prevPlayers.length > 0 && nextPlayers.length > prevPlayers.length) {
+            playJoinSE();
+          }
+
           if (prevPhase !== "answering" && m.phase === "answering" && m.buzzer === myId) {
             selected.clear();
           }
 
-          const nextScores = m.scores || {};
-          const someoneScored = Object.keys(nextScores).some(
-            (pid) => nextScores[pid] > (prevScores[pid] || 0)
-          );
-          if (someoneScored) {
-            triggerConfetti();
+          // 観戦側：相手が牌を選択・解除したときの小音
+          if (m.phase === "answering" && m.buzzer && myId !== m.buzzer) {
+            const key = `${m.round_token}:${(m.preview_selected || []).join(",")}`;
+            if (lastPeerPreviewKey && key !== lastPeerPreviewKey) {
+              playPeerSelectSE();
+            }
+            lastPeerPreviewKey = key;
           } else {
-            const nextFailed = m.failed || [];
-            const newlyFailed = nextFailed.length > prevFailed.length;
-            const failedResult =
-              prevPhase !== "result" &&
-              m.phase === "result" &&
-              !(m.message || "").includes("正解！");
-            if (newlyFailed || failedResult) {
-              triggerWrongMark();
+            lastPeerPreviewKey = "";
+          }
+
+          // 優勝ファンファーレ
+          if (prevPhase !== "gameover" && m.phase === "gameover" && m.winner) {
+            triggerConfetti();
+            playVictoryFanfare();
+          } else {
+            // スコア増加＝正解で紙吹雪＆正解音
+            const nextScores = m.scores || {};
+            const someoneScored = Object.keys(nextScores).some(
+              (pid) => nextScores[pid] > (prevScores[pid] || 0)
+            );
+            if (someoneScored) {
+              triggerConfetti();
+              playCorrectSE();
+            } else {
+              const nextFailed = m.failed || [];
+              const newlyFailed = nextFailed.length > prevFailed.length;
+              const msgText = m.message || "";
+              const failedResult =
+                prevPhase !== "result" &&
+                m.phase === "result" &&
+                !msgText.includes("正解！");
+
+              if (failedResult) {
+                triggerWrongMark();
+                playTimeoutSE();
+              } else if (newlyFailed) {
+                triggerWrongMark();
+                playWrongSE();
+              }
             }
           }
 
@@ -663,6 +1013,8 @@
     }
 
     function triggerCutin(pid, dur) {
+      playBuzzSE();
+      playCutinSE();
       const overlay = document.getElementById("cutin-overlay");
       const band = document.getElementById("cutin-band");
       const img = document.getElementById("cutin-img");
@@ -707,11 +1059,21 @@
       const showHand = ["question", "cutin", "answering", "result"].includes(state.phase);
       setBoardVisible(showHand);
       const canAns = state.phase === "answering" && myId === state.buzzer;
+      const isWatchingPeer = state.phase === "answering" && state.buzzer && myId !== state.buzzer;
       const waits = state.phase === "result" ? (state.waits || []) : null;
-      if (showHand) {
-        drawTiles(state.suit, state.hand, canAns, waits);
+      const peerSelected = isWatchingPeer ? (state.preview_selected || []) : null;
+
+      const labelEl = document.getElementById("choices-label");
+      if (isWatchingPeer) {
+        labelEl.textContent = `待ち牌を選択（1〜9）— ${state.buzzer} が選択中の牌をリアルタイム表示中`;
       } else {
-        drawTiles(null, [], false, null);
+        labelEl.textContent = "待ち牌を選択（1〜9）";
+      }
+
+      if (showHand) {
+        drawTiles(state.suit, state.hand, canAns, waits, peerSelected);
+      } else {
+        drawTiles(null, [], false, null, null);
       }
 
       const vCard = document.getElementById("victory-card");
@@ -738,6 +1100,18 @@
         if (["countdown", "question", "answering", "result"].includes(state.phase)) {
           localRemaining = Math.max(0, localRemaining - 0.1);
           renderTimerOnly();
+
+          // 残り3秒以下になったらカウントダウン音を1秒に1回鳴らす
+          if (["countdown", "question", "answering"].includes(state.phase)) {
+            const sec = Math.ceil(localRemaining);
+            if (sec >= 1 && sec <= 3) {
+              const key = `${state.round_token}-${state.phase}-${sec}`;
+              if (key !== lastCountdownKey) {
+                lastCountdownKey = key;
+                playCountdownSE(sec);
+              }
+            }
+          }
         }
       }
     }, 100);
@@ -747,6 +1121,7 @@
     document.getElementById("start-solo-btn").onclick = loadSolo;
 
     document.getElementById("create-private-btn").onclick = async () => {
+      playClickSE();
       const targetScore = Math.max(1, Math.min(20, Number(document.getElementById("private-target-score").value || 5)));
       const infoEl = document.getElementById("private-created-info");
       infoEl.textContent = "部屋を作成中…";
@@ -768,12 +1143,14 @@
     };
 
     document.getElementById("join-private-btn").onclick = () => {
+      playClickSE();
       const roomId = document.getElementById("private-room-id").value.trim().toUpperCase();
       if (!roomId) return;
       connectBattleSocket("private", roomId);
     };
 
     document.getElementById("quick-public-btn").onclick = async () => {
+      playClickSE();
       const statusEl = document.getElementById("public-match-status");
       statusEl.textContent = "マッチング中…";
       try {
@@ -789,6 +1166,7 @@
 
     // ソロ・対戦操作
     document.getElementById("solo-submit").onclick = async () => {
+      playClickSE();
       if (!current) {
         document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。";
         return;
@@ -806,21 +1184,28 @@
       document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
       if (d.correct) {
         triggerConfetti();
+        playCorrectSE();
       } else {
         triggerWrongMark();
+        playWrongSE();
       }
-      drawTiles(current.suit, current.hand, false, d.waits);
+      drawTiles(current.suit, current.hand, false, d.waits, null);
     };
 
     document.getElementById("solo-next").onclick = loadSolo;
-    document.getElementById("buzz-btn").onclick = () => ws?.send(JSON.stringify({ type: "buzz" }));
+    document.getElementById("buzz-btn").onclick = () => {
+      playBuzzSE();
+      ws?.send(JSON.stringify({ type: "buzz" }));
+    };
     document.getElementById("submit-btn").onclick = () => {
       if (!selected.size) return;
+      playClickSE();
       ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
       selected.clear();
       syncBattleBtns();
     };
     document.getElementById("host-btn").onclick = () => {
+      playClickSE();
       if (!state || state.mode === "public") return;
       if (state.phase === "lobby" || state.phase === "gameover") ws?.send(JSON.stringify({ type: "start_game" }));
       else if (state.phase === "result") ws?.send(JSON.stringify({ type: "next_round" }));
@@ -831,20 +1216,26 @@
       const failed = state.failed || [];
       if (e.code === "Space" && state.phase === "question" && myId && !failed.includes(myId)) {
         e.preventDefault();
+        playBuzzSE();
         ws?.send(JSON.stringify({ type: "buzz" }));
       } else if (e.code === "Enter" && state.phase === "answering" && myId === state.buzzer && selected.size > 0) {
         e.preventDefault();
+        playClickSE();
         ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
         selected.clear();
       }
     });
 
     (async () => {
+      syncAudioButtons();
       try {
         const r = await fetch("/api/assets");
         const j = await r.json();
         assetFiles = j.files || [];
       } catch (_) {}
+      sendPresenceHeartbeat();
+      setInterval(sendPresenceHeartbeat, 10000);
+      window.addEventListener("pagehide", sendPresenceLeave);
     })();
   </script>
 </body>
