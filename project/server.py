@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 import secrets
 import time
+from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -24,6 +25,9 @@ RESULT_AUTO_ADVANCE_DURATION = 10.0
 DEFAULT_TARGET_SCORE = 5
 PLAYER_SLOTS = ("P1", "P2", "P3")
 ROOM_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 紛らわしい文字(0,O,1,I)を除外
+
+PRESENCE_TTL_SEC = 25.0
+SITE_PRESENCE: dict[str, tuple[float, str]] = {}  # client_id -> (expires_at, mode)
 
 app = FastAPI(title="Mahjong Wait Quiz")
 
@@ -47,6 +51,19 @@ class CheckRequest(BaseModel):
 
 class CreatePrivateRoomRequest(BaseModel):
     target_score: int = DEFAULT_TARGET_SCORE
+
+
+class PresenceHeartbeatRequest(BaseModel):
+    client_id: str
+    mode: Literal["lobby", "solo", "private", "public"] = "lobby"
+
+
+def _prune_and_count_presence(now: float | None = None) -> int:
+    current = time.time() if now is None else now
+    expired = [cid for cid, (exp, _) in SITE_PRESENCE.items() if exp <= current]
+    for cid in expired:
+        SITE_PRESENCE.pop(cid, None)
+    return len(SITE_PRESENCE)
 
 
 def _generate_room_id(existing: dict[str, "BattleRoom"], length: int = 6) -> str:
@@ -83,6 +100,7 @@ class BattleRoom:
     suit_label: str = ""
     suffix: str = ""
     buzzer: str | None = None
+    preview_selected: list[int] = field(default_factory=list)
     pending_winner: str | None = None
     winner: str | None = None
     message: str = "参加者を待っています…"
@@ -115,6 +133,7 @@ class BattleRoom:
             "hand": self.hand,
             "waits": self.waits if self.phase in ("result", "gameover") else [],
             "buzzer": self.buzzer,
+            "preview_selected": list(self.preview_selected) if self.phase == "answering" else [],
             "failed": list(self.failed),
             "pending_winner": self.pending_winner,
             "winner": self.winner,
@@ -152,6 +171,7 @@ class BattleRoom:
         self.hand = []
         self.waits = []
         self.buzzer = None
+        self.preview_selected = []
         self.failed = []
         self.pending_winner = None
         self.winner = None
@@ -173,6 +193,7 @@ class BattleRoom:
             self.waits = q["waits"]
             self.failed = []
             self.buzzer = None
+            self.preview_selected = []
             self.phase = "question"
             self.question_remaining_sec = QUESTION_DURATION
             self.message = f"【{self.suit_label}】早押しボタンを押して回答しよう！（30秒・4枚使いも待ちに含む）"
@@ -194,6 +215,7 @@ class BattleRoom:
         self.question_remaining_sec = self.remaining_sec()
         self.phase = "cutin"
         self.buzzer = pid
+        self.preview_selected = []
         self.message = f"{pid} が早押しカットイン！"
         self._schedule_timer(CUTIN_DURATION, self._on_cutin_end)
         await self.broadcast()
@@ -204,6 +226,7 @@ class BattleRoom:
             if token != self.round_token or self.phase != "cutin":
                 return
             self.phase = "answering"
+            self.preview_selected = []
             self.message = f"{self.buzzer} が回答中！（10秒）"
             self._schedule_timer(ANSWER_DURATION, self._on_answer_timeout)
             await self.broadcast()
@@ -214,14 +237,25 @@ class BattleRoom:
             if token != self.round_token or self.phase != "answering":
                 return
             pid = self.buzzer
+            self.preview_selected = []
             if pid and pid not in self.failed:
                 self.failed.append(pid)
             await self._after_failed(pid, reason="時間切れ")
+
+    async def handle_preview(self, pid: str, selected: list[int]):
+        if self.phase != "answering" or self.buzzer != pid:
+            return
+        cleaned = sorted({int(x) for x in selected if 1 <= int(x) <= 9})
+        if cleaned == self.preview_selected:
+            return
+        self.preview_selected = cleaned
+        await self.broadcast()
 
     async def handle_answer(self, pid: str, selected: list[int]):
         if self.phase != "answering" or self.buzzer != pid:
             return
         actual = sorted(set(int(x) for x in selected))
+        self.preview_selected = []
         if actual == self.waits:
             self.scores[pid] = self.scores.get(pid, 0) + 1
             if self.scores[pid] >= self.target_score:
@@ -236,6 +270,7 @@ class BattleRoom:
 
     async def _after_failed(self, pid: str | None, reason: str):
         alive = sorted(self.players.keys())
+        self.preview_selected = []
         if alive and all(p in self.failed for p in alive):
             await self.finish_round("全員不正解！" if reason == "不正解" else f"{pid} 時間切れ！全員回答終了")
             await self.broadcast()
@@ -277,6 +312,7 @@ class BattleRoom:
         self.round_token += 1
         self.phase_deadline_ms = 0.0
         self.buzzer = None
+        self.preview_selected = []
         self.pending_winner = pending_winner
         self.phase = "result"
         waits_str = ", ".join(f"{n}{self.suffix}" for n in self.waits)
@@ -297,6 +333,29 @@ PRIVATE_ROOMS: dict[str, BattleRoom] = {}
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.post("/api/presence/heartbeat")
+def presence_heartbeat(req: PresenceHeartbeatRequest):
+    cid = req.client_id.strip()[:64]
+    if not cid:
+        return {"online": _prune_and_count_presence()}
+    now = time.time()
+    SITE_PRESENCE[cid] = (now + PRESENCE_TTL_SEC, req.mode)
+    return {"online": _prune_and_count_presence(now)}
+
+
+@app.post("/api/presence/leave")
+def presence_leave(req: PresenceHeartbeatRequest):
+    cid = req.client_id.strip()[:64]
+    if cid:
+        SITE_PRESENCE.pop(cid, None)
+    return {"online": _prune_and_count_presence()}
+
+
+@app.get("/api/presence")
+def get_presence():
+    return {"online": _prune_and_count_presence()}
 
 
 @app.get("/api/assets")
@@ -398,6 +457,7 @@ async def _remove_player_from_room(
         room.phase_deadline_ms = 0.0
         room.phase = "lobby"
         room.buzzer = None
+        room.preview_selected = []
         room.message = f"{pid} が{reason}。3人揃うのを待っています…"
         await room.broadcast()
         return
@@ -409,6 +469,7 @@ async def _remove_player_from_room(
         room.phase_deadline_ms = 0.0
         room.phase = "lobby"
         room.buzzer = None
+        room.preview_selected = []
         room.message = f"{pid} が{reason}。再入室を待っています。"
         await room.broadcast()
         return
@@ -417,6 +478,7 @@ async def _remove_player_from_room(
     if room.buzzer == pid:
         rem = room.question_remaining_sec
         room.buzzer = None
+        room.preview_selected = []
         if room.phase in ("cutin", "answering"):
             room.phase = "question"
             room.message = f"{pid} が{reason}。早押しを再開します！"
@@ -502,6 +564,8 @@ async def _run_room_ws(
                         await room.advance_from_result()
                 elif action == "buzz":
                     await room.handle_buzz(pid)
+                elif action == "select_preview":
+                    await room.handle_preview(pid, data.get("selected", []))
                 elif action == "answer":
                     await room.handle_answer(pid, data.get("selected", []))
     except WebSocketDisconnect:
