@@ -24,14 +24,14 @@ ANSWER_DURATION = 10.0
 RESULT_AUTO_ADVANCE_DURATION = 10.0
 DEFAULT_TARGET_SCORE = 5
 PLAYER_SLOTS = ("P1", "P2", "P3")
-ROOM_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # 紛らわしい文字(0,O,1,I)を除外
+ROOM_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 PRESENCE_TTL_SEC = 25.0
-SITE_PRESENCE: dict[str, tuple[float, str]] = {}  # client_id -> (expires_at, mode)
+SITE_PRESENCE: dict[str, tuple[float, str]] = {}
 
 app = FastAPI(title="Mahjong Wait Quiz")
 
-# 牌画像 (circle1.png ... character9.png)
+# 牌画像
 for prefix in SUIT_FILE_PREFIX.values():
     for i in range(1, 10):
         img_path = BASE_DIR / f"{prefix}{i}.png"
@@ -87,13 +87,13 @@ def build_question_payload(suit: str | None = None) -> dict:
 @dataclass
 class BattleRoom:
     room_id: str
-    mode: str = "private"  # "public" | "private"
+    mode: str = "private"
     target_score: int = DEFAULT_TARGET_SCORE
     created_at: float = field(default_factory=time.time)
     players: dict[str, WebSocket] = field(default_factory=dict)
     scores: dict[str, int] = field(default_factory=dict)
     failed: list[str] = field(default_factory=list)
-    phase: str = "lobby"  # lobby | countdown | question | cutin | answering | result | gameover
+    phase: str = "lobby"
     suit: str | None = None
     hand: list[int] = field(default_factory=list)
     waits: list[int] = field(default_factory=list)
@@ -339,7 +339,7 @@ class BattleRoom:
             self._schedule_timer(RESULT_AUTO_ADVANCE_DURATION, self._on_result_timeout)
 
 
-# 物理的に分離した部屋管理（オンライン対戦とフレンド戦は絶対に混ざらない）
+# 物理的に分離した部屋管理
 PUBLIC_ROOMS: dict[str, BattleRoom] = {}
 PRIVATE_ROOMS: dict[str, BattleRoom] = {}
 
@@ -347,6 +347,15 @@ PRIVATE_ROOMS: dict[str, BattleRoom] = {}
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+# サイトマップを表示するために追加
+@app.get("/sitemap.xml")
+def sitemap():
+    return FileResponse(
+        STATIC_DIR / "sitemap.xml",
+        media_type="application/xml"
+    )
 
 
 @app.post("/api/presence/heartbeat")
