@@ -216,6 +216,43 @@
     .victory-card.show { display: block; }
     .victory-card img { max-height: 180px; border-radius: 10px; margin-bottom: 8px; }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+
+    /* 紙吹雪・×マーク演出 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+    .wrong-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .wrong-overlay.show {
+      display: flex;
+    }
+    .wrong-mark {
+      font-size: clamp(120px, 28vw, 240px);
+      font-weight: 900;
+      line-height: 1;
+      color: #ff4747;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      animation: wrongPop 0.9s ease forwards;
+    }
+    @keyframes wrongPop {
+      0%   { transform: scale(0.4); opacity: 0; }
+      20%  { transform: scale(1.15); opacity: 1; }
+      35%  { transform: scale(1); opacity: 1; }
+      80%  { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.08); opacity: 0; }
+    }
   </style>
 </head>
 <body>
@@ -316,6 +353,11 @@
     </div>
   </div>
 
+  <canvas id="confetti-canvas"></canvas>
+  <div class="wrong-overlay" id="wrong-overlay">
+    <div class="wrong-mark">×</div>
+  </div>
+
   <script>
     const PREFIX = { pin: "circle", sou: "bamboo", man: "character" };
     const CHAR_FILES = {
@@ -334,6 +376,7 @@
     let state = null;
     let localRemaining = 0;
     let lastCutinToken = -1;
+    let confettiRaf = null;
 
     const tileSrc = (suit, n) => `/tiles/${PREFIX[suit]}${n}.png`;
 
@@ -408,6 +451,7 @@
       isHost = false;
       selected.clear();
       document.getElementById("cutin-overlay").classList.remove("show");
+      document.getElementById("wrong-overlay").classList.remove("show");
       document.getElementById("victory-card").classList.remove("show");
       document.getElementById("lobby-panel").style.display = "";
       document.getElementById("game-area").style.display = "none";
@@ -440,6 +484,65 @@
       document.getElementById("timer-box").textContent = "SOLO";
       document.getElementById("msg").textContent = `【${current.suit_label || current.suit}】待ち牌を選んで「回答する」を押してください。`;
       drawTiles(current.suit, current.hand, true, null);
+    }
+
+    function triggerConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#ffd859", "#ff5e57", "#4cd137", "#00a8ff", "#ff9ff3", "#ffffff"];
+      const pieces = Array.from({ length: 120 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.4,
+        w: 8 + Math.random() * 8,
+        h: 5 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.25,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      }));
+
+      if (confettiRaf) cancelAnimationFrame(confettiRaf);
+      const start = performance.now();
+      const duration = 2200;
+
+      function frame(now) {
+        const elapsed = now - start;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const alpha = Math.max(0, 1 - Math.max(0, elapsed - 1400) / 800);
+        ctx.globalAlpha = alpha;
+        for (const p of pieces) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.06;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+        if (elapsed < duration) {
+          confettiRaf = requestAnimationFrame(frame);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      confettiRaf = requestAnimationFrame(frame);
+    }
+
+    function triggerWrongMark() {
+      const overlay = document.getElementById("wrong-overlay");
+      overlay.classList.remove("show");
+      void overlay.offsetWidth;
+      overlay.classList.add("show");
+      clearTimeout(triggerWrongMark._t);
+      triggerWrongMark._t = setTimeout(() => overlay.classList.remove("show"), 950);
     }
 
     function connectBattleSocket(channel, roomId) {
@@ -479,11 +582,33 @@
         }
         if (m.type === "state") {
           const prevPhase = state ? state.phase : null;
+          const prevFailed = state ? (state.failed || []) : [];
+          const prevScores = state ? (state.scores || {}) : {};
           state = m;
           localRemaining = Number(m.remaining || 0);
+
           if (prevPhase !== "answering" && m.phase === "answering" && m.buzzer === myId) {
             selected.clear();
           }
+
+          const nextScores = m.scores || {};
+          const someoneScored = Object.keys(nextScores).some(
+            (pid) => nextScores[pid] > (prevScores[pid] || 0)
+          );
+          if (someoneScored) {
+            triggerConfetti();
+          } else {
+            const nextFailed = m.failed || [];
+            const newlyFailed = nextFailed.length > prevFailed.length;
+            const failedResult =
+              prevPhase !== "result" &&
+              m.phase === "result" &&
+              !(m.message || "").includes("正解！");
+            if (newlyFailed || failedResult) {
+              triggerWrongMark();
+            }
+          }
+
           renderBattle();
         }
       };
@@ -510,7 +635,6 @@
       document.getElementById("buzz-btn").disabled = !canBuzz;
       document.getElementById("submit-btn").disabled = !(canAns && selected.size > 0);
 
-      // オンライン対戦は自動進行・自動開始のためホスト手動ボタンは非表示
       if (state.mode === "public") {
         hostBtn.style.display = "none";
         return;
@@ -680,6 +804,11 @@
       });
       const d = await r.json();
       document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
+      if (d.correct) {
+        triggerConfetti();
+      } else {
+        triggerWrongMark();
+      }
       drawTiles(current.suit, current.hand, false, d.waits);
     };
 
