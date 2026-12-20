@@ -357,6 +357,12 @@ def sitemap():
         media_type="application/xml"
     )
 
+@app.get("/robots.txt")
+def robots():
+    return FileResponse(
+        STATIC_DIR / "robots.txt",
+        media_type="text/plain"
+    )
 
 @app.post("/api/presence/heartbeat")
 def presence_heartbeat(req: PresenceHeartbeatRequest):
