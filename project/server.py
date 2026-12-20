@@ -146,7 +146,7 @@ class BattleRoom:
     async def broadcast(self):
         payload = self.snapshot()
         dead: list[str] = []
-        for pid, ws in self.players.items():
+        for pid, ws in list(self.players.items()):
             try:
                 await ws.send_json(payload)
             except Exception:
@@ -242,19 +242,33 @@ class BattleRoom:
                 self.failed.append(pid)
             await self._after_failed(pid, reason="時間切れ")
 
-    async def handle_preview(self, pid: str, selected: list[int]):
+    async def handle_preview(self, pid: str, selected: list):
         if self.phase != "answering" or self.buzzer != pid:
             return
-        cleaned = sorted({int(x) for x in selected if 1 <= int(x) <= 9})
+        cleaned: list[int] = []
+        for x in (selected or []):
+            try:
+                val = int(x)
+            except (TypeError, ValueError):
+                continue
+            if 1 <= val <= 9 and val not in cleaned:
+                cleaned.append(val)
+        cleaned.sort()
         if cleaned == self.preview_selected:
             return
         self.preview_selected = cleaned
         await self.broadcast()
 
-    async def handle_answer(self, pid: str, selected: list[int]):
+    async def handle_answer(self, pid: str, selected: list):
         if self.phase != "answering" or self.buzzer != pid:
             return
-        actual = sorted(set(int(x) for x in selected))
+        parsed: set[int] = set()
+        for x in (selected or []):
+            try:
+                parsed.add(int(x))
+            except (TypeError, ValueError):
+                continue
+        actual = sorted(parsed)
         self.preview_selected = []
         if actual == self.waits:
             self.scores[pid] = self.scores.get(pid, 0) + 1
@@ -411,7 +425,6 @@ def list_public_rooms():
 
 @app.post("/api/rooms/public/join")
 def join_or_create_public_room():
-    # まだ開始前（lobby）で空きがある部屋があれば優先的に入る
     for rid, room in PUBLIC_ROOMS.items():
         if room.phase == "lobby" and len(room.players) < len(PLAYER_SLOTS):
             return {"room_id": rid, "mode": "public", "created": False}
@@ -450,7 +463,6 @@ async def _remove_player_from_room(
     reason = "退出しました" if voluntary else "切断しました"
 
     if room.phase == "countdown" and room.mode == "public" and len(room.players) < len(PLAYER_SLOTS):
-        # 3人揃って始まった5秒カウントダウン中に抜けた場合は待機に戻す
         if room.timer_task and not room.timer_task.done():
             room.timer_task.cancel()
         room.round_token += 1
@@ -474,7 +486,6 @@ async def _remove_player_from_room(
         await room.broadcast()
         return
 
-    # オンライン対戦（public）の進行中・結果中は試合をリセットせず継続
     if room.buzzer == pid:
         rem = room.question_remaining_sec
         room.buzzer = None
