@@ -75,6 +75,7 @@ class SoloRunStartRequest(BaseModel):
     mode: Literal["time_attack_5", "sudden_death"]
     name: str = "名無し雀士"
     char: Literal["P1", "P2", "P3"] = "P1"
+    player_id: str = ""
 
 
 class SoloRunAnswerRequest(BaseModel):
@@ -152,26 +153,49 @@ def _save_rankings_unlocked(data: dict[str, list[dict]]) -> None:
     tmp_path.replace(RANKING_FILE_PATH)
 
 
+def _is_name_taken_by_other(name: str, player_id: str) -> bool:
+    key = _normalize_name_key(name)
+    if not key:
+        return False
+    with RANKING_LOCK:
+        data = _load_rankings_unlocked()
+        for m in ("time_attack_5", "sudden_death"):
+            for item in data.get(m, []):
+                existing_key = _normalize_name_key(item.get("name", ""))
+                existing_pid = (item.get("player_id") or "").strip()
+                if existing_key == key and existing_pid and existing_pid != player_id:
+                    return True
+    return False
+
+
 def _record_ranking_entry(mode: str, entry: dict) -> tuple[int | None, bool, list[dict]]:
     with RANKING_LOCK:
         data = _load_rankings_unlocked()
         entries = list(data.get(mode, []))
 
-        best_by_name: dict[str, dict] = {}
-        for item in entries:
-            key = _normalize_name_key(item.get("name", ""))
-            if not key:
-                continue
-            if key not in best_by_name or _is_better_entry(mode, item, best_by_name[key]):
-                best_by_name[key] = item
+        def _owner_key(item: dict) -> str:
+            pid = (item.get("player_id") or "").strip()
+            if pid:
+                return f"pid:{pid}"
+            return f"name:{_normalize_name_key(item.get('name', ''))}"
 
-        cand_key = _normalize_name_key(entry.get("name", ""))
-        prev = best_by_name.get(cand_key)
+        best_by_owner: dict[str, dict] = {}
+        for item in entries:
+            okey = _owner_key(item)
+            if okey not in best_by_owner or _is_better_entry(mode, item, best_by_owner[okey]):
+                best_by_owner[okey] = item
+
+        cand_okey = _owner_key(entry)
+        prev = best_by_owner.get(cand_okey)
         is_new_best = prev is None or _is_better_entry(mode, entry, prev)
         if is_new_best:
-            best_by_name[cand_key] = entry
+            best_by_owner[cand_okey] = entry
+        elif prev is not None:
+            # 記録更新なしでも最新の表示名・キャラには揃える
+            prev["name"] = entry["name"]
+            prev["char"] = entry["char"]
 
-        merged = list(best_by_name.values())
+        merged = list(best_by_owner.values())
         if mode == "time_attack_5":
             merged.sort(key=lambda e: (float(e.get("time_sec", 999999)), int(e.get("mistakes", 0))))
         else:
@@ -200,6 +224,7 @@ def _get_rankings(mode: str) -> list[dict]:
 class SoloRun:
     run_id: str
     mode: Literal["time_attack_5", "sudden_death"]
+    player_id: str
     name: str
     char: str
     started_monotonic: float
@@ -563,13 +588,22 @@ def api_check(req: CheckRequest):
 @app.post("/api/solo/run/start")
 def solo_run_start(req: SoloRunStartRequest):
     _prune_solo_runs()
+    clean_name = _sanitize_player_name(req.name)
+    player_id = (req.player_id or "").strip()[:64] or secrets.token_hex(12)
+
+    if _is_name_taken_by_other(clean_name, player_id):
+        return {
+            "error": f"「{clean_name}」はすでに別のプレイヤーが使用中です。別の名前にしてください。"
+        }
+
     run_id = secrets.token_urlsafe(12)
     q = build_question_payload(None)  # ランキング公平性のためランダムスート固定
     total_q = TIME_ATTACK_TOTAL_QUESTIONS if req.mode == "time_attack_5" else None
     run = SoloRun(
         run_id=run_id,
         mode=req.mode,
-        name=_sanitize_player_name(req.name),
+        player_id=player_id,
+        name=clean_name,
         char=req.char,
         started_monotonic=time.monotonic(),
         created_at=time.time(),
@@ -581,6 +615,7 @@ def solo_run_start(req: SoloRunStartRequest):
     return {
         "run_id": run.run_id,
         "mode": run.mode,
+        "player_id": run.player_id,
         "name": run.name,
         "char": run.char,
         "question_index": run.question_index,
@@ -638,6 +673,7 @@ def solo_run_answer(req: SoloRunAnswerRequest):
             total_time = round(elapsed + run.penalty_sec, 2)
             entry = {
                 "entry_id": secrets.token_hex(6),
+                "player_id": run.player_id,
                 "name": run.name,
                 "char": run.char,
                 "time_sec": total_time,
@@ -699,6 +735,7 @@ def solo_run_answer(req: SoloRunAnswerRequest):
     total_time = round(elapsed, 2)
     entry = {
         "entry_id": secrets.token_hex(6),
+        "player_id": run.player_id,
         "name": run.name,
         "char": run.char,
         "streak": run.streak,
