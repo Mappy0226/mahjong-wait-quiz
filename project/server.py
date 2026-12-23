@@ -153,6 +153,21 @@ def _save_rankings_unlocked(data: dict[str, list[dict]]) -> None:
     tmp_path.replace(RANKING_FILE_PATH)
 
 
+def _get_registered_name(player_id: str) -> str | None:
+    pid = (player_id or "").strip()
+    if not pid:
+        return None
+    with RANKING_LOCK:
+        data = _load_rankings_unlocked()
+        for m in ("time_attack_5", "sudden_death"):
+            for item in data.get(m, []):
+                if (item.get("player_id") or "").strip() == pid:
+                    name = (item.get("name") or "").strip()
+                    if name:
+                        return name
+    return None
+
+
 def _is_name_taken_by_other(name: str, player_id: str) -> bool:
     key = _normalize_name_key(name)
     if not key:
@@ -187,12 +202,14 @@ def _record_ranking_entry(mode: str, entry: dict) -> tuple[int | None, bool, lis
 
         cand_okey = _owner_key(entry)
         prev = best_by_owner.get(cand_okey)
+        if prev is not None and (prev.get("name") or "").strip():
+            # 一度決めた名前は変更不可
+            entry["name"] = prev["name"]
+
         is_new_best = prev is None or _is_better_entry(mode, entry, prev)
         if is_new_best:
             best_by_owner[cand_okey] = entry
         elif prev is not None:
-            # 記録更新なしでも最新の表示名・キャラには揃える
-            prev["name"] = entry["name"]
             prev["char"] = entry["char"]
 
         merged = list(best_by_owner.values())
@@ -588,13 +605,17 @@ def api_check(req: CheckRequest):
 @app.post("/api/solo/run/start")
 def solo_run_start(req: SoloRunStartRequest):
     _prune_solo_runs()
-    clean_name = _sanitize_player_name(req.name)
     player_id = (req.player_id or "").strip()[:64] or secrets.token_hex(12)
 
-    if _is_name_taken_by_other(clean_name, player_id):
-        return {
-            "error": f"「{clean_name}」はすでに別のプレイヤーが使用中です。別の名前にしてください。"
-        }
+    registered_name = _get_registered_name(player_id)
+    if registered_name:
+        clean_name = registered_name
+    else:
+        clean_name = _sanitize_player_name(req.name)
+        if _is_name_taken_by_other(clean_name, player_id):
+            return {
+                "error": f"「{clean_name}」はすでに別のプレイヤーが使用中です。別の名前にしてください。"
+            }
 
     run_id = secrets.token_urlsafe(12)
     q = build_question_payload(None)  # ランキング公平性のためランダムスート固定
