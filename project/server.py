@@ -1,7 +1,11 @@
 import asyncio
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import json
+import os
 from pathlib import Path
 import secrets
+import threading
 import time
 from typing import Literal
 
@@ -28,6 +32,15 @@ ROOM_ID_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 PRESENCE_TTL_SEC = 25.0
 SITE_PRESENCE: dict[str, tuple[float, str]] = {}
+
+# ソロ・ランキング設定
+TIME_ATTACK_TOTAL_QUESTIONS = 5
+TIME_ATTACK_MISTAKE_PENALTY_SEC = 5.0
+SOLO_RUN_TTL_SEC = 60 * 30  # 30分放置されたセッションは破棄
+RANKING_MAX_ENTRIES = 20
+RANKING_FILE_PATH = Path(os.environ.get("RANKING_DATA_PATH", str(BASE_DIR / "solo_rankings.json")))
+RANKING_LOCK = threading.Lock()
+SOLO_RUNS: dict[str, "SoloRun"] = {}
 
 app = FastAPI(title="Mahjong Wait Quiz")
 
@@ -58,6 +71,17 @@ class PresenceHeartbeatRequest(BaseModel):
     mode: Literal["lobby", "solo", "private", "public"] = "lobby"
 
 
+class SoloRunStartRequest(BaseModel):
+    mode: Literal["time_attack_5", "sudden_death"]
+    name: str = "名無し雀士"
+    char: Literal["P1", "P2", "P3"] = "P1"
+
+
+class SoloRunAnswerRequest(BaseModel):
+    run_id: str
+    selected: list[int]
+
+
 def _prune_and_count_presence(now: float | None = None) -> int:
     current = time.time() if now is None else now
     expired = [cid for cid, (exp, _) in SITE_PRESENCE.items() if exp <= current]
@@ -82,6 +106,97 @@ def build_question_payload(suit: str | None = None) -> dict:
         "hand": hand,
         "waits": sorted(set(waits)),
     }
+
+
+def _sanitize_player_name(raw: str) -> str:
+    cleaned = " ".join((raw or "").strip().split())
+    if not cleaned:
+        return "名無し雀士"
+    return cleaned[:16]
+
+
+def _load_rankings_unlocked() -> dict[str, list[dict]]:
+    default_data = {"time_attack_5": [], "sudden_death": []}
+    if not RANKING_FILE_PATH.exists():
+        return default_data
+    try:
+        data = json.loads(RANKING_FILE_PATH.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return default_data
+        return {
+            "time_attack_5": list(data.get("time_attack_5", [])),
+            "sudden_death": list(data.get("sudden_death", [])),
+        }
+    except Exception:
+        return default_data
+
+
+def _save_rankings_unlocked(data: dict[str, list[dict]]) -> None:
+    RANKING_FILE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = RANKING_FILE_PATH.with_suffix(".tmp")
+    tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp_path.replace(RANKING_FILE_PATH)
+
+
+def _record_ranking_entry(mode: str, entry: dict) -> tuple[int | None, list[dict]]:
+    with RANKING_LOCK:
+        data = _load_rankings_unlocked()
+        entries = list(data.get(mode, []))
+        entries.append(entry)
+        if mode == "time_attack_5":
+            entries.sort(key=lambda e: (float(e.get("time_sec", 999999)), int(e.get("mistakes", 0))))
+        else:
+            entries.sort(key=lambda e: (-int(e.get("streak", 0)), float(e.get("time_sec", 999999))))
+        trimmed = entries[:RANKING_MAX_ENTRIES]
+        rank = None
+        for idx, item in enumerate(trimmed, start=1):
+            if item.get("entry_id") == entry.get("entry_id"):
+                rank = idx
+                break
+        data[mode] = trimmed
+        _save_rankings_unlocked(data)
+        return rank, trimmed
+
+
+def _get_rankings(mode: str) -> list[dict]:
+    with RANKING_LOCK:
+        data = _load_rankings_unlocked()
+        return list(data.get(mode, []))
+
+
+@dataclass
+class SoloRun:
+    run_id: str
+    mode: Literal["time_attack_5", "sudden_death"]
+    name: str
+    char: str
+    started_monotonic: float
+    created_at: float
+    current_question: dict
+    question_index: int = 1
+    total_questions: int | None = None
+    streak: int = 0
+    mistakes: int = 0
+    penalty_sec: float = 0.0
+    finished: bool = False
+
+    def public_question(self) -> dict:
+        return {
+            "suit": self.current_question["suit"],
+            "suit_label": self.current_question["suit_label"],
+            "suffix": self.current_question["suffix"],
+            "hand": self.current_question["hand"],
+        }
+
+    def elapsed_sec(self) -> float:
+        return max(0.0, time.monotonic() - self.started_monotonic)
+
+
+def _prune_solo_runs():
+    now = time.time()
+    expired = [rid for rid, run in SOLO_RUNS.items() if (now - run.created_at) > SOLO_RUN_TTL_SEC]
+    for rid in expired:
+        SOLO_RUNS.pop(rid, None)
 
 
 @dataclass
@@ -349,7 +464,6 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
-# サイトマップを表示するために追加
 @app.get("/sitemap.xml")
 def sitemap():
     return FileResponse(
@@ -357,12 +471,14 @@ def sitemap():
         media_type="application/xml"
     )
 
+
 @app.get("/robots.txt")
 def robots():
     return FileResponse(
         STATIC_DIR / "robots.txt",
         media_type="text/plain"
     )
+
 
 @app.post("/api/presence/heartbeat")
 def presence_heartbeat(req: PresenceHeartbeatRequest):
@@ -409,6 +525,170 @@ def api_check(req: CheckRequest):
     expected = sorted(set(req.waits))
     actual = sorted(set(req.selected))
     return {"correct": actual == expected, "waits": expected}
+
+
+# ===== ソロ タイムアタック & サドンデス API =====
+@app.post("/api/solo/run/start")
+def solo_run_start(req: SoloRunStartRequest):
+    _prune_solo_runs()
+    run_id = secrets.token_urlsafe(12)
+    q = build_question_payload(None)  # ランキング公平性のためランダムスート固定
+    total_q = TIME_ATTACK_TOTAL_QUESTIONS if req.mode == "time_attack_5" else None
+    run = SoloRun(
+        run_id=run_id,
+        mode=req.mode,
+        name=_sanitize_player_name(req.name),
+        char=req.char,
+        started_monotonic=time.monotonic(),
+        created_at=time.time(),
+        current_question=q,
+        question_index=1,
+        total_questions=total_q,
+    )
+    SOLO_RUNS[run_id] = run
+    return {
+        "run_id": run.run_id,
+        "mode": run.mode,
+        "name": run.name,
+        "char": run.char,
+        "question_index": run.question_index,
+        "total_questions": run.total_questions,
+        "penalty_sec": 0.0,
+        "mistakes": 0,
+        "streak": 0,
+        "elapsed_sec": 0.0,
+        "question": run.public_question(),
+    }
+
+
+@app.post("/api/solo/run/answer")
+def solo_run_answer(req: SoloRunAnswerRequest):
+    _prune_solo_runs()
+    run = SOLO_RUNS.get(req.run_id)
+    if run is None or run.finished:
+        return {"error": "セッションが見つからないか、すでに終了しています。"}
+
+    parsed: set[int] = set()
+    for x in (req.selected or []):
+        try:
+            v = int(x)
+            if 1 <= v <= 9:
+                parsed.add(v)
+        except (TypeError, ValueError):
+            continue
+    actual = sorted(parsed)
+    expected = run.current_question["waits"]
+    correct = actual == expected
+    elapsed = run.elapsed_sec()
+
+    # タイムアタック（5問完走・誤答時は+5秒ペナルティで再挑戦）
+    if run.mode == "time_attack_5":
+        if not correct:
+            run.mistakes += 1
+            run.penalty_sec += TIME_ATTACK_MISTAKE_PENALTY_SEC
+            return {
+                "correct": False,
+                "finished": False,
+                "mode": run.mode,
+                "mistakes": run.mistakes,
+                "penalty_sec": round(run.penalty_sec, 2),
+                "added_penalty_sec": TIME_ATTACK_MISTAKE_PENALTY_SEC,
+                "elapsed_sec": round(elapsed, 2),
+                "total_time_sec": round(elapsed + run.penalty_sec, 2),
+                "question_index": run.question_index,
+                "total_questions": run.total_questions,
+                "question": run.public_question(),
+            }
+
+        run.streak += 1
+        if run.question_index >= TIME_ATTACK_TOTAL_QUESTIONS:
+            run.finished = True
+            total_time = round(elapsed + run.penalty_sec, 2)
+            entry = {
+                "entry_id": secrets.token_hex(6),
+                "name": run.name,
+                "char": run.char,
+                "time_sec": total_time,
+                "mistakes": run.mistakes,
+                "date": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d"),
+            }
+            rank, ranking = _record_ranking_entry("time_attack_5", entry)
+            SOLO_RUNS.pop(run.run_id, None)
+            return {
+                "correct": True,
+                "finished": True,
+                "mode": run.mode,
+                "waits": expected,
+                "time_sec": total_time,
+                "raw_time_sec": round(elapsed, 2),
+                "penalty_sec": round(run.penalty_sec, 2),
+                "mistakes": run.mistakes,
+                "streak": run.streak,
+                "rank": rank,
+                "ranking": ranking,
+            }
+
+        run.question_index += 1
+        run.current_question = build_question_payload(None)
+        return {
+            "correct": True,
+            "finished": False,
+            "mode": run.mode,
+            "prev_waits": expected,
+            "question_index": run.question_index,
+            "total_questions": run.total_questions,
+            "streak": run.streak,
+            "mistakes": run.mistakes,
+            "penalty_sec": round(run.penalty_sec, 2),
+            "elapsed_sec": round(elapsed, 2),
+            "total_time_sec": round(elapsed + run.penalty_sec, 2),
+            "question": run.public_question(),
+        }
+
+    # サドンデス（ライフ1・1回誤答で即終了）
+    if correct:
+        run.streak += 1
+        run.question_index += 1
+        run.current_question = build_question_payload(None)
+        return {
+            "correct": True,
+            "finished": False,
+            "mode": run.mode,
+            "prev_waits": expected,
+            "question_index": run.question_index,
+            "total_questions": None,
+            "streak": run.streak,
+            "elapsed_sec": round(elapsed, 2),
+            "question": run.public_question(),
+        }
+
+    run.finished = True
+    total_time = round(elapsed, 2)
+    entry = {
+        "entry_id": secrets.token_hex(6),
+        "name": run.name,
+        "char": run.char,
+        "streak": run.streak,
+        "time_sec": total_time,
+        "date": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d"),
+    }
+    rank, ranking = _record_ranking_entry("sudden_death", entry)
+    SOLO_RUNS.pop(run.run_id, None)
+    return {
+        "correct": False,
+        "finished": True,
+        "mode": run.mode,
+        "waits": expected,
+        "streak": run.streak,
+        "time_sec": total_time,
+        "rank": rank,
+        "ranking": ranking,
+    }
+
+
+@app.get("/api/solo/ranking")
+def solo_ranking(mode: Literal["time_attack_5", "sudden_death"] = "time_attack_5"):
+    return {"mode": mode, "entries": _get_rankings(mode)}
 
 
 @app.post("/api/rooms/private")
