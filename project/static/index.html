@@ -393,7 +393,7 @@
               </select>
             </div>
             <div class="field-row" id="solo-profile-row" style="display:none;">
-              <input id="solo-name" type="text" maxlength="16" placeholder="ニックネーム" style="flex:1;min-width:110px;">
+              <input id="solo-name" type="text" maxlength="16" placeholder="ニックネーム（一度決めると変更不可）" style="flex:1;min-width:110px;">
               <select id="solo-char" aria-label="相棒キャラ">
                 <option value="P1">鷹</option>
                 <option value="P2">猫</option>
@@ -432,7 +432,7 @@
       <!-- ソロランキング -->
       <div class="panel" id="ranking-panel">
         <div class="ranking-header">
-          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 20・1人1枠）</div>
+          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 20・1人1枠・名前固定）</div>
           <div class="ranking-tabs">
             <button type="button" class="ranking-tab active" data-rank-mode="time_attack_5">タイムアタック（5問）</button>
             <button type="button" class="ranking-tab" data-rank-mode="sudden_death">サドンデス（ライフ1）</button>
@@ -842,6 +842,17 @@
     }
 
     // ===== ソロ設定＆ランキング表示 =====
+    function lockSoloNameIfSet() {
+      const nameEl = document.getElementById("solo-name");
+      const saved = (localStorage.getItem("mwq_solo_name") || "").trim();
+      if (saved) {
+        nameEl.value = saved;
+        nameEl.readOnly = true;
+        nameEl.style.opacity = "0.75";
+        nameEl.title = "名前は一度決めると変更できません";
+      }
+    }
+
     function syncSoloLobbyControls() {
       const val = document.getElementById("solo-submode").value;
       const isRanked = val === "time_attack_5" || val === "sudden_death";
@@ -989,6 +1000,7 @@
       document.getElementById("back-lobby-btn").style.display = "none";
       document.getElementById("conn-pill").textContent = "モード選択中";
       document.getElementById("public-match-status").textContent = "待機中";
+      lockSoloNameIfSet();
       loadRanking(rankingModeTab);
       sendPresenceHeartbeat();
     }
@@ -1102,6 +1114,7 @@
 
       localStorage.setItem("mwq_solo_name", data.name || nameInput);
       localStorage.setItem("mwq_solo_char", charVal);
+      lockSoloNameIfSet();
 
       const label = targetMode === "time_attack_5" ? "タイムアタック（5問）" : "サドンデス（ライフ1）";
       enterGameArea("solo", `ソロ / ${label}`);
@@ -1690,6 +1703,7 @@
       syncAudioButtons();
       document.getElementById("solo-name").value = localStorage.getItem("mwq_solo_name") || "";
       document.getElementById("solo-char").value = localStorage.getItem("mwq_solo_char") || "P1";
+      lockSoloNameIfSet();
       syncSoloLobbyControls();
       try {
         const r = await fetch("/api/assets");
