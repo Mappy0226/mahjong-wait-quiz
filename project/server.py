@@ -115,6 +115,20 @@ def _sanitize_player_name(raw: str) -> str:
     return cleaned[:16]
 
 
+def _normalize_name_key(name: str) -> str:
+    return " ".join((name or "").strip().split()).casefold()
+
+
+def _is_better_entry(mode: str, candidate: dict, existing: dict) -> bool:
+    if mode == "time_attack_5":
+        cand_key = (float(candidate.get("time_sec", 999999)), int(candidate.get("mistakes", 0)))
+        old_key = (float(existing.get("time_sec", 999999)), int(existing.get("mistakes", 0)))
+        return cand_key < old_key
+    cand_key = (-int(candidate.get("streak", 0)), float(candidate.get("time_sec", 999999)))
+    old_key = (-int(existing.get("streak", 0)), float(existing.get("time_sec", 999999)))
+    return cand_key < old_key
+
+
 def _load_rankings_unlocked() -> dict[str, list[dict]]:
     default_data = {"time_attack_5": [], "sudden_death": []}
     if not RANKING_FILE_PATH.exists():
@@ -138,24 +152,42 @@ def _save_rankings_unlocked(data: dict[str, list[dict]]) -> None:
     tmp_path.replace(RANKING_FILE_PATH)
 
 
-def _record_ranking_entry(mode: str, entry: dict) -> tuple[int | None, list[dict]]:
+def _record_ranking_entry(mode: str, entry: dict) -> tuple[int | None, bool, list[dict]]:
     with RANKING_LOCK:
         data = _load_rankings_unlocked()
         entries = list(data.get(mode, []))
-        entries.append(entry)
+
+        best_by_name: dict[str, dict] = {}
+        for item in entries:
+            key = _normalize_name_key(item.get("name", ""))
+            if not key:
+                continue
+            if key not in best_by_name or _is_better_entry(mode, item, best_by_name[key]):
+                best_by_name[key] = item
+
+        cand_key = _normalize_name_key(entry.get("name", ""))
+        prev = best_by_name.get(cand_key)
+        is_new_best = prev is None or _is_better_entry(mode, entry, prev)
+        if is_new_best:
+            best_by_name[cand_key] = entry
+
+        merged = list(best_by_name.values())
         if mode == "time_attack_5":
-            entries.sort(key=lambda e: (float(e.get("time_sec", 999999)), int(e.get("mistakes", 0))))
+            merged.sort(key=lambda e: (float(e.get("time_sec", 999999)), int(e.get("mistakes", 0))))
         else:
-            entries.sort(key=lambda e: (-int(e.get("streak", 0)), float(e.get("time_sec", 999999))))
-        trimmed = entries[:RANKING_MAX_ENTRIES]
+            merged.sort(key=lambda e: (-int(e.get("streak", 0)), float(e.get("time_sec", 999999))))
+
+        trimmed = merged[:RANKING_MAX_ENTRIES]
+        target_id = entry.get("entry_id") if is_new_best else (prev.get("entry_id") if prev else None)
         rank = None
         for idx, item in enumerate(trimmed, start=1):
-            if item.get("entry_id") == entry.get("entry_id"):
+            if target_id and item.get("entry_id") == target_id:
                 rank = idx
                 break
+
         data[mode] = trimmed
         _save_rankings_unlocked(data)
-        return rank, trimmed
+        return rank, is_new_best, trimmed
 
 
 def _get_rankings(mode: str) -> list[dict]:
@@ -612,7 +644,7 @@ def solo_run_answer(req: SoloRunAnswerRequest):
                 "mistakes": run.mistakes,
                 "date": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d"),
             }
-            rank, ranking = _record_ranking_entry("time_attack_5", entry)
+            rank, updated, ranking = _record_ranking_entry("time_attack_5", entry)
             SOLO_RUNS.pop(run.run_id, None)
             return {
                 "correct": True,
@@ -625,6 +657,7 @@ def solo_run_answer(req: SoloRunAnswerRequest):
                 "mistakes": run.mistakes,
                 "streak": run.streak,
                 "rank": rank,
+                "updated": updated,
                 "ranking": ranking,
             }
 
@@ -672,7 +705,7 @@ def solo_run_answer(req: SoloRunAnswerRequest):
         "time_sec": total_time,
         "date": datetime.now(timezone.utc).astimezone().strftime("%Y-%m-%d"),
     }
-    rank, ranking = _record_ranking_entry("sudden_death", entry)
+    rank, updated, ranking = _record_ranking_entry("sudden_death", entry)
     SOLO_RUNS.pop(run.run_id, None)
     return {
         "correct": False,
@@ -682,6 +715,7 @@ def solo_run_answer(req: SoloRunAnswerRequest):
         "streak": run.streak,
         "time_sec": total_time,
         "rank": rank,
+        "updated": updated,
         "ranking": ranking,
     }
 
