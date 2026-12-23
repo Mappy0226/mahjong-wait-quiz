@@ -432,7 +432,7 @@
       <!-- ソロランキング -->
       <div class="panel" id="ranking-panel">
         <div class="ranking-header">
-          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 20）</div>
+          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 20・1人1枠）</div>
           <div class="ranking-tabs">
             <button type="button" class="ranking-tab active" data-rank-mode="time_attack_5">タイムアタック（5問）</button>
             <button type="button" class="ranking-tab" data-rank-mode="sudden_death">サドンデス（ライフ1）</button>
@@ -501,6 +501,17 @@
 
     const presenceClientId =
       (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
+    const soloPlayerId = (() => {
+      let id = localStorage.getItem("mwq_solo_player_id");
+      if (!id) {
+        id = (crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        localStorage.setItem("mwq_solo_player_id", id);
+      }
+      return id;
+    })();
 
     let assetFiles = [];
     let mode = "lobby"; // "lobby" | "solo" | "private" | "public"
@@ -1065,7 +1076,31 @@
     async function startSoloRun(targetMode) {
       const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士";
       const charVal = document.getElementById("solo-char").value || "P1";
-      localStorage.setItem("mwq_solo_name", nameInput);
+
+      let data;
+      try {
+        const res = await fetch("/api/solo/run/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            mode: targetMode,
+            name: nameInput,
+            char: charVal,
+            player_id: soloPlayerId,
+          }),
+        });
+        data = await res.json();
+      } catch (_) {
+        alert("通信に失敗しました。少し待ってからもう一度お試しください。");
+        return;
+      }
+
+      if (data.error) {
+        alert(data.error);
+        return;
+      }
+
+      localStorage.setItem("mwq_solo_name", data.name || nameInput);
       localStorage.setItem("mwq_solo_char", charVal);
 
       const label = targetMode === "time_attack_5" ? "タイムアタック（5問）" : "サドンデス（ライフ1）";
@@ -1077,12 +1112,6 @@
       document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9キー対応・Enterで回答）";
       setBoardVisible(true);
 
-      const res = await fetch("/api/solo/run/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: targetMode, name: nameInput, char: charVal }),
-      });
-      const data = await res.json();
       soloRun = { ...data, finished: false };
       soloPenaltySec = 0;
       soloTimerStartMs = performance.now();
@@ -1166,11 +1195,10 @@
             triggerConfetti();
             playVictoryFanfare();
             drawTiles(current.suit, current.hand, false, d.waits, null);
-            showSoloResultCard(
-              `完走！ ${formatTimeSec(d.time_sec)}`,
-              d.rank ? `ランキング ${d.rank}位 にランクイン！` : "ランキング圏外（TOP 20）",
-              soloRun.char
-            );
+            const subText = d.updated
+              ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！（TOP 20圏外）")
+              : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : "自己ベスト更新ならず");
+            showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, subText, soloRun.char);
             rankingModeTab = "time_attack_5";
             renderRankingTable("time_attack_5", d.ranking || []);
             return;
@@ -1206,11 +1234,10 @@
           triggerWrongMark();
           playTimeoutSE();
           drawTiles(current.suit, current.hand, false, d.waits, null);
-          showSoloResultCard(
-            `記録: ${d.streak}連勝`,
-            d.rank ? `ランキング ${d.rank}位 にランクイン！（${formatTimeSec(d.time_sec)}）` : `所要時間 ${formatTimeSec(d.time_sec)}`,
-            soloRun.char
-          );
+          const subText = d.updated
+            ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位（${formatTimeSec(d.time_sec)}）` : `自己ベスト更新！（${formatTimeSec(d.time_sec)}）`)
+            : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : `所要時間 ${formatTimeSec(d.time_sec)}`);
+          showSoloResultCard(`記録: ${d.streak}連勝`, subText, soloRun.char);
           rankingModeTab = "sudden_death";
           renderRankingTable("sudden_death", d.ranking || []);
         }
