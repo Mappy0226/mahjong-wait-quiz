@@ -10,14 +10,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="清一色 待ち当て早押し対戦">
   <meta property="og:title" content="清一色 待ち当て早押し対戦">
-  <meta property="og:description" content="最大3人で遊べる麻雀の待ち当てクイズゲーム。ソロ練習にも対応。">
+  <meta property="og:description" content="最大3人で遊べる麻雀の待ち当てクイズゲーム。ソロ練習・タイムアタック・サドンデス対応。">
   <meta property="og:url" content="https://mahjong-wait-quiz.onrender.com/">
   <meta property="og:image" content="https://mahjong-wait-quiz.onrender.com/assets/ogp.png">
 
   <!-- X（旧Twitter）用 -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="清一色 待ち当て早押し対戦">
-  <meta name="twitter:description" content="最大3人で遊べる麻雀の待ち当てクイズゲーム。ソロ練習にも対応。">
+  <meta name="twitter:description" content="最大3人で遊べる麻雀の待ち当てクイズゲーム。ソロ練習・タイムアタック・サドンデス対応。">
   <meta name="twitter:image" content="https://mahjong-wait-quiz.onrender.com/assets/ogp.png">
 
   <style>
@@ -129,6 +129,52 @@
       color: #f6f0e2;
       font-family: inherit;
       font-weight: 600;
+    }
+
+    /* ランキング */
+    .ranking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .ranking-tabs { display: flex; gap: 8px; }
+    .ranking-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.35);
+      color: #f6f0e2;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .ranking-tab.active {
+      background: linear-gradient(180deg, #f2cf82, #c99a3e);
+      color: #19150e;
+      border-color: #ffe39b;
+    }
+    .ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .ranking-table th, .ranking-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(232, 201, 138, 0.16);
+      text-align: left;
+    }
+    .ranking-table th { color: var(--gold); font-size: 0.8rem; }
+    .ranking-char-cell { display: flex; align-items: center; gap: 6px; }
+    .ranking-char-cell img {
+      width: 24px;
+      height: 24px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
     }
 
     /* HUD */
@@ -257,7 +303,7 @@
       100% { transform: translateX(100%); opacity: 0; }
     }
 
-    /* 優勝カード */
+    /* 優勝・リザルトカード */
     .victory-card {
       display: none;
       margin-top: 12px;
@@ -270,6 +316,7 @@
     .victory-card.show { display: block; }
     .victory-card img { max-height: 180px; border-radius: 10px; margin-bottom: 8px; }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
+    .victory-sub { margin-top: 6px; font-size: 0.96rem; color: #f6f0e2; }
 
     /* 紙吹雪・×マーク演出 */
     #confetti-canvas {
@@ -321,47 +368,77 @@
     </div>
 
     <!-- 最初の画面：3モード明確分離 -->
-    <section class="panel" id="lobby-panel">
-      <div class="mode-grid">
-        <!-- 1. ソロ練習 -->
-        <div class="mode-card">
-          <h2>1. ソロ練習</h2>
-          <p>スートを選んで1人じっくり待ち当て練習。制限時間なしで復習できます。</p>
-          <div class="field-row">
-            <label for="solo-suit">スート</label>
-            <select id="solo-suit">
-              <option value="">ランダム</option>
-              <option value="pin">筒子（ピンズ）</option>
-              <option value="sou">索子（ソウズ）</option>
-              <option value="man">萬子（マンズ）</option>
-            </select>
+    <section id="lobby-panel">
+      <div class="panel">
+        <div class="mode-grid">
+          <!-- 1. ソロ挑戦 -->
+          <div class="mode-card">
+            <h2>1. ソロ挑戦</h2>
+            <p>フリー練習に加え、合計タイムを競う<strong>タイムアタック（5問）</strong>と<strong>サドンデス（ライフ1）</strong>でランキングに挑戦できます。</p>
+            <div class="field-row">
+              <label for="solo-submode">形式</label>
+              <select id="solo-submode">
+                <option value="free">フリー練習（制限なし）</option>
+                <option value="time_attack_5">タイムアタック（5問・誤答+5秒）</option>
+                <option value="sudden_death">サドンデス（ライフ1）</option>
+              </select>
+            </div>
+            <div class="field-row" id="solo-suit-row">
+              <label for="solo-suit">スート</label>
+              <select id="solo-suit">
+                <option value="">ランダム</option>
+                <option value="pin">筒子（ピンズ）</option>
+                <option value="sou">索子（ソウズ）</option>
+                <option value="man">萬子（マンズ）</option>
+              </select>
+            </div>
+            <div class="field-row" id="solo-profile-row" style="display:none;">
+              <input id="solo-name" type="text" maxlength="16" placeholder="ニックネーム" style="flex:1;min-width:110px;">
+              <select id="solo-char" aria-label="相棒キャラ">
+                <option value="P1">鷹</option>
+                <option value="P2">猫</option>
+                <option value="P3">パンダ</option>
+              </select>
+            </div>
+            <button class="btn btn-blue" id="start-solo-btn" type="button">ソロを始める</button>
           </div>
-          <button class="btn btn-blue" id="start-solo-btn" type="button">ソロ練習を始める</button>
-        </div>
 
-        <!-- 2. フレンド戦（部屋作成・ID参加） -->
-        <div class="mode-card">
-          <h2>2. フレンド戦</h2>
-          <p>非公開ルーム（<code>PRIVATE_ROOMS</code>）で対戦。オンライン対戦とは分離されます。</p>
-          <div class="field-row">
-            <label for="private-target-score">目標点</label>
-            <input id="private-target-score" type="number" min="1" max="20" value="5" style="width:74px;">
-            <button class="btn btn-green" id="create-private-btn" type="button">部屋を作成</button>
+          <!-- 2. フレンド戦（部屋作成・ID参加） -->
+          <div class="mode-card">
+            <h2>2. フレンド戦</h2>
+            <p>非公開ルーム（<code>PRIVATE_ROOMS</code>）で対戦。オンライン対戦とは分離されます。</p>
+            <div class="field-row">
+              <label for="private-target-score">目標点</label>
+              <input id="private-target-score" type="number" min="1" max="20" value="5" style="width:74px;">
+              <button class="btn btn-green" id="create-private-btn" type="button">部屋を作成</button>
+            </div>
+            <div class="field-row">
+              <input id="private-room-id" type="text" maxlength="6" placeholder="部屋ID（1〜6桁・例: A1B2C3）" style="flex:1;min-width:130px;text-transform:uppercase;">
+              <button class="btn btn-accent" id="join-private-btn" type="button">IDで参加</button>
+            </div>
+            <div id="private-created-info" style="font-size:0.82rem;color:var(--gold-bright);"></div>
           </div>
-          <div class="field-row">
-            <input id="private-room-id" type="text" maxlength="6" placeholder="部屋ID（1〜6桁・例: A1B2C3）" style="flex:1;min-width:130px;text-transform:uppercase;">
-            <button class="btn btn-accent" id="join-private-btn" type="button">IDで参加</button>
-          </div>
-          <div id="private-created-info" style="font-size:0.82rem;color:var(--gold-bright);"></div>
-        </div>
 
-        <!-- 3. オンライン対戦（クイック参加・5点先取・3人で自動開始） -->
-        <div class="mode-card">
-          <h2>3. オンライン対戦</h2>
-          <p>クイック参加で自動マッチング。<strong>5点先取固定</strong>、3人揃ったら5秒カウントダウン後に自動開始し、結果後は10秒で次へ進みます。</p>
-          <button class="btn btn-danger" id="quick-public-btn" type="button">クイック参加</button>
-          <div id="public-match-status" style="font-size:0.82rem;color:rgba(246,240,226,0.85);">待機中</div>
+          <!-- 3. オンライン対戦（クイック参加・5点先取・3人で自動開始） -->
+          <div class="mode-card">
+            <h2>3. オンライン対戦</h2>
+            <p>クイック参加で自動マッチング。<strong>5点先取固定</strong>、3人揃ったら5秒カウントダウン後に自動開始し、結果後は10秒で次へ進みます。</p>
+            <button class="btn btn-danger" id="quick-public-btn" type="button">クイック参加</button>
+            <div id="public-match-status" style="font-size:0.82rem;color:rgba(246,240,226,0.85);">待機中</div>
+          </div>
         </div>
+      </div>
+
+      <!-- ソロランキング -->
+      <div class="panel" id="ranking-panel">
+        <div class="ranking-header">
+          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 20）</div>
+          <div class="ranking-tabs">
+            <button type="button" class="ranking-tab active" data-rank-mode="time_attack_5">タイムアタック（5問）</button>
+            <button type="button" class="ranking-tab" data-rank-mode="sudden_death">サドンデス（ライフ1）</button>
+          </div>
+        </div>
+        <div id="ranking-body">読み込み中…</div>
       </div>
     </section>
 
@@ -379,13 +456,13 @@
       </div>
 
       <div class="panel" id="choices-panel">
-        <div id="choices-label" style="margin-bottom:6px;font-size:0.9rem;">待ち牌を選択（1〜9）</div>
+        <div id="choices-label" style="margin-bottom:6px;font-size:0.9rem;">待ち牌を選択（1〜9キー対応）</div>
         <div id="choices"></div>
       </div>
 
       <div class="actions" id="solo-actions">
-        <button class="act" id="solo-submit" type="button">回答する</button>
-        <button class="act" id="solo-next" type="button">次の問題</button>
+        <button class="act" id="solo-submit" type="button">回答する (Enter)</button>
+        <button class="act" id="solo-next" type="button">次の問題 (Space)</button>
       </div>
 
       <div class="actions" id="battle-actions" style="display:none;">
@@ -395,8 +472,9 @@
       </div>
 
       <div class="victory-card" id="victory-card">
-        <img id="victory-img" alt="優勝イラスト" style="display:none;" />
+        <img id="victory-img" alt="リザルトイラスト" style="display:none;" />
         <div class="victory-title" id="victory-title"></div>
+        <div class="victory-sub" id="victory-sub"></div>
       </div>
     </div>
   </div>
@@ -426,6 +504,13 @@
 
     let assetFiles = [];
     let mode = "lobby"; // "lobby" | "solo" | "private" | "public"
+    let soloSubmode = "free"; // "free" | "time_attack_5" | "sudden_death"
+    let soloRun = null;
+    let soloTimerStartMs = 0;
+    let soloPenaltySec = 0;
+    let soloSubmitting = false;
+    let rankingModeTab = "time_attack_5";
+
     let current = null;
     let selected = new Set();
     let ws = null;
@@ -524,60 +609,41 @@
       src.start(ctx.currentTime + delay);
     }
 
-    // 牌を置く「カチッ」
-    function playClickSE() {
-      playHyoshigi(1520, 0.08, 0);
-    }
-
-    // 観戦側：相手が牌を選んだときの小さな「コツッ」
+    function playClickSE() { playHyoshigi(1520, 0.08, 0); }
     function playPeerSelectSE() {
       const now = performance.now();
       if (now - lastPeerTickAt < 90) return;
       lastPeerTickAt = now;
       playHyoshigi(1180, 0.045, 0);
     }
-
-    // 早押し「カンッ！」
     function playBuzzSE() {
       playHyoshigi(1680, 0.16, 0);
       playTone(880, 0.18, "sine", 0.08, 0.03, 1320);
     }
-
-    // カットイン専用SE
     function playCutinSE() {
       playNoiseBurst(0.18, 0.08, 0);
       playTone(587.33, 0.22, "triangle", 0.09, 0.03, 880);
       playTone(1174.66, 0.26, "sine", 0.08, 0.10, 1760);
     }
-
-    // 入室・対局開始チャイム
     function playJoinSE() {
       playTone(587.33, 0.14, "triangle", 0.09, 0.0);
       playTone(880.00, 0.24, "triangle", 0.10, 0.10);
     }
-
-    // 正解（雅楽風の明るい和音）
     function playCorrectSE() {
       playTone(587.33, 0.14, "triangle", 0.13, 0.00);
       playTone(659.25, 0.14, "triangle", 0.13, 0.10);
       playTone(880.00, 0.16, "triangle", 0.14, 0.20);
       playTone(1174.66, 0.36, "triangle", 0.15, 0.30);
     }
-
-    // 不正解（低い拍子木＋鈍い音）
     function playWrongSE() {
       playHyoshigi(460, 0.12, 0);
       playTone(185, 0.26, "sawtooth", 0.08, 0.04, 135);
     }
-
-    // 全員不正解・時間切れ（下降）
     function playTimeoutSE() {
       playTone(440, 0.18, "triangle", 0.10, 0.0, 392);
       playTone(329.63, 0.20, "triangle", 0.10, 0.16, 293.66);
       playTone(220.00, 0.44, "triangle", 0.10, 0.32, 196.00);
     }
-
-    // 優勝ファンファーレ
     function playVictoryFanfare() {
       playHyoshigi(1567.98, 0.14, 0);
       playTone(587.33, 0.15, "triangle", 0.14, 0.05);
@@ -588,8 +654,6 @@
         playTone(f, 0.85, "triangle", 0.09, 0.66);
       }
     }
-
-    // 3秒前カウントダウン
     function playCountdownSE(sec) {
       if (sec <= 1) {
         playHyoshigi(1760, 0.15, 0);
@@ -599,7 +663,6 @@
       }
     }
 
-    // 琴・尺八風の和風ループBGM（D院旋・都節イメージ）
     function startBGM() {
       if (!bgmEnabled || bgmTimer) return;
       const ctx = ensureAudioContext();
@@ -755,6 +818,87 @@
       return null;
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTimeSec(sec) {
+      return `${Number(sec || 0).toFixed(2)}秒`;
+    }
+
+    // ===== ソロ設定＆ランキング表示 =====
+    function syncSoloLobbyControls() {
+      const val = document.getElementById("solo-submode").value;
+      const isRanked = val === "time_attack_5" || val === "sudden_death";
+      document.getElementById("solo-suit-row").style.display = isRanked ? "none" : "";
+      document.getElementById("solo-profile-row").style.display = isRanked ? "" : "none";
+    }
+
+    document.getElementById("solo-submode").onchange = syncSoloLobbyControls;
+
+    async function loadRanking(targetMode = rankingModeTab) {
+      rankingModeTab = targetMode;
+      for (const btn of document.querySelectorAll(".ranking-tab")) {
+        btn.classList.toggle("active", btn.dataset.rankMode === targetMode);
+      }
+      const bodyEl = document.getElementById("ranking-body");
+      try {
+        const res = await fetch(`/api/solo/ranking?mode=${encodeURIComponent(targetMode)}`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        renderRankingTable(targetMode, data.entries || []);
+      } catch (_) {
+        bodyEl.textContent = "ランキングの読み込みに失敗しました。";
+      }
+    }
+
+    function renderRankingTable(targetMode, entries) {
+      const bodyEl = document.getElementById("ranking-body");
+      if (!entries.length) {
+        bodyEl.innerHTML = `<div style="font-size:0.86rem;color:rgba(246,240,226,0.75);">まだ記録がありません。最初の1人になろう！</div>`;
+        return;
+      }
+      const rows = entries.map((e, idx) => {
+        const iconUrl = resolvePlayerAsset(e.char, "icon");
+        const iconHtml = iconUrl ? `<img src="${iconUrl}" alt="${escapeHtml(e.char)}">` : "";
+        const metricHtml = targetMode === "time_attack_5"
+          ? `<td><strong>${formatTimeSec(e.time_sec)}</strong></td><td>${e.mistakes || 0}回</td>`
+          : `<td><strong>${e.streak || 0}連勝</strong></td><td>${formatTimeSec(e.time_sec)}</td>`;
+        return `
+          <tr>
+            <td>${idx + 1}位</td>
+            <td><div class="ranking-char-cell">${iconHtml}<span>${escapeHtml(e.name)}</span></div></td>
+            ${metricHtml}
+            <td style="font-size:0.8rem;opacity:0.8;">${escapeHtml(e.date || "")}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const colHeaders = targetMode === "time_attack_5"
+        ? "<th>合計タイム</th><th>誤答</th>"
+        : "<th>連続正解</th><th>所要時間</th>";
+
+      bodyEl.innerHTML = `
+        <table class="ranking-table">
+          <thead>
+            <tr><th>順位</th><th>雀士</th>${colHeaders}<th>日付</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    for (const btn of document.querySelectorAll(".ranking-tab")) {
+      btn.onclick = () => {
+        playClickSE();
+        loadRanking(btn.dataset.rankMode);
+      };
+    }
+
     function sendPreviewSelection() {
       if ((mode !== "private" && mode !== "public") || !ws || ws.readyState !== WebSocket.OPEN) return;
       if (!state || state.phase !== "answering" || myId !== state.buzzer) return;
@@ -819,6 +963,7 @@
       mode = "lobby";
       leaveCurrentRoomSocket();
       state = null;
+      soloRun = null;
       myId = null;
       isHost = false;
       selected.clear();
@@ -827,11 +972,13 @@
       document.getElementById("cutin-overlay").classList.remove("show");
       document.getElementById("wrong-overlay").classList.remove("show");
       document.getElementById("victory-card").classList.remove("show");
+      document.getElementById("victory-sub").textContent = "";
       document.getElementById("lobby-panel").style.display = "";
       document.getElementById("game-area").style.display = "none";
       document.getElementById("back-lobby-btn").style.display = "none";
       document.getElementById("conn-pill").textContent = "モード選択中";
       document.getElementById("public-match-status").textContent = "待機中";
+      loadRanking(rankingModeTab);
       sendPresenceHeartbeat();
     }
 
@@ -842,26 +989,244 @@
       document.getElementById("back-lobby-btn").style.display = "";
       document.getElementById("conn-pill").textContent = pillText;
       document.getElementById("victory-card").classList.remove("show");
+      document.getElementById("victory-sub").textContent = "";
       sendPresenceHeartbeat();
     }
 
-    async function loadSolo() {
+    function renderSoloHud() {
+      if (mode !== "solo") return;
+      const hud = document.getElementById("players-hud");
+      const timerEl = document.getElementById("timer-box");
+      if (soloSubmode === "free") {
+        hud.textContent = "SOLO / フリー練習";
+        timerEl.textContent = "制限なし";
+        return;
+      }
+      if (!soloRun) return;
+      const charInfo = CHAR_FILES[soloRun.char] || CHAR_FILES.P1;
+      const iconUrl = resolvePlayerAsset(soloRun.char, "icon");
+      hud.innerHTML = "";
+      const badge = document.createElement("div");
+      badge.className = "player-badge";
+      if (iconUrl) {
+        const img = document.createElement("img");
+        img.src = iconUrl;
+        img.alt = charInfo.label;
+        badge.appendChild(img);
+      }
+      const span = document.createElement("span");
+      if (soloRun.mode === "time_attack_5") {
+        span.textContent = `${soloRun.name} | ${Math.min(soloRun.question_index, soloRun.total_questions)}/${soloRun.total_questions}問 | 誤答:${soloRun.mistakes}`;
+      } else {
+        span.textContent = `${soloRun.name} | 連続正解: ${soloRun.streak}`;
+      }
+      badge.appendChild(span);
+      hud.appendChild(badge);
+
+      if (!soloRun.finished) {
+        const elapsed = Math.max(0, (performance.now() - soloTimerStartMs) / 1000);
+        const displayTime = soloRun.mode === "time_attack_5" ? (elapsed + soloPenaltySec) : elapsed;
+        timerEl.textContent = soloRun.mode === "time_attack_5" && soloPenaltySec > 0
+          ? `合計 ${displayTime.toFixed(1)}秒 (+${soloPenaltySec}s)`
+          : `経過 ${displayTime.toFixed(1)}秒`;
+      }
+    }
+
+    async function startSelectedSolo() {
       playClickSE();
+      soloSubmode = document.getElementById("solo-submode").value;
       selected.clear();
-      enterGameArea("solo", "ソロ練習");
+      if (soloSubmode === "free") {
+        await loadSoloFree();
+      } else {
+        await startSoloRun(soloSubmode);
+      }
+    }
+
+    async function loadSoloFree() {
+      soloRun = null;
+      enterGameArea("solo", "ソロ / フリー練習");
       document.getElementById("solo-actions").style.display = "";
       document.getElementById("battle-actions").style.display = "none";
-      document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9）";
+      document.getElementById("solo-submit").disabled = false;
+      document.getElementById("solo-next").textContent = "次の問題 (Space)";
+      document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9キー対応）";
       setBoardVisible(true);
 
       const suit = document.getElementById("solo-suit").value;
       const qs = suit ? `?suit=${encodeURIComponent(suit)}` : "";
       const r = await fetch(`/api/question${qs}`);
       current = await r.json();
-      document.getElementById("players-hud").textContent = "SOLO";
-      document.getElementById("timer-box").textContent = "SOLO";
+      renderSoloHud();
       document.getElementById("msg").textContent = `【${current.suit_label || current.suit}】待ち牌を選んで「回答する」を押してください。`;
       drawTiles(current.suit, current.hand, true, null, null);
+    }
+
+    async function startSoloRun(targetMode) {
+      const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士";
+      const charVal = document.getElementById("solo-char").value || "P1";
+      localStorage.setItem("mwq_solo_name", nameInput);
+      localStorage.setItem("mwq_solo_char", charVal);
+
+      const label = targetMode === "time_attack_5" ? "タイムアタック（5問）" : "サドンデス（ライフ1）";
+      enterGameArea("solo", `ソロ / ${label}`);
+      document.getElementById("solo-actions").style.display = "";
+      document.getElementById("battle-actions").style.display = "none";
+      document.getElementById("solo-submit").disabled = false;
+      document.getElementById("solo-next").textContent = "最初からやり直す (Space)";
+      document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9キー対応・Enterで回答）";
+      setBoardVisible(true);
+
+      const res = await fetch("/api/solo/run/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode: targetMode, name: nameInput, char: charVal }),
+      });
+      const data = await res.json();
+      soloRun = { ...data, finished: false };
+      soloPenaltySec = 0;
+      soloTimerStartMs = performance.now();
+      current = data.question;
+      selected.clear();
+      renderSoloHud();
+      document.getElementById("msg").textContent =
+        targetMode === "time_attack_5"
+          ? `【第1問 / ${data.total_questions}問】${current.suit_label} — 誤答すると+5秒ペナルティ！`
+          : `【第1問】${current.suit_label} — 1回でも間違えると終了！`;
+      drawTiles(current.suit, current.hand, true, null, null);
+    }
+
+    async function submitSoloAnswer() {
+      if (soloSubmitting) return;
+      if (!current) {
+        document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。";
+        return;
+      }
+      if (selected.size === 0) {
+        document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。";
+        return;
+      }
+      playClickSE();
+
+      if (soloSubmode === "free") {
+        soloSubmitting = true;
+        try {
+          const r = await fetch("/api/check", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ waits: current.waits, selected: [...selected] })
+          });
+          const d = await r.json();
+          document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
+          if (d.correct) {
+            triggerConfetti();
+            playCorrectSE();
+          } else {
+            triggerWrongMark();
+            playWrongSE();
+          }
+          drawTiles(current.suit, current.hand, false, d.waits, null);
+        } finally {
+          soloSubmitting = false;
+        }
+        return;
+      }
+
+      if (!soloRun || soloRun.finished) return;
+      soloSubmitting = true;
+      try {
+        const res = await fetch("/api/solo/run/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ run_id: soloRun.run_id, selected: [...selected] }),
+        });
+        const d = await res.json();
+        if (d.error) {
+          document.getElementById("msg").textContent = d.error;
+          return;
+        }
+
+        if (d.mode === "time_attack_5") {
+          soloRun.mistakes = d.mistakes;
+          soloPenaltySec = Number(d.penalty_sec || 0);
+          if (!d.correct) {
+            triggerWrongMark();
+            playWrongSE();
+            document.getElementById("msg").textContent =
+              `不正解！ ペナルティ +${d.added_penalty_sec}秒（計+${soloPenaltySec}秒）— もう一度選び直そう！`;
+            renderSoloHud();
+            return;
+          }
+          if (d.finished) {
+            soloRun.finished = true;
+            document.getElementById("solo-submit").disabled = true;
+            document.getElementById("timer-box").textContent = `完走 ${formatTimeSec(d.time_sec)}`;
+            document.getElementById("msg").textContent =
+              `5問完走！ 合計タイム: ${formatTimeSec(d.time_sec)}（素タイム ${formatTimeSec(d.raw_time_sec)} / 誤答 ${d.mistakes}回）`;
+            triggerConfetti();
+            playVictoryFanfare();
+            drawTiles(current.suit, current.hand, false, d.waits, null);
+            showSoloResultCard(
+              `完走！ ${formatTimeSec(d.time_sec)}`,
+              d.rank ? `ランキング ${d.rank}位 にランクイン！` : "ランキング圏外（TOP 20）",
+              soloRun.char
+            );
+            rankingModeTab = "time_attack_5";
+            renderRankingTable("time_attack_5", d.ranking || []);
+            return;
+          }
+          playCorrectSE();
+          soloRun.question_index = d.question_index;
+          current = d.question;
+          selected.clear();
+          document.getElementById("msg").textContent =
+            `正解！ 【第${d.question_index}問 / ${d.total_questions}問】${current.suit_label}`;
+          renderSoloHud();
+          drawTiles(current.suit, current.hand, true, null, null);
+          return;
+        }
+
+        // サドンデス
+        if (d.correct) {
+          playCorrectSE();
+          soloRun.streak = d.streak;
+          soloRun.question_index = d.question_index;
+          current = d.question;
+          selected.clear();
+          document.getElementById("msg").textContent =
+            `正解！ ${d.streak}連勝中！ 【第${d.question_index}問】${current.suit_label}`;
+          renderSoloHud();
+          drawTiles(current.suit, current.hand, true, null, null);
+        } else {
+          soloRun.finished = true;
+          document.getElementById("solo-submit").disabled = true;
+          document.getElementById("timer-box").textContent = `終了 ${d.streak}連勝`;
+          document.getElementById("msg").textContent =
+            `不正解… 記録: ${d.streak}連勝（${formatTimeSec(d.time_sec)}） 正解: [${(d.waits || []).join(", ")}]`;
+          triggerWrongMark();
+          playTimeoutSE();
+          drawTiles(current.suit, current.hand, false, d.waits, null);
+          showSoloResultCard(
+            `記録: ${d.streak}連勝`,
+            d.rank ? `ランキング ${d.rank}位 にランクイン！（${formatTimeSec(d.time_sec)}）` : `所要時間 ${formatTimeSec(d.time_sec)}`,
+            soloRun.char
+          );
+          rankingModeTab = "sudden_death";
+          renderRankingTable("sudden_death", d.ranking || []);
+        }
+      } finally {
+        soloSubmitting = false;
+      }
+    }
+
+    function showSoloResultCard(title, sub, charPid) {
+      const vCard = document.getElementById("victory-card");
+      const vImg = document.getElementById("victory-img");
+      document.getElementById("victory-title").textContent = title;
+      document.getElementById("victory-sub").textContent = sub;
+      const vUrl = resolvePlayerAsset(charPid, "victory");
+      if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; } else { vImg.style.display = "none"; }
+      vCard.classList.add("show");
     }
 
     function triggerConfetti() {
@@ -928,6 +1293,7 @@
       if (!cleanId) return;
       leaveCurrentRoomSocket();
       state = null;
+      soloRun = null;
       myId = null;
       isHost = false;
       selected.clear();
@@ -1146,6 +1512,7 @@
         const label = CHAR_FILES[state.winner]?.label || state.winner;
         vCard.classList.add("show");
         document.getElementById("victory-title").textContent = `優勝: ${state.winner}（${label}）！`;
+        document.getElementById("victory-sub").textContent = "";
         const vUrl = resolvePlayerAsset(state.winner, "victory");
         const vImg = document.getElementById("victory-img");
         if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; } else { vImg.style.display = "none"; }
@@ -1161,6 +1528,9 @@
     }
 
     setInterval(() => {
+      if (mode === "solo" && soloRun && !soloRun.finished) {
+        renderSoloHud();
+      }
       if ((mode === "private" || mode === "public") && state && localRemaining > 0) {
         if (["countdown", "question", "answering", "result"].includes(state.phase)) {
           localRemaining = Math.max(0, localRemaining - 0.1);
@@ -1182,7 +1552,7 @@
 
     // モード選択イベント
     document.getElementById("back-lobby-btn").onclick = showLobby;
-    document.getElementById("start-solo-btn").onclick = loadSolo;
+    document.getElementById("start-solo-btn").onclick = startSelectedSolo;
 
     document.getElementById("create-private-btn").onclick = async () => {
       playClickSE();
@@ -1229,34 +1599,11 @@
     };
 
     // ソロ・対戦操作
-    document.getElementById("solo-submit").onclick = async () => {
-      playClickSE();
-      if (!current) {
-        document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。";
-        return;
-      }
-      if (selected.size === 0) {
-        document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。";
-        return;
-      }
-      const r = await fetch("/api/check", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ waits: current.waits, selected: [...selected] })
-      });
-      const d = await r.json();
-      document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
-      if (d.correct) {
-        triggerConfetti();
-        playCorrectSE();
-      } else {
-        triggerWrongMark();
-        playWrongSE();
-      }
-      drawTiles(current.suit, current.hand, false, d.waits, null);
+    document.getElementById("solo-submit").onclick = submitSoloAnswer;
+    document.getElementById("solo-next").onclick = () => {
+      if (soloSubmode === "free") loadSoloFree();
+      else startSoloRun(soloSubmode);
     };
-
-    document.getElementById("solo-next").onclick = loadSolo;
     document.getElementById("buzz-btn").onclick = () => {
       playBuzzSE();
       ws?.send(JSON.stringify({ type: "buzz" }));
@@ -1275,7 +1622,29 @@
       else if (state.phase === "result") ws?.send(JSON.stringify({ type: "next_round" }));
     };
 
+    // キーボード操作（ソロ: 1〜9 / Enter / Space、対戦: Space / Enter）
     document.addEventListener("keydown", (e) => {
+      if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+
+      if (mode === "solo") {
+        if (e.key >= "1" && e.key <= "9") {
+          if (soloRun && soloRun.finished) return;
+          const n = Number(e.key);
+          if (!current) return;
+          selected.has(n) ? selected.delete(n) : selected.add(n);
+          playClickSE();
+          drawTiles(current.suit, current.hand, true, null, null);
+        } else if (e.code === "Enter") {
+          e.preventDefault();
+          submitSoloAnswer();
+        } else if (e.code === "Space") {
+          e.preventDefault();
+          if (soloSubmode === "free") loadSoloFree();
+          else startSoloRun(soloSubmode);
+        }
+        return;
+      }
+
       if ((mode !== "private" && mode !== "public") || !state) return;
       const failed = state.failed || [];
       if (e.code === "Space" && state.phase === "question" && myId && !failed.includes(myId)) {
@@ -1292,11 +1661,15 @@
 
     (async () => {
       syncAudioButtons();
+      document.getElementById("solo-name").value = localStorage.getItem("mwq_solo_name") || "";
+      document.getElementById("solo-char").value = localStorage.getItem("mwq_solo_char") || "P1";
+      syncSoloLobbyControls();
       try {
         const r = await fetch("/api/assets");
         const j = await r.json();
         assetFiles = j.files || [];
       } catch (_) {}
+      loadRanking("time_attack_5");
       sendPresenceHeartbeat();
       setInterval(sendPresenceHeartbeat, 10000);
       window.addEventListener("pagehide", sendPresenceLeave);
