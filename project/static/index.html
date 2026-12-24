@@ -144,72 +144,145 @@
       overflow: visible;
     }
 
-    /* ロビー：動く清一色デモ帯 */
-    .hero-demo {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background:
-        linear-gradient(135deg, rgba(16, 44, 32, 0.92), rgba(28, 17, 14, 0.88));
-      border: 1px solid rgba(255, 227, 155, 0.42);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
+    /* ロビー：選んだキャラがポーズを決めて動くステージ */
+    .char-stage {
       position: relative;
-      overflow: hidden;
-    }
-    .hero-demo-top {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 20px;
+      min-height: 196px;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 227, 155, 0.42);
+      background: radial-gradient(circle at 72% 50%, rgba(255, 190, 85, 0.22), rgba(10, 28, 20, 0.94) 68%);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #19150e;
-      background: linear-gradient(180deg, #ffe39b, #d8a648);
+    .char-stage.char-P1 {
+      border-color: #ffbe55;
+      box-shadow: 0 0 28px rgba(255, 190, 85, 0.18);
+      background: radial-gradient(circle at 74% 50%, rgba(232, 72, 56, 0.26), rgba(38, 16, 12, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+    }
+    .char-stage.char-P2 {
+      border-color: #67e8f9;
+      box-shadow: 0 0 28px rgba(103, 232, 249, 0.20);
+      background: radial-gradient(circle at 74% 50%, rgba(192, 132, 252, 0.28), rgba(32, 16, 58, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+    }
+    .char-stage.char-P3 {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 28px rgba(110, 231, 183, 0.20);
+      background: radial-gradient(circle at 74% 50%, rgba(16, 185, 129, 0.26), rgba(11, 46, 36, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+    }
+    .stage-aura {
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      width: 260px;
+      height: 260px;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.45;
+      background: conic-gradient(from 0deg, rgba(255, 227, 155, 0.45), transparent 35%, rgba(232, 72, 56, 0.35), transparent 75%, rgba(255, 227, 155, 0.45));
+      animation: stageAuraSpin 9s linear infinite;
+      filter: blur(2px);
+    }
+    .char-stage.char-P2 .stage-aura {
+      background: conic-gradient(from 0deg, rgba(103, 232, 249, 0.55), transparent 35%, rgba(192, 132, 252, 0.45), transparent 75%, rgba(103, 232, 249, 0.55));
+    }
+    .char-stage.char-P3 .stage-aura {
+      background: conic-gradient(from 0deg, rgba(110, 231, 183, 0.5), transparent 40%, rgba(248, 250, 252, 0.28), transparent 80%, rgba(110, 231, 183, 0.5));
+    }
+    @keyframes stageAuraSpin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+    .stage-info { position: relative; z-index: 2; max-width: 560px; }
+    .stage-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
       padding: 3px 10px;
       border-radius: 999px;
+      background: rgba(255, 227, 155, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      margin-bottom: 8px;
     }
-    .hero-caption {
-      font-size: 0.9rem;
-      color: #f6f0e2;
-      font-weight: 700;
-    }
-    .demo-tiles {
-      display: grid;
-      grid-template-columns: repeat(13, minmax(0, 1fr));
-      gap: 4px;
-      align-items: end;
-    }
-    .demo-tile {
-      border-radius: 5px;
-      overflow: hidden;
-      background: #faf6eb;
-      border: 2px solid transparent;
-    }
-    .demo-tile img { width: 100%; height: auto; display: block; }
-    .demo-waits-bar {
+    .stage-name { font-size: 1.55rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.06em; }
+    .stage-line { margin-top: 6px; font-size: 1rem; color: #f6f0e2; font-weight: 700; }
+    .stage-hint { margin-top: 8px; font-size: 0.82rem; color: rgba(246, 240, 226, 0.78); }
+
+    .stage-actor-wrap {
+      position: relative;
+      z-index: 2;
+      width: 220px;
+      height: 162px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.84rem;
-      color: var(--gold-bright);
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .wait-tile-mini {
-      width: 24px;
-      height: auto;
-      display: block;
-      background: #faf6eb;
-      border: 1.5px solid var(--select-blue);
-      border-radius: 4px;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+    .stage-shadow {
+      position: absolute;
+      bottom: 4px;
+      width: 120px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      filter: blur(5px);
+      animation: stageShadowPulse 2.4s ease-in-out infinite;
+    }
+    .stage-actor {
+      max-height: 154px;
+      max-width: 205px;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+    }
+    .char-stage.char-P1 .stage-actor {
+      border: 2px solid #ffbe55;
+      animation: hawkIdle 2.4s ease-in-out infinite;
+    }
+    .char-stage.char-P2 .stage-actor {
+      border: 2px solid #67e8f9;
+      animation: catIdle 1.55s ease-in-out infinite;
+    }
+    .char-stage.char-P3 .stage-actor {
+      border: 2px solid #6ee7b7;
+      animation: pandaIdle 3.2s ease-in-out infinite;
+    }
+    .stage-actor.pose-hit {
+      animation: poseStrike 0.55s cubic-bezier(0.2, 1.45, 0.3, 1) !important;
+    }
+    @keyframes hawkIdle {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+      50%      { transform: translateY(-9px) rotate(2deg) scale(1.03); }
+    }
+    @keyframes catIdle {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      35%      { transform: translateY(-13px) rotate(3.5deg) scale(1.04); }
+      70%      { transform: translateY(-3px) rotate(-2deg) scale(0.99); }
+    }
+    @keyframes pandaIdle {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-5px) scale(1.025); }
+    }
+    @keyframes poseStrike {
+      0%   { transform: scale(0.88) rotate(-8deg); filter: brightness(1.6); }
+      45%  { transform: scale(1.16) rotate(5deg); filter: brightness(1.35); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+    @keyframes stageShadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50%      { transform: scale(0.78); opacity: 0.32; }
+    }
+    @media (max-width: 720px) {
+      .char-stage { flex-direction: column-reverse; text-align: center; padding: 16px; }
+      .stage-aura { right: 50%; top: 34%; transform: translate(50%, -50%); width: 200px; height: 200px; }
     }
 
     /* 雀士ショーケース */
@@ -428,14 +501,6 @@
     .timer-bar-fill.urgent {
       background: linear-gradient(90deg, #ff7c38, #ef4444);
     }
-    .status-pill {
-      font-size: 0.82rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(6, 18, 13, 0.65);
-      border: 1px solid var(--border);
-      color: var(--gold-bright);
-    }
 
     /* メッセージ＆選択プレビュー帯 */
     .msg-panel {
@@ -651,6 +716,74 @@
       to { transform: rotate(360deg); }
     }
 
+    /* ソロ正解キメ演出（出てからスッと消える） */
+    .solo-fx-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .solo-fx-overlay.show { display: flex; }
+    .solo-fx-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 32px;
+      border-radius: 16px;
+      border: 3px solid #ffbe55;
+      background: linear-gradient(120deg, rgba(16, 12, 10, 0.92), rgba(112, 28, 18, 0.95));
+      box-shadow: 0 0 42px rgba(255, 190, 85, 0.55);
+      animation: soloFxHawk 0.88s cubic-bezier(0.18, 1.25, 0.3, 1) forwards;
+    }
+    .solo-fx-overlay.char-P2 .solo-fx-card {
+      border-color: #67e8f9;
+      background: linear-gradient(120deg, rgba(24, 14, 48, 0.92), rgba(92, 42, 144, 0.95));
+      box-shadow: 0 0 42px rgba(103, 232, 249, 0.55);
+      animation: soloFxCat 0.88s cubic-bezier(0.2, 1.45, 0.3, 1) forwards;
+    }
+    .solo-fx-overlay.char-P3 .solo-fx-card {
+      border-color: #6ee7b7;
+      background: linear-gradient(120deg, rgba(10, 26, 22, 0.94), rgba(16, 92, 68, 0.96));
+      box-shadow: 0 0 42px rgba(110, 231, 183, 0.52);
+      animation: soloFxPanda 0.94s ease forwards;
+    }
+    .solo-fx-card img {
+      height: 124px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+    }
+    .solo-fx-quote {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+    .solo-fx-overlay.char-P2 .solo-fx-quote { color: #cffafe; }
+    .solo-fx-overlay.char-P3 .solo-fx-quote { color: #d1fae5; }
+    @keyframes soloFxHawk {
+      0%   { transform: translateX(-110vw) skewX(-14deg) scale(0.88); opacity: 0; }
+      28%  { transform: translateX(0) skewX(-4deg) scale(1.08); opacity: 1; }
+      68%  { transform: translateX(12px) skewX(0deg) scale(1.04); opacity: 1; }
+      100% { transform: translateX(120vw) skewX(16deg) scale(0.92); opacity: 0; }
+    }
+    @keyframes soloFxCat {
+      0%   { transform: translateY(70px) scale(0.5) rotate(-12deg); opacity: 0; }
+      32%  { transform: translateY(-18px) scale(1.16) rotate(5deg); opacity: 1; }
+      65%  { transform: translateY(0) scale(1.04) rotate(-2deg); opacity: 1; }
+      100% { transform: translateY(-60px) scale(1.35) rotate(8deg); opacity: 0; }
+    }
+    @keyframes soloFxPanda {
+      0%   { transform: scale(0.82); opacity: 0; }
+      25%  { transform: scale(1.05); opacity: 1; }
+      72%  { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
     /* 優勝・リザルトカード */
     .victory-card {
       display: none;
@@ -743,16 +876,19 @@
 
     <!-- ロビー画面 -->
     <section id="lobby-panel">
-      <!-- 動く清一色デモ帯 -->
-      <div class="hero-demo">
-        <div class="hero-demo-top">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="hero-badge">DEMO</span>
-            <span class="hero-caption" id="demo-title">清一色・ランダム出題</span>
-          </div>
-          <div class="demo-waits-bar" id="demo-waits-bar"></div>
+      <!-- 選んだキャラがポーズを決めて動くステージ -->
+      <div class="char-stage char-P1" id="char-stage">
+        <div class="stage-aura"></div>
+        <div class="stage-info">
+          <div class="stage-tag" id="stage-tag">ACTIVE PARTNER</div>
+          <div class="stage-name" id="stage-name">鷹（P1）</div>
+          <div class="stage-line" id="stage-line">「一閃で待ちを射抜く」</div>
+          <div class="stage-hint">キャラをクリックするとポーズを決めます。ソロ正解時は専用キメ演出が発動！</div>
         </div>
-        <div class="demo-tiles" id="demo-tiles"></div>
+        <div class="stage-actor-wrap">
+          <div class="stage-shadow"></div>
+          <img class="stage-actor" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
+        </div>
       </div>
 
       <!-- 雀士ショーケース -->
@@ -911,6 +1047,14 @@
     </div>
   </div>
 
+  <!-- ソロ正解キメ演出 -->
+  <div class="solo-fx-overlay" id="solo-fx-overlay">
+    <div class="solo-fx-card" id="solo-fx-card">
+      <img id="solo-fx-img" alt="キメ演出">
+      <div class="solo-fx-quote" id="solo-fx-quote">一閃！</div>
+    </div>
+  </div>
+
   <div class="cutin-overlay" id="cutin-overlay">
     <div class="cutin-band" id="cutin-band">
       <img id="cutin-img" alt="カットイン" style="display:none;" />
@@ -928,26 +1072,23 @@
     const CHAR_FILES = {
       P1: {
         icon: "hawk_icon.png", cutin: "hawk_cutin.png", victory: "hawk_win.png", label: "鷹",
+        quote: "「一閃で待ちを射抜く」", winQuote: "一閃！",
         colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"],
         shape: "slash",
       },
       P2: {
         icon: "cat_icon.png", cutin: "cat_cutin.png", victory: "cat_win.png", label: "猫",
+        quote: "「多面待ちも猫まっしぐらにゃ」", winQuote: "見抜いたにゃ！",
         colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"],
         shape: "paw",
       },
       P3: {
         icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ",
+        quote: "「慌てず騒がず、全部読む」", winQuote: "お見事。",
         colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"],
         shape: "leaf",
       },
     };
-
-    const DEMO_FALLBACKS = [
-      { title: "筒子・サンプル出題", suit: "pin", hand: [1,1,1,2,3,4,5,6,7,8,9,9,9], waits: [1,2,3,4,5,6,7,8,9] },
-      { title: "索子・サンプル出題", suit: "sou", hand: [2,2,2,3,4,5,6,6,7,7,8,8,8], waits: [2,5,8] },
-      { title: "萬子・サンプル出題", suit: "man", hand: [1,1,2,2,3,3,4,5,6,7,8,9,9], waits: [1,4,7,9] },
-    ];
 
     const presenceClientId =
       (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -1256,43 +1397,65 @@
       triggerScreenShake._t = setTimeout(() => wrap.classList.remove("shake", "flash-red"), 480);
     }
 
-    async function renderDemoSample() {
-      let sample;
-      try {
-        const res = await fetch("/api/question");
-        if (!res.ok) throw new Error();
-        const q = await res.json();
-        sample = {
-          title: `【${q.suit_label}】ランダム出題`,
-          suit: q.suit,
-          hand: q.hand,
-          waits: q.waits,
-        };
-      } catch (_) {
-        sample = DEMO_FALLBACKS[Math.floor(Math.random() * DEMO_FALLBACKS.length)];
+    function triggerStagePose(pid) {
+      const actor = document.getElementById("stage-actor");
+      if (!actor) return;
+      actor.classList.remove("pose-hit");
+      void actor.offsetWidth;
+      actor.classList.add("pose-hit");
+      clearTimeout(triggerStagePose._t);
+      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 580);
+    }
+
+    function syncCharStage(pid) {
+      const info = CHAR_FILES[pid] || CHAR_FILES.P1;
+      const stage = document.getElementById("char-stage");
+      const actor = document.getElementById("stage-actor");
+      stage.classList.remove("char-P1", "char-P2", "char-P3");
+      stage.classList.add(`char-${pid}`);
+      document.getElementById("stage-tag").textContent = `${pid} STAGE`;
+      document.getElementById("stage-name").textContent = `${info.label}（${pid}）`;
+      document.getElementById("stage-line").textContent = info.quote;
+      const winUrl = resolvePlayerAsset(pid, "victory") || resolvePlayerAsset(pid, "icon");
+      if (winUrl) {
+        actor.src = winUrl;
+        actor.alt = info.label;
+      }
+      triggerStagePose(pid);
+    }
+
+    document.getElementById("stage-actor").onclick = () => {
+      const pid = document.getElementById("solo-char").value || "P1";
+      triggerStagePose(pid);
+      playCutinSE(pid);
+    };
+
+    function triggerSoloCorrectCutin(pid) {
+      const info = CHAR_FILES[pid] || CHAR_FILES.P1;
+      const overlay = document.getElementById("solo-fx-overlay");
+      const card = document.getElementById("solo-fx-card");
+      const img = document.getElementById("solo-fx-img");
+      const quote = document.getElementById("solo-fx-quote");
+
+      overlay.classList.remove("char-P1", "char-P2", "char-P3");
+      overlay.classList.add(`char-${pid}`);
+      quote.textContent = info.winQuote;
+      const url = resolvePlayerAsset(pid, "cutin") || resolvePlayerAsset(pid, "victory");
+      if (url) {
+        img.src = url;
+        img.style.display = "";
+      } else {
+        img.style.display = "none";
       }
 
-      document.getElementById("demo-title").textContent = sample.title;
-      const tilesEl = document.getElementById("demo-tiles");
-      tilesEl.innerHTML = "";
-      for (const n of sample.hand) {
-        const div = document.createElement("div");
-        div.className = "demo-tile";
-        const img = document.createElement("img");
-        img.src = tileSrc(sample.suit, n);
-        div.appendChild(img);
-        tilesEl.appendChild(div);
-      }
+      overlay.classList.remove("show");
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
+      overlay.classList.add("show");
 
-      const waitsBar = document.getElementById("demo-waits-bar");
-      waitsBar.innerHTML = `<span style="opacity:0.85;">待ち牌:</span>`;
-      for (const w of sample.waits) {
-        const img = document.createElement("img");
-        img.src = tileSrc(sample.suit, w);
-        img.alt = `${w}`;
-        img.className = "wait-tile-mini";
-        waitsBar.appendChild(img);
-      }
+      clearTimeout(triggerSoloCorrectCutin._t);
+      triggerSoloCorrectCutin._t = setTimeout(() => overlay.classList.remove("show"), 920);
     }
 
     function isCharUnlocked(charPid) {
@@ -1329,6 +1492,8 @@
           if (pid === "P3") sub.textContent = unlocked ? "解放済み" : "🔒 どちらかのモードで50位以内";
         }
       }
+
+      syncCharStage(charVal);
     }
 
     for (const card of document.querySelectorAll(".roster-card")) {
@@ -1340,7 +1505,7 @@
         document.getElementById("solo-char").value = card.dataset.char;
         localStorage.setItem("mwq_solo_char", card.dataset.char);
         syncRosterSelection();
-        playClickSE();
+        playCutinSE(card.dataset.char);
       };
     }
 
@@ -1472,8 +1637,12 @@
 
         const taEntries = targetMode === "time_attack_5" ? (data.entries || []) : (otherData.entries || []);
         const sdEntries = targetMode === "sudden_death" ? (data.entries || []) : (otherData.entries || []);
-        playedTimeAttack = taEntries.some(e => e.player_id === soloPlayerId);
-        playedSuddenDeath = sdEntries.some(e => e.player_id === soloPlayerId);
+        playedTimeAttack = typeof data.played_time_attack === "boolean"
+          ? data.played_time_attack
+          : taEntries.some(e => e.player_id === soloPlayerId);
+        playedSuddenDeath = typeof data.played_sudden_death === "boolean"
+          ? data.played_sudden_death
+          : sdEntries.some(e => e.player_id === soloPlayerId);
 
         const ranks = [];
         if (typeof data.best_rank === "number") ranks.push(data.best_rank);
@@ -1614,6 +1783,7 @@
       state = null; soloRun = null; myId = null; isHost = false;
       selected.clear(); lastCountdownKey = ""; lastPeerPreviewKey = "";
       document.getElementById("cutin-overlay").classList.remove("show");
+      document.getElementById("solo-fx-overlay").classList.remove("show");
       document.getElementById("wrong-overlay").classList.remove("show");
       document.getElementById("victory-card").classList.remove("show");
       document.getElementById("lobby-panel").style.display = "";
@@ -1778,8 +1948,13 @@
           });
           const d = await r.json();
           document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
-          if (d.correct) { triggerConfetti(activePid); playCorrectSE(activePid); }
-          else { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
+          if (d.correct) {
+            triggerSoloCorrectCutin(activePid);
+            triggerConfetti(activePid);
+            playCorrectSE(activePid);
+          } else {
+            triggerWrongMark(); triggerScreenShake(true); playWrongSE();
+          }
           drawTiles(current.suit, current.hand, false, d.waits, null);
         } finally { soloSubmitting = false; }
         return;
@@ -1813,6 +1988,7 @@
             document.getElementById("timer-box").textContent = `完走 ${formatTimeSec(d.time_sec)}`;
             document.getElementById("msg").textContent =
               `5問完走！ 合計タイム: ${formatTimeSec(d.time_sec)}（素タイム ${formatTimeSec(d.raw_time_sec)} / 誤答 ${d.mistakes}回）`;
+            triggerSoloCorrectCutin(activePid);
             triggerConfetti(activePid); playVictoryFanfare(activePid);
             drawTiles(current.suit, current.hand, false, d.waits, null);
             const subText = d.updated
@@ -1825,6 +2001,7 @@
             return;
           }
           playCorrectSE(activePid);
+          triggerSoloCorrectCutin(activePid);
           triggerConfetti(activePid, 42);
           soloRun.question_index = d.question_index;
           current = d.question;
@@ -1837,6 +2014,7 @@
 
         if (d.correct) {
           playCorrectSE(activePid);
+          triggerSoloCorrectCutin(activePid);
           triggerConfetti(activePid, 42);
           soloRun.streak = d.streak;
           soloRun.question_index = d.question_index;
@@ -2283,8 +2461,6 @@
       lockSoloNameIfSet();
       syncRosterSelection();
       syncSoloLobbyControls();
-      renderDemoSample();
-      setInterval(() => { if (mode === "lobby") renderDemoSample(); }, 30000);
       try {
         const r = await fetch("/api/assets");
         const j = await r.json();
