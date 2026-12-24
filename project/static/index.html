@@ -144,107 +144,145 @@
       overflow: visible;
     }
 
-    /* ロビー：動く清一色デモ帯 ＋ 滑空する鷹 */
-    .hero-demo {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      background:
-        linear-gradient(135deg, rgba(16, 44, 32, 0.92), rgba(28, 17, 14, 0.88));
-      border: 1px solid rgba(255, 227, 155, 0.42);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
+    /* ロビー：選んだキャラがポーズを決めて動くステージ */
+    .char-stage {
       position: relative;
-      overflow: hidden;
-    }
-    .hero-demo-top {
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      position: relative;
-      z-index: 2;
+      gap: 20px;
+      min-height: 196px;
+      padding: 18px 24px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 227, 155, 0.42);
+      background: radial-gradient(circle at 72% 50%, rgba(255, 190, 85, 0.22), rgba(10, 28, 20, 0.94) 68%);
+      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #19150e;
-      background: linear-gradient(180deg, #ffe39b, #d8a648);
+    .char-stage.char-P1 {
+      border-color: #ffbe55;
+      box-shadow: 0 0 28px rgba(255, 190, 85, 0.18);
+      background: radial-gradient(circle at 74% 50%, rgba(232, 72, 56, 0.26), rgba(38, 16, 12, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+    }
+    .char-stage.char-P2 {
+      border-color: #67e8f9;
+      box-shadow: 0 0 28px rgba(103, 232, 249, 0.20);
+      background: radial-gradient(circle at 74% 50%, rgba(192, 132, 252, 0.28), rgba(32, 16, 58, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+    }
+    .char-stage.char-P3 {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 28px rgba(110, 231, 183, 0.20);
+      background: radial-gradient(circle at 74% 50%, rgba(16, 185, 129, 0.26), rgba(11, 46, 36, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+    }
+    .stage-aura {
+      position: absolute;
+      right: 6%;
+      top: 50%;
+      width: 260px;
+      height: 260px;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.45;
+      background: conic-gradient(from 0deg, rgba(255, 227, 155, 0.45), transparent 35%, rgba(232, 72, 56, 0.35), transparent 75%, rgba(255, 227, 155, 0.45));
+      animation: stageAuraSpin 9s linear infinite;
+      filter: blur(2px);
+    }
+    .char-stage.char-P2 .stage-aura {
+      background: conic-gradient(from 0deg, rgba(103, 232, 249, 0.55), transparent 35%, rgba(192, 132, 252, 0.45), transparent 75%, rgba(103, 232, 249, 0.55));
+    }
+    .char-stage.char-P3 .stage-aura {
+      background: conic-gradient(from 0deg, rgba(110, 231, 183, 0.5), transparent 40%, rgba(248, 250, 252, 0.28), transparent 80%, rgba(110, 231, 183, 0.5));
+    }
+    @keyframes stageAuraSpin {
+      to { transform: translateY(-50%) rotate(360deg); }
+    }
+    .stage-info { position: relative; z-index: 2; max-width: 560px; }
+    .stage-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
       padding: 3px 10px;
       border-radius: 999px;
+      background: rgba(255, 227, 155, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      margin-bottom: 8px;
     }
-    .hero-caption {
-      font-size: 0.9rem;
-      color: #f6f0e2;
-      font-weight: 700;
-    }
-    .demo-tiles {
-      display: grid;
-      grid-template-columns: repeat(13, minmax(0, 1fr));
-      gap: 4px;
-      align-items: end;
+    .stage-name { font-size: 1.55rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.06em; }
+    .stage-line { margin-top: 6px; font-size: 1rem; color: #f6f0e2; font-weight: 700; }
+    .stage-hint { margin-top: 8px; font-size: 0.82rem; color: rgba(246, 240, 226, 0.78); }
+
+    .stage-actor-wrap {
       position: relative;
       z-index: 2;
-    }
-    .demo-tile {
-      border-radius: 5px;
-      overflow: hidden;
-      background: #faf6eb;
-      border: 2px solid transparent;
-    }
-    .demo-tile img { width: 100%; height: auto; display: block; }
-    .demo-waits-bar {
+      width: 220px;
+      height: 162px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      font-size: 0.84rem;
-      color: var(--gold-bright);
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .wait-tile-mini {
-      width: 24px;
-      height: auto;
-      display: block;
-      background: #faf6eb;
-      border: 1.5px solid var(--select-blue);
-      border-radius: 4px;
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
-    }
-
-    /* ロビー上空を横切る飛翔鷹（透過前提・枠なし） */
-    .lobby-hawk-flyer {
+    .stage-shadow {
       position: absolute;
-      top: -12px;
-      left: -240px;
-      width: 170px;
-      pointer-events: none;
-      z-index: 3;
-      opacity: 0;
-      animation: lobbyHawkGlide 11s linear infinite;
+      bottom: 4px;
+      width: 120px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      filter: blur(5px);
+      animation: stageShadowPulse 2.4s ease-in-out infinite;
     }
-    .lobby-hawk-flyer img {
-      width: 100%;
-      height: auto;
-      display: block;
-      mix-blend-mode: multiply;
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
-      animation: hawkWingBeat 0.46s ease-in-out infinite alternate;
+    .stage-actor {
+      max-height: 154px;
+      max-width: 205px;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
     }
-    @keyframes lobbyHawkGlide {
-      0%   { transform: translate3d(-60px, 18px, 0) scale(0.75) rotate(4deg); opacity: 0; }
-      8%   { opacity: 0.92; }
-      50%  { transform: translate3d(620px, -6px, 0) scale(1.02) rotate(-2deg); opacity: 0.95; }
-      92%  { opacity: 0.88; }
-      100% { transform: translate3d(1320px, 24px, 0) scale(0.82) rotate(6deg); opacity: 0; }
+    .char-stage.char-P1 .stage-actor {
+      border: 2px solid #ffbe55;
+      animation: hawkIdle 2.4s ease-in-out infinite;
     }
-    @keyframes hawkWingBeat {
-      0%   { transform: translateY(-6px) scaleY(0.86) scaleX(1.04); }
-      100% { transform: translateY(7px) scaleY(1.09) scaleX(0.97); }
+    .char-stage.char-P2 .stage-actor {
+      border: 2px solid #67e8f9;
+      animation: catIdle 1.55s ease-in-out infinite;
+    }
+    .char-stage.char-P3 .stage-actor {
+      border: 2px solid #6ee7b7;
+      animation: pandaIdle 3.2s ease-in-out infinite;
+    }
+    .stage-actor.pose-hit {
+      animation: poseStrike 0.55s cubic-bezier(0.2, 1.45, 0.3, 1) !important;
+    }
+    @keyframes hawkIdle {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
+      50%      { transform: translateY(-9px) rotate(2deg) scale(1.03); }
+    }
+    @keyframes catIdle {
+      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
+      35%      { transform: translateY(-13px) rotate(3.5deg) scale(1.04); }
+      70%      { transform: translateY(-3px) rotate(-2deg) scale(0.99); }
+    }
+    @keyframes pandaIdle {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-5px) scale(1.025); }
+    }
+    @keyframes poseStrike {
+      0%   { transform: scale(0.88) rotate(-8deg); filter: brightness(1.6); }
+      45%  { transform: scale(1.16) rotate(5deg); filter: brightness(1.35); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    }
+    @keyframes stageShadowPulse {
+      0%, 100% { transform: scale(1); opacity: 0.55; }
+      50%      { transform: scale(0.78); opacity: 0.32; }
+    }
+    @media (max-width: 720px) {
+      .char-stage { flex-direction: column-reverse; text-align: center; padding: 16px; }
+      .stage-aura { right: 50%; top: 34%; transform: translate(50%, -50%); width: 200px; height: 200px; }
     }
 
     /* 雀士ショーケース */
@@ -269,10 +307,20 @@
       transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .roster-card:hover { transform: translateY(-2px); border-color: var(--gold); }
-    .roster-card.active {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 0 1px rgba(255, 227, 155, 0.45), 0 8px 18px rgba(0, 0, 0, 0.35);
-      background: linear-gradient(135deg, rgba(44, 34, 15, 0.85), rgba(11, 28, 21, 0.94));
+    .roster-card.active[data-char="P1"] {
+      border-color: #ffbe55;
+      box-shadow: 0 0 0 1px rgba(255, 190, 85, 0.5), 0 8px 18px rgba(201, 59, 43, 0.28);
+      background: linear-gradient(135deg, rgba(72, 26, 18, 0.88), rgba(11, 28, 21, 0.94));
+    }
+    .roster-card.active[data-char="P2"] {
+      border-color: #67e8f9;
+      box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.5), 0 8px 18px rgba(139, 92, 246, 0.28);
+      background: linear-gradient(135deg, rgba(46, 26, 74, 0.88), rgba(11, 28, 21, 0.94));
+    }
+    .roster-card.active[data-char="P3"] {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.5), 0 8px 18px rgba(16, 185, 129, 0.28);
+      background: linear-gradient(135deg, rgba(16, 56, 46, 0.9), rgba(11, 28, 21, 0.94));
     }
     .roster-card.locked {
       opacity: 0.55;
@@ -405,10 +453,20 @@
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(232, 201, 138, 0.25);
     }
-    .player-badge.active-buzzer {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 14px rgba(255, 227, 155, 0.55);
-      background: rgba(120, 35, 25, 0.55);
+    .player-badge.active-buzzer[data-char="P1"] {
+      border-color: #ffbe55;
+      box-shadow: 0 0 15px rgba(255, 190, 85, 0.75);
+      background: rgba(135, 34, 22, 0.72);
+    }
+    .player-badge.active-buzzer[data-char="P2"] {
+      border-color: #67e8f9;
+      box-shadow: 0 0 15px rgba(103, 232, 249, 0.75);
+      background: rgba(76, 36, 122, 0.72);
+    }
+    .player-badge.active-buzzer[data-char="P3"] {
+      border-color: #6ee7b7;
+      box-shadow: 0 0 15px rgba(110, 231, 183, 0.75);
+      background: rgba(18, 92, 72, 0.74);
     }
     .player-badge img {
       width: 32px;
@@ -442,14 +500,6 @@
     }
     .timer-bar-fill.urgent {
       background: linear-gradient(90deg, #ff7c38, #ef4444);
-    }
-    .status-pill {
-      font-size: 0.82rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(6, 18, 13, 0.65);
-      border: 1px solid var(--border);
-      color: var(--gold-bright);
     }
 
     /* メッセージ＆選択プレビュー帯 */
@@ -568,13 +618,13 @@
     #solo-next, #host-btn { background: linear-gradient(180deg, #328c64, #1e5c41); }
     #buzz-btn { background: linear-gradient(180deg, #d84938, #992619); }
 
-    /* カットイン（羽根だけの鷹が急降下して横切る） */
+    /* カットイン（キャラ別テーマ） */
     .cutin-overlay {
       display: none;
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: radial-gradient(circle at center, rgba(35, 84, 128, 0.45), rgba(5, 12, 16, 0.78));
+      background: rgba(0, 0, 0, 0.52);
       align-items: center;
       justify-content: center;
       pointer-events: none;
@@ -584,117 +634,177 @@
     .cutin-overlay.show::before {
       content: "";
       position: absolute;
-      inset: -50%;
+      inset: -45%;
       background: repeating-conic-gradient(
         from 0deg,
-        rgba(255, 227, 155, 0.14) 0deg 4deg,
-        transparent 4deg 16deg
+        rgba(255, 227, 155, 0.16) 0deg 6deg,
+        transparent 6deg 18deg
       );
-      animation: cutinRaysSpin 4s linear infinite;
+      animation: cutinRaysSpin 5s linear infinite;
+    }
+    .cutin-overlay.char-P2.show::before {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(103, 232, 249, 0.22) 0deg 8deg,
+        transparent 8deg 20deg
+      );
+    }
+    .cutin-overlay.char-P3.show::before {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(110, 231, 183, 0.20) 0deg 10deg,
+        transparent 10deg 26deg
+      );
     }
     .cutin-band {
       position: relative;
       z-index: 1;
       width: 100%;
-      min-height: 220px;
-      background: linear-gradient(90deg, rgba(12, 26, 22, 0.15), rgba(14, 42, 34, 0.88) 25%, rgba(68, 22, 16, 0.9) 75%, rgba(12, 26, 22, 0.15));
-      border-top: 3px solid var(--gold);
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 12px 24px;
-      overflow: hidden;
-    }
-    .cutin-hawk-stage {
-      position: relative;
-      width: 340px;
-      height: 150px;
+      min-height: 164px;
+      background: linear-gradient(90deg, rgba(16, 12, 10, 0.96), rgba(92, 24, 16, 0.98), rgba(16, 12, 10, 0.96));
+      border-top: 4px solid #ffbe55;
+      border-bottom: 4px solid #ffbe55;
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 18px;
+      padding: 14px 24px;
+      animation: cutinSlide var(--dur, 0.7s) ease forwards;
     }
-    .cutin-shadow {
-      position: absolute;
-      bottom: 6px;
-      width: 160px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.45);
-      filter: blur(8px);
-      animation: cutinShadow var(--dur, 0.7s) ease-in-out forwards;
+    .cutin-overlay.char-P2 .cutin-band {
+      background: linear-gradient(90deg, rgba(22, 14, 42, 0.96), rgba(88, 38, 138, 0.98), rgba(22, 14, 42, 0.96));
+      border-top-color: #67e8f9;
+      border-bottom-color: #67e8f9;
+      animation: cutinBounce var(--dur, 0.7s) cubic-bezier(0.2, 1.35, 0.3, 1) forwards;
+    }
+    .cutin-overlay.char-P3 .cutin-band {
+      background: linear-gradient(90deg, rgba(10, 24, 20, 0.97), rgba(18, 86, 66, 0.98), rgba(10, 24, 20, 0.97));
+      border-top-color: #6ee7b7;
+      border-bottom-color: #6ee7b7;
+      animation: cutinSlide var(--dur, 0.7s) ease forwards;
     }
     .cutin-band img {
-      position: relative;
-      max-height: 148px;
-      width: auto;
-      mix-blend-mode: multiply;
-      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.55));
-      animation: cutinSwoop var(--dur, 0.7s) cubic-bezier(0.16, 0.9, 0.28, 1) forwards;
+      max-height: 136px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      animation: cutinCharPop var(--dur, 0.7s) cubic-bezier(0.2, 1.15, 0.3, 1) forwards;
     }
-    .cutin-text {
-      font-size: 1.85rem;
-      font-weight: 900;
-      color: var(--gold-bright);
-      letter-spacing: 0.08em;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+    .cutin-text { font-size: 2rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
+    .cutin-overlay.char-P2 .cutin-text { color: #cffafe; }
+    .cutin-overlay.char-P3 .cutin-text { color: #d1fae5; }
+    @keyframes cutinSlide {
+      0%   { transform: translateX(100%); opacity: 0; }
+      25%  { transform: translateX(0);    opacity: 1; }
+      80%  { transform: translateX(0);    opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
     }
-    @keyframes cutinSwoop {
-      0%   { transform: translate3d(380px, -90px, 0) scale(0.55) rotate(12deg); opacity: 0; }
-      28%  { transform: translate3d(20px, 6px, 0) scale(1.12) rotate(-4deg); opacity: 1; }
-      72%  { transform: translate3d(-25px, -8px, 0) scale(1.04) rotate(2deg); opacity: 1; }
-      100% { transform: translate3d(-420px, 65px, 0) scale(0.8) rotate(-14deg); opacity: 0; }
+    @keyframes cutinBounce {
+      0%   { transform: translateX(100%) rotate(-3deg); opacity: 0; }
+      22%  { transform: translateX(0) rotate(2deg); opacity: 1; }
+      45%  { transform: translateX(0) rotate(-1.5deg); opacity: 1; }
+      80%  { transform: translateX(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(100%) rotate(2deg); opacity: 0; }
     }
-    @keyframes cutinShadow {
-      0%   { transform: scale(0.45); opacity: 0.1; }
-      35%  { transform: scale(1.15); opacity: 0.55; }
-      75%  { transform: scale(0.95); opacity: 0.4; }
-      100% { transform: scale(0.5); opacity: 0; }
+    @keyframes cutinCharPop {
+      0%   { transform: translateX(90px) scale(0.75) rotate(-4deg); opacity: 0; }
+      30%  { transform: translateX(0) scale(1.12) rotate(2deg); opacity: 1; }
+      55%  { transform: translateX(-6px) scale(1.03) rotate(-1deg); opacity: 1; }
+      82%  { transform: translateX(0) scale(1.05) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(60px) scale(0.92); opacity: 0; }
     }
     @keyframes cutinRaysSpin {
       to { transform: rotate(360deg); }
     }
 
-    /* 優勝・リザルトカード（床置きトロフィー＋羽根先で帽子くるくる鷹） */
+    /* ソロ正解キメ演出（出てからスッと消える） */
+    .solo-fx-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .solo-fx-overlay.show { display: flex; }
+    .solo-fx-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 16px 32px;
+      border-radius: 16px;
+      border: 3px solid #ffbe55;
+      background: linear-gradient(120deg, rgba(16, 12, 10, 0.92), rgba(112, 28, 18, 0.95));
+      box-shadow: 0 0 42px rgba(255, 190, 85, 0.55);
+      animation: soloFxHawk 0.88s cubic-bezier(0.18, 1.25, 0.3, 1) forwards;
+    }
+    .solo-fx-overlay.char-P2 .solo-fx-card {
+      border-color: #67e8f9;
+      background: linear-gradient(120deg, rgba(24, 14, 48, 0.92), rgba(92, 42, 144, 0.95));
+      box-shadow: 0 0 42px rgba(103, 232, 249, 0.55);
+      animation: soloFxCat 0.88s cubic-bezier(0.2, 1.45, 0.3, 1) forwards;
+    }
+    .solo-fx-overlay.char-P3 .solo-fx-card {
+      border-color: #6ee7b7;
+      background: linear-gradient(120deg, rgba(10, 26, 22, 0.94), rgba(16, 92, 68, 0.96));
+      box-shadow: 0 0 42px rgba(110, 231, 183, 0.52);
+      animation: soloFxPanda 0.94s ease forwards;
+    }
+    .solo-fx-card img {
+      height: 124px;
+      border-radius: 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+    }
+    .solo-fx-quote {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+    }
+    .solo-fx-overlay.char-P2 .solo-fx-quote { color: #cffafe; }
+    .solo-fx-overlay.char-P3 .solo-fx-quote { color: #d1fae5; }
+    @keyframes soloFxHawk {
+      0%   { transform: translateX(-110vw) skewX(-14deg) scale(0.88); opacity: 0; }
+      28%  { transform: translateX(0) skewX(-4deg) scale(1.08); opacity: 1; }
+      68%  { transform: translateX(12px) skewX(0deg) scale(1.04); opacity: 1; }
+      100% { transform: translateX(120vw) skewX(16deg) scale(0.92); opacity: 0; }
+    }
+    @keyframes soloFxCat {
+      0%   { transform: translateY(70px) scale(0.5) rotate(-12deg); opacity: 0; }
+      32%  { transform: translateY(-18px) scale(1.16) rotate(5deg); opacity: 1; }
+      65%  { transform: translateY(0) scale(1.04) rotate(-2deg); opacity: 1; }
+      100% { transform: translateY(-60px) scale(1.35) rotate(8deg); opacity: 0; }
+    }
+    @keyframes soloFxPanda {
+      0%   { transform: scale(0.82); opacity: 0; }
+      25%  { transform: scale(1.05); opacity: 1; }
+      72%  { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+
+    /* 優勝・リザルトカード */
     .victory-card {
       display: none;
       margin-top: 12px;
-      background:
-        radial-gradient(circle at 50% 15%, rgba(255, 227, 155, 0.16), rgba(10, 18, 14, 0.9) 70%);
+      background: rgba(12, 19, 15, 0.84);
       border: 2px solid var(--gold);
       border-radius: 12px;
       padding: 18px;
       text-align: center;
-      position: relative;
-      overflow: hidden;
     }
     .victory-card.show { display: block; }
-    .victory-stage {
-      position: relative;
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .victory-floor-shadow {
-      width: 210px;
-      height: 22px;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55);
-      filter: blur(7px);
-      margin-top: -10px;
-      animation: victoryShadowBounce 1.6s ease-in-out infinite;
-    }
+    .victory-card.char-P1 { border-color: #ffbe55; box-shadow: 0 0 28px rgba(255, 190, 85, 0.25); }
+    .victory-card.char-P2 { border-color: #67e8f9; box-shadow: 0 0 28px rgba(103, 232, 249, 0.25); }
+    .victory-card.char-P3 { border-color: #6ee7b7; box-shadow: 0 0 28px rgba(110, 231, 183, 0.25); }
     .victory-card img {
-      max-height: 220px;
-      width: auto;
+      max-height: 185px;
       border-radius: 12px;
-      filter: drop-shadow(0 0 22px rgba(255, 227, 155, 0.35));
-      animation: victoryLandBounce 0.65s cubic-bezier(0.2, 1.35, 0.3, 1) both,
-                 victoryCelebrate 1.6s ease-in-out 0.65s infinite;
+      margin-bottom: 10px;
+      box-shadow: 0 0 28px rgba(255, 227, 155, 0.45), 0 12px 24px rgba(0, 0, 0, 0.55);
+      animation: victoryEntrance 0.55s cubic-bezier(0.2, 1.3, 0.3, 1) both,
+                 victoryFloat 2.4s ease-in-out 0.55s infinite;
     }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
     .victory-sub { margin-top: 6px; font-size: 0.96rem; color: #f6f0e2; }
@@ -705,20 +815,14 @@
       margin-top: 12px;
       flex-wrap: wrap;
     }
-    @keyframes victoryLandBounce {
-      0%   { transform: translateY(-130px) scale(0.75); opacity: 0; }
-      65%  { transform: translateY(8px) scale(1.06, 0.94); opacity: 1; }
-      100% { transform: translateY(0) scale(1, 1); opacity: 1; }
+    @keyframes victoryEntrance {
+      0%   { transform: translateY(36px) scale(0.72); opacity: 0; }
+      70%  { transform: translateY(-10px) scale(1.06); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
     }
-    @keyframes victoryCelebrate {
-      0%, 100% { transform: translateY(0) rotate(0deg) scale(1, 1); }
-      30%      { transform: translateY(-12px) rotate(-1.5deg) scale(0.99, 1.03); }
-      60%      { transform: translateY(2px) rotate(1.2deg) scale(1.03, 0.97); }
-    }
-    @keyframes victoryShadowBounce {
-      0%, 100% { transform: scale(1); opacity: 0.55; }
-      30%      { transform: scale(0.78); opacity: 0.3; }
-      60%      { transform: scale(1.08); opacity: 0.65; }
+    @keyframes victoryFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-9px) scale(1.03); }
     }
 
     /* 紙吹雪・×マーク演出 */
@@ -772,19 +876,19 @@
 
     <!-- ロビー画面 -->
     <section id="lobby-panel">
-      <!-- 動く清一色デモ帯 + 上空を滑空する鷹 -->
-      <div class="hero-demo">
-        <div class="lobby-hawk-flyer" aria-hidden="true">
-          <img id="lobby-hawk-img" src="/assets/hawk_flying.png" alt="" onerror="this.style.display='none'">
+      <!-- 選んだキャラがポーズを決めて動くステージ -->
+      <div class="char-stage char-P1" id="char-stage">
+        <div class="stage-aura"></div>
+        <div class="stage-info">
+          <div class="stage-tag" id="stage-tag">ACTIVE PARTNER</div>
+          <div class="stage-name" id="stage-name">鷹（P1）</div>
+          <div class="stage-line" id="stage-line">「一閃で待ちを射抜く」</div>
+          <div class="stage-hint">キャラをクリックするとポーズを決めます。ソロ正解時は専用キメ演出が発動！</div>
         </div>
-        <div class="hero-demo-top">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="hero-badge">DEMO</span>
-            <span class="hero-caption" id="demo-title">清一色・ランダム出題</span>
-          </div>
-          <div class="demo-waits-bar" id="demo-waits-bar"></div>
+        <div class="stage-actor-wrap">
+          <div class="stage-shadow"></div>
+          <img class="stage-actor" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
         </div>
-        <div class="demo-tiles" id="demo-tiles"></div>
       </div>
 
       <!-- 雀士ショーケース -->
@@ -801,7 +905,7 @@
           <img id="roster-img-P2" src="/assets/cat_icon.png" alt="猫">
           <div>
             <div class="roster-title">猫（P2）</div>
-            <div class="roster-sub">🔒 ランキング100位以内で解放</div>
+            <div class="roster-sub">🔒 タイムアタック＆サドンデス両方プレイ</div>
             <div class="roster-quote">「多面待ちも猫まっしぐらにゃ」</div>
           </div>
         </div>
@@ -809,7 +913,7 @@
           <img id="roster-img-P3" src="/assets/panda_icon.png" alt="パンダ">
           <div>
             <div class="roster-title">パンダ（P3）</div>
-            <div class="roster-sub">🔒 ランキング50位以内で解放</div>
+            <div class="roster-sub">🔒 どちらかのモードで50位以内</div>
             <div class="roster-quote">「慌てず騒がず、全部読む」</div>
           </div>
         </div>
@@ -843,7 +947,7 @@
               <input id="solo-name" type="text" maxlength="16" placeholder="ニックネーム（一度決めると変更不可）" style="flex:1;min-width:110px;">
               <select id="solo-char" aria-label="相棒キャラ">
                 <option value="P1">鷹</option>
-                <option value="P2">猫（100位以内）</option>
+                <option value="P2">猫（両モードプレイ）</option>
                 <option value="P3">パンダ（50位以内）</option>
               </select>
             </div>
@@ -932,10 +1036,7 @@
       </div>
 
       <div class="victory-card" id="victory-card">
-        <div class="victory-stage">
-          <img id="victory-img" alt="リザルトイラスト" style="display:none;" />
-          <div class="victory-floor-shadow" id="victory-shadow" style="display:none;"></div>
-        </div>
+        <img id="victory-img" alt="リザルトイラスト" style="display:none;" />
         <div class="victory-title" id="victory-title"></div>
         <div class="victory-sub" id="victory-sub"></div>
         <div class="share-actions">
@@ -946,12 +1047,17 @@
     </div>
   </div>
 
+  <!-- ソロ正解キメ演出 -->
+  <div class="solo-fx-overlay" id="solo-fx-overlay">
+    <div class="solo-fx-card" id="solo-fx-card">
+      <img id="solo-fx-img" alt="キメ演出">
+      <div class="solo-fx-quote" id="solo-fx-quote">一閃！</div>
+    </div>
+  </div>
+
   <div class="cutin-overlay" id="cutin-overlay">
     <div class="cutin-band" id="cutin-band">
-      <div class="cutin-hawk-stage">
-        <div class="cutin-shadow"></div>
-        <img id="cutin-img" alt="カットイン" style="display:none;" />
-      </div>
+      <img id="cutin-img" alt="カットイン" style="display:none;" />
       <div class="cutin-text" id="cutin-text"></div>
     </div>
   </div>
@@ -964,16 +1070,25 @@
   <script>
     const PREFIX = { pin: "circle", sou: "bamboo", man: "character" };
     const CHAR_FILES = {
-      P1: { icon: "hawk_icon.png",  cutin: "hawk_flying.png", cutinFallback: "hawk_cutin.png", victory: "hawk_win.png",  label: "鷹" },
-      P2: { icon: "cat_icon.png",   cutin: "cat_cutin.png",   victory: "cat_win.png",   label: "猫" },
-      P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ" },
+      P1: {
+        icon: "hawk_icon.png", cutin: "hawk_flying.png", victory: "hawk_win.png", label: "鷹",
+        quote: "「一閃で待ちを射抜く」", winQuote: "一閃！",
+        colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"],
+        shape: "slash",
+      },
+      P2: {
+        icon: "cat_icon.png", cutin: "cat_cutin.png", victory: "cat_win.png", label: "猫",
+        quote: "「多面待ちも猫まっしぐらにゃ」", winQuote: "見抜いたにゃ！",
+        colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"],
+        shape: "paw",
+      },
+      P3: {
+        icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ",
+        quote: "「慌てず騒がず、全部読む」", winQuote: "お見事。",
+        colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"],
+        shape: "leaf",
+      },
     };
-
-    const DEMO_FALLBACKS = [
-      { title: "筒子・サンプル出題", suit: "pin", hand: [1,1,1,2,3,4,5,6,7,8,9,9,9], waits: [1,2,3,4,5,6,7,8,9] },
-      { title: "索子・サンプル出題", suit: "sou", hand: [2,2,2,3,4,5,6,6,7,7,8,8,8], waits: [2,5,8] },
-      { title: "萬子・サンプル出題", suit: "man", hand: [1,1,2,2,3,3,4,5,6,7,8,9,9], waits: [1,4,7,9] },
-    ];
 
     const presenceClientId =
       (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -998,6 +1113,8 @@
     let soloSubmitting = false;
     let rankingModeTab = "time_attack_5";
     let myBestRank = null;
+    let playedTimeAttack = false;
+    let playedSuddenDeath = false;
     let lastShareText = "";
 
     let current = null;
@@ -1098,31 +1215,68 @@
       src.start(ctx.currentTime + delay);
     }
 
-    function playClickSE() { playHyoshigi(1520, 0.08, 0); }
+    function getActiveCharPid() {
+      if (mode === "solo") return (soloRun && soloRun.char) || document.getElementById("solo-char").value || "P1";
+      if ((mode === "private" || mode === "public") && state && state.buzzer) return state.buzzer;
+      return myId || "P1";
+    }
+
+    function playClickSE() {
+      const pid = getActiveCharPid();
+      if (pid === "P2") playHyoshigi(1780, 0.075, 0);
+      else if (pid === "P3") playHyoshigi(1160, 0.085, 0);
+      else playHyoshigi(1520, 0.08, 0);
+    }
     function playPeerSelectSE() {
       const now = performance.now();
       if (now - lastPeerTickAt < 90) return;
       lastPeerTickAt = now;
       playHyoshigi(1180, 0.045, 0);
     }
-    function playBuzzSE() {
-      playHyoshigi(1680, 0.16, 0);
-      playTone(880, 0.18, "sine", 0.08, 0.03, 1320);
+    function playBuzzSE(pid = "P1") {
+      if (pid === "P2") {
+        playHyoshigi(1920, 0.14, 0);
+        playTone(1318.5, 0.16, "sine", 0.09, 0.03, 1760);
+      } else if (pid === "P3") {
+        playHyoshigi(980, 0.16, 0);
+        playTone(392.0, 0.28, "triangle", 0.10, 0.04, 587.33);
+      } else {
+        playHyoshigi(1680, 0.16, 0);
+        playTone(880, 0.18, "sine", 0.08, 0.03, 1320);
+      }
     }
-    function playCutinSE() {
+    function playCutinSE(pid = "P1") {
       playNoiseBurst(0.18, 0.08, 0);
-      playTone(587.33, 0.22, "triangle", 0.09, 0.03, 880);
-      playTone(1174.66, 0.26, "sine", 0.08, 0.10, 1760);
+      if (pid === "P2") {
+        playTone(1046.5, 0.16, "sine", 0.08, 0.02, 1567.98);
+        playTone(1567.98, 0.22, "triangle", 0.07, 0.09, 2093.0);
+      } else if (pid === "P3") {
+        playTone(392.0, 0.30, "triangle", 0.10, 0.02, 587.33);
+        playTone(783.99, 0.36, "sine", 0.07, 0.11, 783.99);
+      } else {
+        playTone(587.33, 0.22, "triangle", 0.09, 0.03, 880);
+        playTone(1174.66, 0.26, "sine", 0.08, 0.10, 1760);
+      }
     }
     function playJoinSE() {
       playTone(587.33, 0.14, "triangle", 0.09, 0.0);
       playTone(880.00, 0.24, "triangle", 0.10, 0.10);
     }
-    function playCorrectSE() {
-      playTone(587.33, 0.14, "triangle", 0.13, 0.00);
-      playTone(659.25, 0.14, "triangle", 0.13, 0.10);
-      playTone(880.00, 0.16, "triangle", 0.14, 0.20);
-      playTone(1174.66, 0.36, "triangle", 0.15, 0.30);
+    function playCorrectSE(pid = "P1") {
+      if (pid === "P2") {
+        playTone(880.0, 0.11, "sine", 0.12, 0.00);
+        playTone(1174.66, 0.11, "sine", 0.12, 0.08);
+        playTone(1567.98, 0.28, "triangle", 0.13, 0.16);
+      } else if (pid === "P3") {
+        playTone(392.0, 0.18, "triangle", 0.12, 0.00);
+        playTone(587.33, 0.20, "triangle", 0.12, 0.12);
+        playTone(783.99, 0.42, "sine", 0.12, 0.24);
+      } else {
+        playTone(587.33, 0.14, "triangle", 0.13, 0.00);
+        playTone(659.25, 0.14, "triangle", 0.13, 0.10);
+        playTone(880.00, 0.16, "triangle", 0.14, 0.20);
+        playTone(1174.66, 0.36, "triangle", 0.15, 0.30);
+      }
     }
     function playWrongSE() {
       playHyoshigi(460, 0.12, 0);
@@ -1133,14 +1287,16 @@
       playTone(329.63, 0.20, "triangle", 0.10, 0.16, 293.66);
       playTone(220.00, 0.44, "triangle", 0.10, 0.32, 196.00);
     }
-    function playVictoryFanfare() {
-      playHyoshigi(1567.98, 0.14, 0);
-      playTone(587.33, 0.15, "triangle", 0.14, 0.05);
-      playTone(783.99, 0.15, "triangle", 0.14, 0.17);
-      playTone(880.00, 0.15, "triangle", 0.14, 0.29);
-      playTone(1174.66, 0.26, "triangle", 0.16, 0.41);
-      for (const f of [293.66, 587.33, 783.99, 880.00, 1174.66]) {
-        playTone(f, 0.85, "triangle", 0.09, 0.66);
+    function playVictoryFanfare(pid = "P1") {
+      playHyoshigi(pid === "P3" ? 1160 : 1567.98, 0.14, 0);
+      const notes = pid === "P2"
+        ? [880.0, 1046.5, 1318.5, 1760.0]
+        : pid === "P3"
+          ? [392.0, 523.25, 587.33, 783.99]
+          : [587.33, 783.99, 880.0, 1174.66];
+      notes.forEach((f, i) => playTone(f, i === notes.length - 1 ? 0.34 : 0.15, "triangle", 0.14, 0.05 + i * 0.12));
+      for (const f of notes) {
+        playTone(f * 0.5, 0.85, "sine", 0.08, 0.66);
       }
     }
     function playCountdownSE(sec) {
@@ -1241,48 +1397,70 @@
       triggerScreenShake._t = setTimeout(() => wrap.classList.remove("shake", "flash-red"), 480);
     }
 
-    async function renderDemoSample() {
-      let sample;
-      try {
-        const res = await fetch("/api/question");
-        if (!res.ok) throw new Error();
-        const q = await res.json();
-        sample = {
-          title: `【${q.suit_label}】ランダム出題`,
-          suit: q.suit,
-          hand: q.hand,
-          waits: q.waits,
-        };
-      } catch (_) {
-        sample = DEMO_FALLBACKS[Math.floor(Math.random() * DEMO_FALLBACKS.length)];
+    function triggerStagePose(pid) {
+      const actor = document.getElementById("stage-actor");
+      if (!actor) return;
+      actor.classList.remove("pose-hit");
+      void actor.offsetWidth;
+      actor.classList.add("pose-hit");
+      clearTimeout(triggerStagePose._t);
+      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 580);
+    }
+
+    function syncCharStage(pid) {
+      const info = CHAR_FILES[pid] || CHAR_FILES.P1;
+      const stage = document.getElementById("char-stage");
+      const actor = document.getElementById("stage-actor");
+      stage.classList.remove("char-P1", "char-P2", "char-P3");
+      stage.classList.add(`char-${pid}`);
+      document.getElementById("stage-tag").textContent = `${pid} STAGE`;
+      document.getElementById("stage-name").textContent = `${info.label}（${pid}）`;
+      document.getElementById("stage-line").textContent = info.quote;
+      const winUrl = resolvePlayerAsset(pid, "victory") || resolvePlayerAsset(pid, "icon");
+      if (winUrl) {
+        actor.src = winUrl;
+        actor.alt = info.label;
+      }
+      triggerStagePose(pid);
+    }
+
+    document.getElementById("stage-actor").onclick = () => {
+      const pid = document.getElementById("solo-char").value || "P1";
+      triggerStagePose(pid);
+      playCutinSE(pid);
+    };
+
+    function triggerSoloCorrectCutin(pid) {
+      const info = CHAR_FILES[pid] || CHAR_FILES.P1;
+      const overlay = document.getElementById("solo-fx-overlay");
+      const card = document.getElementById("solo-fx-card");
+      const img = document.getElementById("solo-fx-img");
+      const quote = document.getElementById("solo-fx-quote");
+
+      overlay.classList.remove("char-P1", "char-P2", "char-P3");
+      overlay.classList.add(`char-${pid}`);
+      quote.textContent = info.winQuote;
+      const url = resolvePlayerAsset(pid, "cutin") || resolvePlayerAsset(pid, "victory");
+      if (url) {
+        img.src = url;
+        img.style.display = "";
+      } else {
+        img.style.display = "none";
       }
 
-      document.getElementById("demo-title").textContent = sample.title;
-      const tilesEl = document.getElementById("demo-tiles");
-      tilesEl.innerHTML = "";
-      for (const n of sample.hand) {
-        const div = document.createElement("div");
-        div.className = "demo-tile";
-        const img = document.createElement("img");
-        img.src = tileSrc(sample.suit, n);
-        div.appendChild(img);
-        tilesEl.appendChild(div);
-      }
+      overlay.classList.remove("show");
+      card.style.animation = "none";
+      void card.offsetWidth;
+      card.style.animation = "";
+      overlay.classList.add("show");
 
-      const waitsBar = document.getElementById("demo-waits-bar");
-      waitsBar.innerHTML = `<span style="opacity:0.85;">待ち牌:</span>`;
-      for (const w of sample.waits) {
-        const img = document.createElement("img");
-        img.src = tileSrc(sample.suit, w);
-        img.alt = `${w}`;
-        img.className = "wait-tile-mini";
-        waitsBar.appendChild(img);
-      }
+      clearTimeout(triggerSoloCorrectCutin._t);
+      triggerSoloCorrectCutin._t = setTimeout(() => overlay.classList.remove("show"), 920);
     }
 
     function isCharUnlocked(charPid) {
       if (charPid === "P1") return true;
-      if (charPid === "P2") return myBestRank !== null && myBestRank <= 100;
+      if (charPid === "P2") return playedTimeAttack && playedSuddenDeath;
       if (charPid === "P3") return myBestRank !== null && myBestRank <= 50;
       return false;
     }
@@ -1298,7 +1476,7 @@
       for (const opt of sel.options) {
         const unlocked = isCharUnlocked(opt.value);
         opt.disabled = !unlocked;
-        if (opt.value === "P2") opt.textContent = unlocked ? "猫" : "猫（100位以内）";
+        if (opt.value === "P2") opt.textContent = unlocked ? "猫" : "猫（両モードプレイ）";
         if (opt.value === "P3") opt.textContent = unlocked ? "パンダ" : "パンダ（50位以内）";
       }
 
@@ -1310,10 +1488,12 @@
         const sub = card.querySelector(".roster-sub");
         if (sub) {
           if (pid === "P1") sub.textContent = "いつでも使用可能";
-          if (pid === "P2") sub.textContent = unlocked ? "解放済み" : "🔒 ランキング100位以内で解放";
-          if (pid === "P3") sub.textContent = unlocked ? "解放済み" : "🔒 ランキング50位以内で解放";
+          if (pid === "P2") sub.textContent = unlocked ? "解放済み" : "🔒 タイムアタック＆サドンデス両方プレイ";
+          if (pid === "P3") sub.textContent = unlocked ? "解放済み" : "🔒 どちらかのモードで50位以内";
         }
       }
+
+      syncCharStage(charVal);
     }
 
     for (const card of document.querySelectorAll(".roster-card")) {
@@ -1325,7 +1505,7 @@
         document.getElementById("solo-char").value = card.dataset.char;
         localStorage.setItem("mwq_solo_char", card.dataset.char);
         syncRosterSelection();
-        playClickSE();
+        playCutinSE(card.dataset.char);
       };
     }
 
@@ -1380,7 +1560,7 @@
       const filename = entry[kind];
       if (!filename) return null;
       if (assetFiles.length === 0 || assetFiles.includes(filename)) return `/assets/${filename}`;
-      if (kind === "cutin" && entry.cutinFallback) return `/assets/${entry.cutinFallback}`;
+      if (kind === "cutin" && pid === "P1" && assetFiles.includes("hawk_cutin.png")) return "/assets/hawk_cutin.png";
       return null;
     }
 
@@ -1392,17 +1572,11 @@
 
     function formatTimeSec(sec) { return `${Number(sec || 0).toFixed(2)}秒`; }
 
-    function restartVictoryAnim(vImg, vShadow) {
-      if (vImg && vImg.style.display !== "none") {
-        vImg.style.animation = "none";
-        void vImg.offsetWidth;
-        vImg.style.animation = "";
-      }
-      if (vShadow && vShadow.style.display !== "none") {
-        vShadow.style.animation = "none";
-        void vShadow.offsetWidth;
-        vShadow.style.animation = "";
-      }
+    function restartVictoryAnim(vImg) {
+      if (!vImg || vImg.style.display === "none") return;
+      vImg.style.animation = "none";
+      void vImg.offsetWidth;
+      vImg.style.animation = "";
     }
 
     function setTimerGauge(ratio, urgent) {
@@ -1427,6 +1601,7 @@
       el.innerHTML = parts.join("");
     }
 
+    // ===== ソロ設定＆ランキング表示 =====
     function lockSoloNameIfSet() {
       const nameEl = document.getElementById("solo-name");
       const saved = (localStorage.getItem("mwq_solo_name") || "").trim();
@@ -1453,12 +1628,32 @@
       }
       const bodyEl = document.getElementById("ranking-body");
       try {
-        const res = await fetch(
-          `/api/solo/ranking?mode=${encodeURIComponent(targetMode)}&player_id=${encodeURIComponent(soloPlayerId)}`
-        );
-        if (!res.ok) throw new Error();
-        const data = await res.json();
-        myBestRank = typeof data.best_rank === "number" ? data.best_rank : null;
+        const [resTarget, resOther] = await Promise.all([
+          fetch(`/api/solo/ranking?mode=${encodeURIComponent(targetMode)}&player_id=${encodeURIComponent(soloPlayerId)}`),
+          fetch(`/api/solo/ranking?mode=${encodeURIComponent(targetMode === "time_attack_5" ? "sudden_death" : "time_attack_5")}&player_id=${encodeURIComponent(soloPlayerId)}`),
+        ]);
+        if (!resTarget.ok) throw new Error();
+        const data = await resTarget.json();
+        const otherData = resOther.ok ? await resOther.json() : { entries: [] };
+
+        const taEntries = targetMode === "time_attack_5" ? (data.entries || []) : (otherData.entries || []);
+        const sdEntries = targetMode === "sudden_death" ? (data.entries || []) : (otherData.entries || []);
+        playedTimeAttack = typeof data.played_time_attack === "boolean"
+          ? data.played_time_attack
+          : taEntries.some(e => e.player_id === soloPlayerId);
+        playedSuddenDeath = typeof data.played_sudden_death === "boolean"
+          ? data.played_sudden_death
+          : sdEntries.some(e => e.player_id === soloPlayerId);
+
+        const ranks = [];
+        if (typeof data.best_rank === "number") ranks.push(data.best_rank);
+        if (typeof otherData.best_rank === "number") ranks.push(otherData.best_rank);
+        const taRank = taEntries.findIndex(e => e.player_id === soloPlayerId);
+        const sdRank = sdEntries.findIndex(e => e.player_id === soloPlayerId);
+        if (taRank >= 0) ranks.push(taRank + 1);
+        if (sdRank >= 0) ranks.push(sdRank + 1);
+        myBestRank = ranks.length ? Math.min(...ranks) : null;
+
         syncRosterSelection();
         renderRankingTable(targetMode, data.entries || []);
       } catch (_) {
@@ -1582,16 +1777,16 @@
       try { currentWs.close(); } catch (_) {}
     }
 
-    function showLobby() {
+    async function showLobby() {
       playClickSE();
       mode = "lobby";
       leaveCurrentRoomSocket();
       state = null; soloRun = null; myId = null; isHost = false;
       selected.clear(); lastCountdownKey = ""; lastPeerPreviewKey = "";
       document.getElementById("cutin-overlay").classList.remove("show");
+      document.getElementById("solo-fx-overlay").classList.remove("show");
       document.getElementById("wrong-overlay").classList.remove("show");
       document.getElementById("victory-card").classList.remove("show");
-      document.getElementById("victory-shadow").style.display = "none";
       document.getElementById("lobby-panel").style.display = "";
       document.getElementById("game-area").style.display = "none";
       document.getElementById("back-lobby-btn").style.display = "none";
@@ -1599,7 +1794,8 @@
       document.getElementById("public-match-status").textContent = "待機中";
       lockSoloNameIfSet();
       syncRosterSelection();
-      loadRanking(rankingModeTab);
+      await loadRanking(rankingModeTab);
+      syncRosterSelection();
       sendPresenceHeartbeat();
     }
 
@@ -1610,7 +1806,6 @@
       document.getElementById("back-lobby-btn").style.display = "";
       document.getElementById("conn-pill").textContent = pillText;
       document.getElementById("victory-card").classList.remove("show");
-      document.getElementById("victory-shadow").style.display = "none";
       document.getElementById("victory-sub").textContent = "";
       sendPresenceHeartbeat();
     }
@@ -1631,6 +1826,7 @@
       hud.innerHTML = "";
       const badge = document.createElement("div");
       badge.className = "player-badge active-buzzer";
+      badge.dataset.char = soloRun.char || "P1";
       if (iconUrl) {
         const img = document.createElement("img");
         img.src = iconUrl;
@@ -1690,7 +1886,9 @@
       const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士";
       const charVal = document.getElementById("solo-char").value || "P1";
       if (!isCharUnlocked(charVal)) {
-        alert(charVal === "P3" ? "パンダはランキング50位以内で解放されます。" : "猫はランキング100位以内で解放されます。");
+        alert(charVal === "P3"
+          ? "パンダはいずれかのモードで50位以内で解放されます。"
+          : "猫はタイムアタックとサドンデスの両方をプレイすると解放されます。");
         return;
       }
       let data;
@@ -1740,6 +1938,8 @@
       if (selected.size === 0) { document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。"; return; }
       playClickSE();
 
+      const activePid = (soloRun && soloRun.char) || document.getElementById("solo-char").value || "P1";
+
       if (soloSubmode === "free") {
         soloSubmitting = true;
         try {
@@ -1750,8 +1950,13 @@
           });
           const d = await r.json();
           document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
-          if (d.correct) { triggerConfetti(); playCorrectSE(); }
-          else { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
+          if (d.correct) {
+            triggerSoloCorrectCutin(activePid);
+            triggerConfetti(activePid);
+            playCorrectSE(activePid);
+          } else {
+            triggerWrongMark(); triggerScreenShake(true); playWrongSE();
+          }
           drawTiles(current.suit, current.hand, false, d.waits, null);
         } finally { soloSubmitting = false; }
         return;
@@ -1785,7 +1990,8 @@
             document.getElementById("timer-box").textContent = `完走 ${formatTimeSec(d.time_sec)}`;
             document.getElementById("msg").textContent =
               `5問完走！ 合計タイム: ${formatTimeSec(d.time_sec)}（素タイム ${formatTimeSec(d.raw_time_sec)} / 誤答 ${d.mistakes}回）`;
-            triggerConfetti(); playVictoryFanfare();
+            triggerSoloCorrectCutin(activePid);
+            triggerConfetti(activePid); playVictoryFanfare(activePid);
             drawTiles(current.suit, current.hand, false, d.waits, null);
             const subText = d.updated
               ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！")
@@ -1796,7 +2002,9 @@
             renderRankingTable("time_attack_5", d.ranking || []);
             return;
           }
-          playCorrectSE();
+          playCorrectSE(activePid);
+          triggerSoloCorrectCutin(activePid);
+          triggerConfetti(activePid, 42);
           soloRun.question_index = d.question_index;
           current = d.question;
           selected.clear();
@@ -1807,7 +2015,9 @@
         }
 
         if (d.correct) {
-          playCorrectSE();
+          playCorrectSE(activePid);
+          triggerSoloCorrectCutin(activePid);
+          triggerConfetti(activePid, 42);
           soloRun.streak = d.streak;
           soloRun.question_index = d.question_index;
           current = d.question;
@@ -1838,19 +2048,13 @@
       lastShareText = shareText || `【清一色 待ち当て】${title} - ${sub}`;
       const vCard = document.getElementById("victory-card");
       const vImg = document.getElementById("victory-img");
-      const vShadow = document.getElementById("victory-shadow");
+      vCard.classList.remove("char-P1", "char-P2", "char-P3");
+      if (CHAR_FILES[charPid]) vCard.classList.add(`char-${charPid}`);
       document.getElementById("victory-title").textContent = title;
       document.getElementById("victory-sub").textContent = sub;
       const vUrl = resolvePlayerAsset(charPid, "victory");
-      if (vUrl) {
-        vImg.src = vUrl;
-        vImg.style.display = "";
-        vShadow.style.display = "";
-        restartVictoryAnim(vImg, vShadow);
-      } else {
-        vImg.style.display = "none";
-        vShadow.style.display = "none";
-      }
+      if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; restartVictoryAnim(vImg); }
+      else { vImg.style.display = "none"; }
       vCard.classList.add("show");
     }
 
@@ -1867,19 +2071,21 @@
       window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     };
 
-    function triggerConfetti() {
+    function triggerConfetti(charPid = "P1", count = 120) {
       const canvas = document.getElementById("confetti-canvas");
       const ctx = canvas.getContext("2d");
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      const colors = ["#ffe39b", "#e84838", "#52e5d4", "#f5f0e2", "#d89c3c", "#ff9e7d"];
-      const pieces = Array.from({ length: 120 }, () => ({
+      const info = CHAR_FILES[charPid] || CHAR_FILES.P1;
+      const colors = info.colors;
+      const shape = info.shape;
+      const pieces = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width,
         y: -20 - Math.random() * canvas.height * 0.4,
-        w: 8 + Math.random() * 8,
-        h: 5 + Math.random() * 5,
-        vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 4,
+        w: shape === "slash" ? 12 + Math.random() * 10 : 8 + Math.random() * 8,
+        h: shape === "slash" ? 3 + Math.random() * 3 : 6 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * (shape === "paw" ? 5.5 : 3.5),
+        vy: 2.6 + Math.random() * 4.2,
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 0.25,
         color: colors[Math.floor(Math.random() * colors.length)],
@@ -1894,7 +2100,18 @@
         for (const p of pieces) {
           p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vrot;
           ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.fillStyle = p.color;
+          if (shape === "paw") {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.w * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (shape === "leaf") {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.w * 0.65, p.h * 0.38, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          }
           ctx.restore();
         }
         ctx.globalAlpha = 1;
@@ -1967,12 +2184,12 @@
           }
 
           if (prevPhase !== "gameover" && m.phase === "gameover" && m.winner) {
-            triggerConfetti(); playVictoryFanfare();
+            triggerConfetti(m.winner); playVictoryFanfare(m.winner);
           } else {
             const nextScores = m.scores || {};
-            const someoneScored = Object.keys(nextScores).some(pid => nextScores[pid] > (prevScores[pid] || 0));
-            if (someoneScored) {
-              triggerConfetti(); playCorrectSE();
+            const scorer = Object.keys(nextScores).find(pid => nextScores[pid] > (prevScores[pid] || 0));
+            if (scorer) {
+              triggerConfetti(scorer); playCorrectSE(scorer);
             } else {
               const nextFailed = m.failed || [];
               const newlyFailed = nextFailed.length > prevFailed.length;
@@ -2033,32 +2250,24 @@
     }
 
     function triggerCutin(pid, dur) {
-      playBuzzSE(); playCutinSE(); triggerScreenShake(false);
+      playBuzzSE(pid); playCutinSE(pid); triggerScreenShake(false);
       const overlay = document.getElementById("cutin-overlay");
       const band = document.getElementById("cutin-band");
       const img = document.getElementById("cutin-img");
-      const shadow = band.querySelector(".cutin-shadow");
       const text = document.getElementById("cutin-text");
       const label = CHAR_FILES[pid]?.label || pid;
-      const effectiveDur = Math.max(0.35, dur);
-      band.style.setProperty("--dur", `${effectiveDur}s`);
+      overlay.classList.remove("char-P1", "char-P2", "char-P3");
+      if (CHAR_FILES[pid]) overlay.classList.add(`char-${pid}`);
+      band.style.setProperty("--dur", `${Math.max(0.2, dur)}s`);
       text.textContent = `CUT IN!  ${pid}（${label}）`;
       const url = resolvePlayerAsset(pid, "cutin");
-      if (url) {
-        img.src = url;
-        img.style.display = "";
-        img.style.animation = "none";
-        if (shadow) { shadow.style.animation = "none"; void shadow.offsetWidth; shadow.style.animation = ""; }
-        void img.offsetWidth;
-        img.style.animation = "";
-      } else {
-        img.style.display = "none";
-      }
+      if (url) { img.src = url; img.style.display = ""; img.style.animation = "none"; void img.offsetWidth; img.style.animation = ""; }
+      else { img.style.display = "none"; }
       overlay.classList.remove("show");
       void band.offsetWidth;
       overlay.classList.add("show");
       clearTimeout(triggerCutin._t);
-      triggerCutin._t = setTimeout(() => overlay.classList.remove("show"), effectiveDur * 1000);
+      triggerCutin._t = setTimeout(() => overlay.classList.remove("show"), dur * 1000);
     }
 
     function renderBattle() {
@@ -2071,6 +2280,7 @@
         const isBuzzer = pid === state.buzzer && ["cutin", "answering"].includes(state.phase);
         const div = document.createElement("div");
         div.className = "player-badge" + (failed.includes(pid) ? " failed" : "") + (isBuzzer ? " active-buzzer" : "");
+        div.dataset.char = pid;
         const iconUrl = resolvePlayerAsset(pid, "icon");
         if (iconUrl) {
           const img = document.createElement("img");
@@ -2107,10 +2317,11 @@
       else drawTiles(null, [], false, null, null);
 
       const vCard = document.getElementById("victory-card");
-      const vShadow = document.getElementById("victory-shadow");
       if (state.phase === "gameover" && state.winner) {
         const label = CHAR_FILES[state.winner]?.label || state.winner;
         const wasGameover = vCard.classList.contains("show");
+        vCard.classList.remove("char-P1", "char-P2", "char-P3");
+        if (CHAR_FILES[state.winner]) vCard.classList.add(`char-${state.winner}`);
         vCard.classList.add("show");
         document.getElementById("victory-title").textContent = `優勝: ${state.winner}（${label}）！`;
         document.getElementById("victory-sub").textContent = "";
@@ -2119,15 +2330,10 @@
         const vImg = document.getElementById("victory-img");
         if (vUrl) {
           vImg.src = vUrl; vImg.style.display = "";
-          vShadow.style.display = "";
-          if (!wasGameover || prevPhase !== "gameover") restartVictoryAnim(vImg, vShadow);
-        } else {
-          vImg.style.display = "none";
-          vShadow.style.display = "none";
-        }
+          if (!wasGameover || prevPhase !== "gameover") restartVictoryAnim(vImg);
+        } else { vImg.style.display = "none"; }
       } else {
         vCard.classList.remove("show");
-        vShadow.style.display = "none";
       }
       state._prevPhase = state.phase;
 
@@ -2204,7 +2410,7 @@
       if (soloSubmode === "free") loadSoloFree();
       else startSoloRun(soloSubmode);
     };
-    document.getElementById("buzz-btn").onclick = () => { playBuzzSE(); ws?.send(JSON.stringify({ type: "buzz" })); };
+    document.getElementById("buzz-btn").onclick = () => { playBuzzSE(myId || "P1"); ws?.send(JSON.stringify({ type: "buzz" })); };
     document.getElementById("submit-btn").onclick = () => {
       if (!selected.size) return;
       playClickSE();
@@ -2242,7 +2448,7 @@
       if ((mode !== "private" && mode !== "public") || !state) return;
       const failed = state.failed || [];
       if (e.code === "Space" && state.phase === "question" && myId && !failed.includes(myId)) {
-        e.preventDefault(); playBuzzSE(); ws?.send(JSON.stringify({ type: "buzz" }));
+        e.preventDefault(); playBuzzSE(myId); ws?.send(JSON.stringify({ type: "buzz" }));
       } else if (e.code === "Enter" && state.phase === "answering" && myId === state.buzzer && selected.size > 0) {
         e.preventDefault(); playClickSE();
         ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
@@ -2257,14 +2463,13 @@
       lockSoloNameIfSet();
       syncRosterSelection();
       syncSoloLobbyControls();
-      renderDemoSample();
-      setInterval(() => { if (mode === "lobby") renderDemoSample(); }, 30000);
       try {
         const r = await fetch("/api/assets");
         const j = await r.json();
         assetFiles = j.files || [];
       } catch (_) {}
-      loadRanking("time_attack_5");
+      await loadRanking("time_attack_5");
+      syncRosterSelection();
       sendPresenceHeartbeat();
       setInterval(sendPresenceHeartbeat, 10000);
       window.addEventListener("pagehide", sendPresenceLeave);
@@ -2272,3 +2477,4 @@
   </script>
 </body>
 </html>
+```[cite: 13]
