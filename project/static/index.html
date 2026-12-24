@@ -24,15 +24,18 @@
     :root {
       --bg: #135c3d;
       --bg-dark: #092e20;
-      --panel: rgba(11, 28, 21, 0.72);
-      --panel-strong: rgba(8, 20, 15, 0.86);
-      --border: rgba(232, 201, 138, 0.34);
+      --panel: rgba(11, 28, 21, 0.76);
+      --panel-strong: rgba(8, 20, 15, 0.90);
+      --border: rgba(232, 201, 138, 0.36);
       --gold: #e6be6a;
       --gold-bright: #ffe39b;
       --vermilion: #c93b2b;
       --indigo: #2c5b7a;
       --moss: #287553;
       --peer: #52e5d4;
+      --select-blue: #38bdf8;
+      --wood-dark: #3b2314;
+      --wood-light: #6a3f23;
     }
     * { box-sizing: border-box; }
     body {
@@ -42,16 +45,36 @@
       background:
         repeating-linear-gradient(
           90deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
+          rgba(255, 255, 255, 0.016) 0px,
+          rgba(255, 255, 255, 0.016) 2px,
           transparent 2px,
           transparent 18px
         ),
-        radial-gradient(circle at top, #1d7d53 0%, var(--bg) 52%, var(--bg-dark) 100%);
+        radial-gradient(circle at top, #1f8759 0%, var(--bg) 52%, var(--bg-dark) 100%);
       color: #f6f0e2;
       min-height: 100vh;
     }
-    .wrap { max-width: 1080px; margin: 0 auto; position: relative; }
+    .wrap { max-width: 1120px; margin: 0 auto; position: relative; }
+
+    /* 画面揺れ・フラッシュ */
+    .shake {
+      animation: screenShake 0.3s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-3px, 1px, 0); }
+      20%, 80% { transform: translate3d(5px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-7px, 2px, 0); }
+      40%, 60% { transform: translate3d(7px, -1px, 0); }
+    }
+    .flash-red {
+      animation: redFlash 0.45s ease;
+    }
+    @keyframes redFlash {
+      0%   { box-shadow: inset 0 0 0 0 rgba(232, 72, 56, 0); }
+      30%  { box-shadow: inset 0 0 90px rgba(232, 72, 56, 0.55); }
+      100% { box-shadow: inset 0 0 0 0 rgba(232, 72, 56, 0); }
+    }
+
     .top {
       display: flex;
       justify-content: space-between;
@@ -64,10 +87,10 @@
     }
     .top h1 {
       margin: 0;
-      font-size: 1.25rem;
+      font-size: 1.28rem;
       letter-spacing: 0.08em;
       color: var(--gold-bright);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
     }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .btn {
@@ -79,10 +102,11 @@
       font-family: inherit;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
     }
     .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
     .btn-muted { opacity: 0.52; }
-    .btn:hover:not(:disabled) { filter: brightness(1.14); border-color: var(--gold); }
+    .btn:hover:not(:disabled) { filter: brightness(1.14); border-color: var(--gold); transform: translateY(-1px); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
     .btn-accent { background: linear-gradient(180deg, #f2cf82, #c99a3e); color: #19150e; border-color: #ffe39b; }
     .btn-blue { background: linear-gradient(180deg, #376f94, #224760); border-color: #79b0d4; }
@@ -92,15 +116,146 @@
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      box-shadow: inset 0 0 0 1px rgba(255, 232, 180, 0.06), 0 8px 24px rgba(0, 0, 0, 0.25);
-      padding: 12px 14px;
-      border-radius: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255, 232, 180, 0.06), 0 10px 26px rgba(0, 0, 0, 0.28);
+      padding: 14px 16px;
+      border-radius: 10px;
       margin-bottom: 12px;
     }
+
+    /* 麻雀卓の縁（問題画面用） */
+    .table-rail {
+      background:
+        linear-gradient(180deg, rgba(255, 227, 155, 0.08), rgba(0, 0, 0, 0.28)),
+        linear-gradient(90deg, var(--wood-dark), var(--wood-light), var(--wood-dark));
+      border: 2px solid rgba(232, 201, 138, 0.5);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+    .table-rail .panel {
+      margin-bottom: 0;
+      border-radius: 9px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(45, 148, 102, 0.28), rgba(9, 25, 18, 0.92) 78%);
+    }
     #choices-panel {
-      padding-top: 20px;
+      padding-top: 22px;
       overflow: visible;
     }
+
+    /* ロビー：動く清一色デモ帯 */
+    .hero-demo {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background:
+        linear-gradient(135deg, rgba(16, 44, 32, 0.92), rgba(28, 17, 14, 0.88));
+      border: 1px solid rgba(255, 227, 155, 0.42);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-demo-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #19150e;
+      background: linear-gradient(180deg, #ffe39b, #d8a648);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .hero-caption {
+      font-size: 0.9rem;
+      color: #f6f0e2;
+      font-weight: 700;
+    }
+    .demo-tiles {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      gap: 4px;
+      align-items: end;
+    }
+    .demo-tile {
+      border-radius: 5px;
+      overflow: hidden;
+      background: #faf6eb;
+      border: 2px solid transparent;
+      transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    }
+    .demo-tile img { width: 100%; height: auto; display: block; }
+    .demo-tile.wait-glow {
+      border-color: #38bdf8;
+      transform: translateY(-8px) scale(1.04);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.85);
+    }
+    .demo-waits-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--gold-bright);
+    }
+    .wait-chip {
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.7);
+      color: #e0f2fe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+
+    /* 雀士ショーケース */
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 820px) {
+      .roster-grid { grid-template-columns: 1fr; }
+    }
+    .roster-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .roster-card:hover { transform: translateY(-2px); border-color: var(--gold); }
+    .roster-card.active {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 1px rgba(255, 227, 155, 0.45), 0 8px 18px rgba(0, 0, 0, 0.35);
+      background: linear-gradient(135deg, rgba(44, 34, 15, 0.85), rgba(11, 28, 21, 0.94));
+    }
+    .roster-card img {
+      width: 48px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--gold);
+      flex-shrink: 0;
+    }
+    .roster-title { font-weight: 900; color: var(--gold-bright); font-size: 0.95rem; }
+    .roster-sub { font-size: 0.76rem; color: var(--peer); font-weight: 700; }
+    .roster-quote { font-size: 0.78rem; color: rgba(246, 240, 226, 0.82); margin-top: 2px; }
 
     /* 初期モード選択（3分割） */
     .mode-grid {
@@ -122,7 +277,15 @@
       gap: 10px;
     }
     .mode-card h2 { margin: 0; font-size: 1.05rem; color: var(--gold-bright); letter-spacing: 0.06em; }
-    .mode-card p { margin: 0; font-size: 0.86rem; color: rgba(246, 240, 226, 0.88); line-height: 1.5; }
+    .mode-card p { margin: 0; font-size: 0.85rem; color: rgba(246, 240, 226, 0.88); line-height: 1.5; }
+    .best-strip {
+      font-size: 0.78rem;
+      color: var(--peer);
+      background: rgba(82, 229, 212, 0.08);
+      border: 1px solid rgba(82, 229, 212, 0.25);
+      border-radius: 6px;
+      padding: 5px 8px;
+    }
     .field-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .field-row label { font-size: 0.84rem; color: var(--gold); }
     input[type="text"], input[type="number"], select {
@@ -172,6 +335,10 @@
       text-align: left;
     }
     .ranking-table th { color: var(--gold); font-size: 0.8rem; }
+    .ranking-table tr.rank-1 td:first-child { color: #ffe39b; font-weight: 900; }
+    .ranking-table tr.rank-2 td:first-child { color: #e2e8f0; font-weight: 900; }
+    .ranking-table tr.rank-3 td:first-child { color: #f59e0b; font-weight: 900; }
+    .ranking-table tr.is-me { background: rgba(56, 189, 248, 0.14); }
     .ranking-char-cell { display: flex; align-items: center; gap: 6px; }
     .ranking-char-cell img {
       width: 24px;
@@ -181,7 +348,7 @@
       border: 1px solid var(--border);
     }
 
-    /* HUD */
+    /* HUD＆タイマーゲージ */
     .hud-row {
       display: flex;
       justify-content: space-between;
@@ -189,18 +356,55 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .players { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-    .player-badge { display: flex; align-items: center; gap: 6px; font-weight: 700; }
+    .players { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .player-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(232, 201, 138, 0.25);
+    }
+    .player-badge.active-buzzer {
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(255, 227, 155, 0.55);
+      background: rgba(120, 35, 25, 0.55);
+    }
     .player-badge img {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 50%;
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.12);
     }
     .player-badge.failed { opacity: 0.45; }
+    .timer-wrap { min-width: 170px; text-align: right; }
     .timer { font-size: 1.15rem; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.04em; }
+    .timer.urgent { color: #ff6b5b; animation: timerPulse 0.55s ease-in-out infinite; }
+    @keyframes timerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .timer-bar {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--peer), var(--gold-bright));
+      transition: width 0.1s linear;
+    }
+    .timer-bar-fill.urgent {
+      background: linear-gradient(90deg, #ff7c38, #ef4444);
+    }
     .status-pill {
       font-size: 0.82rem;
       padding: 4px 10px;
@@ -208,6 +412,35 @@
       background: rgba(6, 18, 13, 0.65);
       border: 1px solid var(--border);
       color: var(--gold-bright);
+    }
+
+    /* メッセージ＆選択プレビュー帯 */
+    .msg-panel {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .preview-chips {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+    .preview-chip {
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid var(--select-blue);
+      color: #e0f2fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+    .preview-chip.peer {
+      background: rgba(82, 229, 212, 0.2);
+      border-color: var(--peer);
+      color: #ccfbf1;
     }
 
     /* 牌表示 */
@@ -231,7 +464,7 @@
     }
     /* 選択中の牌（自分：鮮やかな水色＋大きく上へ） */
     .tile-btn.selected {
-      border-color: #38bdf8;
+      border-color: var(--select-blue);
       border-width: 3px;
       transform: translateY(-14px) scale(1.03);
       box-shadow: 0 12px 20px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(56, 189, 248, 0.55);
@@ -254,7 +487,7 @@
       pointer-events: none;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
-    /* 相手の選択中（自分より低く・ミント色で区別） */
+    /* 相手の選択中 */
     .tile-btn.peer-selected {
       border-color: var(--peer);
       transform: translateY(-6px);
@@ -277,7 +510,11 @@
       pointer-events: none;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
-    .tile-btn.answer { border-color: #ff7c38; box-shadow: 0 0 0 2px rgba(255, 124, 56, 0.5); }
+    .tile-btn.answer {
+      border-color: #ff7c38;
+      transform: translateY(-6px);
+      box-shadow: 0 0 16px rgba(255, 124, 56, 0.85);
+    }
 
     .actions { display: flex; gap: 10px; margin-top: 12px; }
     button.act {
@@ -362,10 +599,10 @@
     .victory-card {
       display: none;
       margin-top: 12px;
-      background: rgba(12, 19, 15, 0.78);
+      background: rgba(12, 19, 15, 0.84);
       border: 2px solid var(--gold);
-      border-radius: 10px;
-      padding: 16px;
+      border-radius: 12px;
+      padding: 18px;
       text-align: center;
     }
     .victory-card.show { display: block; }
@@ -379,6 +616,13 @@
     }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
     .victory-sub { margin-top: 6px; font-size: 0.96rem; color: #f6f0e2; }
+    .share-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
     @keyframes victoryEntrance {
       0%   { transform: translateY(36px) scale(0.72); opacity: 0; }
       70%  { transform: translateY(-10px) scale(1.06); opacity: 1; }
@@ -438,14 +682,55 @@
       </div>
     </div>
 
-    <!-- 最初の画面：3モード明確分離 -->
+    <!-- ロビー画面 -->
     <section id="lobby-panel">
+      <!-- 動く清一色デモ帯 -->
+      <div class="hero-demo">
+        <div class="hero-demo-top">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="hero-badge">DEMO</span>
+            <span class="hero-caption" id="demo-title">清一色・多面待ちサンプル</span>
+          </div>
+          <div class="demo-waits-bar" id="demo-waits-bar"></div>
+        </div>
+        <div class="demo-tiles" id="demo-tiles"></div>
+      </div>
+
+      <!-- 雀士ショーケース -->
+      <div class="roster-grid" id="roster-grid">
+        <div class="roster-card active" data-char="P1">
+          <img id="roster-img-P1" src="/assets/hawk_icon.png" alt="鷹">
+          <div>
+            <div class="roster-title">鷹（P1）</div>
+            <div class="roster-sub">称号: 疾風の聴牌士</div>
+            <div class="roster-quote">「一閃で待ちを射抜く」</div>
+          </div>
+        </div>
+        <div class="roster-card" data-char="P2">
+          <img id="roster-img-P2" src="/assets/cat_icon.png" alt="猫">
+          <div>
+            <div class="roster-title">猫（P2）</div>
+            <div class="roster-sub">称号: 気まぐれ牌譜師</div>
+            <div class="roster-quote">「多面待ちも猫まっしぐらにゃ」</div>
+          </div>
+        </div>
+        <div class="roster-card" data-char="P3">
+          <img id="roster-img-P3" src="/assets/panda_icon.png" alt="パンダ">
+          <div>
+            <div class="roster-title">パンダ（P3）</div>
+            <div class="roster-sub">称号: 泰然の清一色王</div>
+            <div class="roster-quote">「慌てず騒がず、全部読む」</div>
+          </div>
+        </div>
+      </div>
+
       <div class="panel">
         <div class="mode-grid">
           <!-- 1. ソロ挑戦 -->
           <div class="mode-card">
             <h2>1. ソロ挑戦</h2>
             <p>フリー練習に加え、合計タイムを競う<strong>タイムアタック（5問）</strong>と<strong>サドンデス（ライフ1）</strong>でランキングに挑戦できます。</p>
+            <div class="best-strip" id="solo-best-strip">自己ベスト: 記録なし</div>
             <div class="field-row">
               <label for="solo-submode">形式</label>
               <select id="solo-submode">
@@ -474,10 +759,11 @@
             <button class="btn btn-blue" id="start-solo-btn" type="button">ソロを始める</button>
           </div>
 
-          <!-- 2. フレンド戦（部屋作成・ID参加） -->
+          <!-- 2. フレンド戦 -->
           <div class="mode-card">
             <h2>2. フレンド戦</h2>
             <p>非公開ルーム（<code>PRIVATE_ROOMS</code>）で対戦。オンライン対戦とは分離されます。</p>
+            <div class="best-strip">合言葉IDを共有して最大3人で対戦</div>
             <div class="field-row">
               <label for="private-target-score">目標点</label>
               <input id="private-target-score" type="number" min="1" max="20" value="5" style="width:74px;">
@@ -490,10 +776,11 @@
             <div id="private-created-info" style="font-size:0.82rem;color:var(--gold-bright);"></div>
           </div>
 
-          <!-- 3. オンライン対戦（クイック参加・5点先取・3人で自動開始） -->
+          <!-- 3. オンライン対戦 -->
           <div class="mode-card">
             <h2>3. オンライン対戦</h2>
             <p>クイック参加で自動マッチング。<strong>5点先取固定</strong>、3人揃ったら5秒カウントダウン後に自動開始し、結果後は10秒で次へ進みます。</p>
+            <div class="best-strip" id="public-vibe-strip">マッチ状況: 待機中</div>
             <button class="btn btn-danger" id="quick-public-btn" type="button">クイック参加</button>
             <div id="public-match-status" style="font-size:0.82rem;color:rgba(246,240,226,0.85);">待機中</div>
           </div>
@@ -517,18 +804,29 @@
     <div id="game-area" style="display:none;">
       <div class="panel hud-row">
         <div class="players" id="players-hud">SOLO</div>
-        <div class="timer" id="timer-box">SOLO</div>
-      </div>
-      <div class="panel" id="msg">読み込み中…</div>
-
-      <div class="panel" id="hand-panel">
-        <div style="margin-bottom:6px;font-size:0.9rem;">手牌（13枚）</div>
-        <div id="hand"></div>
+        <div class="timer-wrap">
+          <div class="timer" id="timer-box">SOLO</div>
+          <div class="timer-bar"><div class="timer-bar-fill" id="timer-bar-fill"></div></div>
+        </div>
       </div>
 
-      <div class="panel" id="choices-panel">
-        <div id="choices-label" style="margin-bottom:6px;font-size:0.9rem;">待ち牌を選択（1〜9キー対応）</div>
-        <div id="choices"></div>
+      <div class="panel msg-panel">
+        <div id="msg">読み込み中…</div>
+        <div class="preview-chips" id="preview-chips"></div>
+      </div>
+
+      <div class="table-rail">
+        <div class="panel" id="hand-panel">
+          <div style="margin-bottom:6px;font-size:0.9rem;color:var(--gold-bright);">手牌（13枚）</div>
+          <div id="hand"></div>
+        </div>
+      </div>
+
+      <div class="table-rail">
+        <div class="panel" id="choices-panel">
+          <div id="choices-label" style="margin-bottom:6px;font-size:0.9rem;color:var(--gold-bright);">待ち牌を選択（1〜9キー対応）</div>
+          <div id="choices"></div>
+        </div>
       </div>
 
       <div class="actions" id="solo-actions">
@@ -546,6 +844,10 @@
         <img id="victory-img" alt="リザルトイラスト" style="display:none;" />
         <div class="victory-title" id="victory-title"></div>
         <div class="victory-sub" id="victory-sub"></div>
+        <div class="share-actions">
+          <button class="btn btn-accent btn-sm" id="copy-share-btn" type="button">結果をコピー</button>
+          <button class="btn btn-blue btn-sm" id="tweet-share-btn" type="button">Xでシェア</button>
+        </div>
       </div>
     </div>
   </div>
@@ -570,6 +872,12 @@
       P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ" },
     };
 
+    const DEMO_SAMPLES = [
+      { title: "筒子・9面待ちサンプル", suit: "pin", hand: [1,1,1,2,3,4,5,6,7,8,9,9,9], waits: [1,2,3,4,5,6,7,8,9], hint: "九蓮宝燈形" },
+      { title: "索子・多面待ちサンプル", suit: "sou", hand: [2,2,2,3,4,5,6,6,7,7,8,8,8], waits: [2,5,8], hint: "三面待ち" },
+      { title: "萬子・変則待ちサンプル", suit: "man", hand: [1,1,2,2,3,3,4,5,6,7,8,9,9], waits: [1,4,7,9], hint: "四面待ち" },
+    ];
+
     const presenceClientId =
       (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
@@ -592,6 +900,7 @@
     let soloPenaltySec = 0;
     let soloSubmitting = false;
     let rankingModeTab = "time_attack_5";
+    let lastShareText = "";
 
     let current = null;
     let selected = new Set();
@@ -605,6 +914,7 @@
     let lastPeerPreviewKey = "";
     let lastPeerTickAt = 0;
     let confettiRaf = null;
+    let demoIdx = 0;
 
     // ===== 和風サウンド（Web Audio API） =====
     let audioCtx = null;
@@ -749,7 +1059,6 @@
       if (!bgmEnabled || bgmTimer) return;
       const ctx = ensureAudioContext();
       if (!ctx) return;
-
       const koto = [
         293.66, 0, 311.13, 392.00, 440.00, 0, 392.00, 311.13,
         293.66, 0, 220.00, 293.66, 311.13, 392.00, 440.00, 0,
@@ -758,12 +1067,10 @@
         146.83, 0, 0, 0, 146.83, 0, 0, 0,
         110.00, 0, 0, 0, 146.83, 0, 0, 0,
       ];
-
       bgmTimer = setInterval(() => {
         if (!bgmEnabled || !audioCtx || audioCtx.state !== "running") return;
         const i = bgmStep % koto.length;
         const now = audioCtx.currentTime;
-
         const kFreq = koto[i];
         if (kFreq > 0) {
           const osc = audioCtx.createOscillator();
@@ -777,7 +1084,6 @@
           osc.start(now);
           osc.stop(now + 0.36);
         }
-
         const dFreq = drone[i];
         if (dFreq > 0) {
           const osc = audioCtx.createOscillator();
@@ -791,16 +1097,12 @@
           osc.start(now);
           osc.stop(now + 0.75);
         }
-
         bgmStep += 1;
       }, 260);
     }
 
     function stopBGM() {
-      if (bgmTimer) {
-        clearInterval(bgmTimer);
-        bgmTimer = null;
-      }
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
     }
 
     function syncAudioButtons() {
@@ -815,39 +1117,88 @@
     document.getElementById("bgm-toggle-btn").onclick = () => {
       bgmEnabled = !bgmEnabled;
       localStorage.setItem("mwq_bgm", bgmEnabled ? "1" : "0");
-      if (bgmEnabled) {
-        ensureAudioContext();
-        startBGM();
-      } else {
-        stopBGM();
-      }
+      if (bgmEnabled) { ensureAudioContext(); startBGM(); } else { stopBGM(); }
       syncAudioButtons();
       playClickSE();
     };
-
     document.getElementById("se-toggle-btn").onclick = () => {
       seEnabled = !seEnabled;
       localStorage.setItem("mwq_se", seEnabled ? "1" : "0");
       syncAudioButtons();
-      if (seEnabled) {
-        ensureAudioContext();
-        playClickSE();
-      }
+      if (seEnabled) { ensureAudioContext(); playClickSE(); }
     };
 
-    const unlockAudio = () => {
-      ensureAudioContext();
-      if (bgmEnabled) startBGM();
-    };
+    const unlockAudio = () => { ensureAudioContext(); if (bgmEnabled) startBGM(); };
     window.addEventListener("pointerdown", unlockAudio, { once: true });
     window.addEventListener("keydown", unlockAudio, { once: true });
 
     const tileSrc = (suit, n) => `/tiles/${PREFIX[suit]}${n}.png`;
 
+    function triggerScreenShake(withRedFlash = false) {
+      const wrap = document.querySelector(".wrap");
+      wrap.classList.remove("shake", "flash-red");
+      void wrap.offsetWidth;
+      wrap.classList.add("shake");
+      if (withRedFlash) wrap.classList.add("flash-red");
+      clearTimeout(triggerScreenShake._t);
+      triggerScreenShake._t = setTimeout(() => wrap.classList.remove("shake", "flash-red"), 480);
+    }
+
+    function renderDemoSample() {
+      const sample = DEMO_SAMPLES[demoIdx % DEMO_SAMPLES.length];
+      document.getElementById("demo-title").textContent = `${sample.title}（${sample.hint}）`;
+      const tilesEl = document.getElementById("demo-tiles");
+      tilesEl.innerHTML = "";
+      for (const n of sample.hand) {
+        const div = document.createElement("div");
+        div.className = "demo-tile";
+        const img = document.createElement("img");
+        img.src = tileSrc(sample.suit, n);
+        div.appendChild(img);
+        tilesEl.appendChild(div);
+      }
+      const waitsBar = document.getElementById("demo-waits-bar");
+      waitsBar.innerHTML = `<span style="opacity:0.85;">待ち牌:</span>` +
+        sample.waits.map(w => `<span class="wait-chip">${w}</span>`).join("");
+
+      const allDemoBtns = tilesEl.querySelectorAll(".demo-tile");
+      setTimeout(() => {
+        for (const el of allDemoBtns) el.classList.remove("wait-glow");
+        sample.hand.forEach((n, i) => {
+          if (sample.waits.includes(n) && i % 3 === 0) {
+            allDemoBtns[i]?.classList.add("wait-glow");
+          }
+        });
+      }, 650);
+      demoIdx += 1;
+    }
+
+    function syncRosterSelection() {
+      const charVal = document.getElementById("solo-char").value || "P1";
+      for (const card of document.querySelectorAll(".roster-card")) {
+        card.classList.toggle("active", card.dataset.char === charVal);
+      }
+    }
+
+    for (const card of document.querySelectorAll(".roster-card")) {
+      card.onclick = () => {
+        document.getElementById("solo-char").value = card.dataset.char;
+        localStorage.setItem("mwq_solo_char", card.dataset.char);
+        syncRosterSelection();
+        playClickSE();
+      };
+    }
+
     function updateSiteOnlinePill(count) {
       const el = document.getElementById("site-online-pill");
+      const vibe = document.getElementById("public-vibe-strip");
       if (el && typeof count === "number") {
         el.textContent = `場内: ${count}人`;
+        if (vibe) {
+          vibe.textContent = count >= 3
+            ? `マッチ状況: 場内に${count}人（今すぐマッチしやすい！）`
+            : `マッチ状況: 場内に${count}人（3人揃うと自動開始）`;
+        }
       }
     }
 
@@ -868,25 +1219,19 @@
       const payload = JSON.stringify({ client_id: presenceClientId, mode });
       try {
         if (navigator.sendBeacon) {
-          const blob = new Blob([payload], { type: "application/json" });
-          navigator.sendBeacon("/api/presence/leave", blob);
+          navigator.sendBeacon("/api/presence/leave", new Blob([payload], { type: "application/json" }));
           return;
         }
       } catch (_) {}
       try {
-        fetch("/api/presence/leave", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: payload,
-          keepalive: true,
-        });
+        fetch("/api/presence/leave", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true });
       } catch (_) {}
     }
 
     function setBoardVisible(visible) {
       const disp = visible ? "" : "none";
-      document.getElementById("hand-panel").style.display = disp;
-      document.getElementById("choices-panel").style.display = disp;
+      document.getElementById("hand-panel").parentElement.style.display = disp;
+      document.getElementById("choices-panel").parentElement.style.display = disp;
     }
 
     function resolvePlayerAsset(pid, kind) {
@@ -894,29 +1239,45 @@
       if (!entry) return null;
       const filename = entry[kind];
       if (!filename) return null;
-      if (assetFiles.length === 0 || assetFiles.includes(filename)) {
-        return `/assets/${filename}`;
-      }
+      if (assetFiles.length === 0 || assetFiles.includes(filename)) return `/assets/${filename}`;
       return null;
     }
 
     function escapeHtml(str) {
       return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function formatTimeSec(sec) {
-      return `${Number(sec || 0).toFixed(2)}秒`;
-    }
+    function formatTimeSec(sec) { return `${Number(sec || 0).toFixed(2)}秒`; }
 
     function restartVictoryAnim(vImg) {
       if (!vImg || vImg.style.display === "none") return;
       vImg.style.animation = "none";
       void vImg.offsetWidth;
       vImg.style.animation = "";
+    }
+
+    function setTimerGauge(ratio, urgent) {
+      const fill = document.getElementById("timer-bar-fill");
+      const box = document.getElementById("timer-box");
+      const clamped = Math.max(0, Math.min(1, ratio));
+      fill.style.width = `${(clamped * 100).toFixed(1)}%`;
+      fill.classList.toggle("urgent", !!urgent);
+      box.classList.toggle("urgent", !!urgent);
+    }
+
+    function renderPreviewChips(peerSelected = null, peerLabel = "相手") {
+      const el = document.getElementById("preview-chips");
+      const mine = [...selected].sort((a, b) => a - b);
+      const parts = [];
+      if (mine.length) {
+        parts.push(`<span class="preview-chip">自分: ${mine.join(", ")}</span>`);
+      }
+      if (Array.isArray(peerSelected) && peerSelected.length) {
+        parts.push(`<span class="preview-chip peer">${escapeHtml(peerLabel)}: ${peerSelected.join(", ")}</span>`);
+      }
+      el.innerHTML = parts.join("");
     }
 
     // ===== ソロ設定＆ランキング表示 =====
@@ -937,7 +1298,6 @@
       document.getElementById("solo-suit-row").style.display = isRanked ? "none" : "";
       document.getElementById("solo-profile-row").style.display = isRanked ? "" : "none";
     }
-
     document.getElementById("solo-submode").onchange = syncSoloLobbyControls;
 
     async function loadRanking(targetMode = rankingModeTab) {
@@ -958,19 +1318,38 @@
 
     function renderRankingTable(targetMode, entries) {
       const bodyEl = document.getElementById("ranking-body");
+      const bestStrip = document.getElementById("solo-best-strip");
+      const myEntry = entries.find(e => e.player_id === soloPlayerId);
+
+      if (bestStrip) {
+        if (myEntry) {
+          bestStrip.textContent = targetMode === "time_attack_5"
+            ? `自己ベスト（5問）: ${formatTimeSec(myEntry.time_sec)}（誤答${myEntry.mistakes || 0}回）`
+            : `自己ベスト（サドンデス）: ${myEntry.streak || 0}連勝`;
+        } else {
+          bestStrip.textContent = "自己ベスト: まだ記録なし";
+        }
+      }
+
       if (!entries.length) {
         bodyEl.innerHTML = `<div style="font-size:0.86rem;color:rgba(246,240,226,0.75);">まだ記録がありません。最初の1人になろう！</div>`;
         return;
       }
       const rows = entries.map((e, idx) => {
+        const rank = idx + 1;
+        const medal = rank === 1 ? "🥇 " : rank === 2 ? "🥈 " : rank === 3 ? "🥉 " : "";
         const iconUrl = resolvePlayerAsset(e.char, "icon");
         const iconHtml = iconUrl ? `<img src="${iconUrl}" alt="${escapeHtml(e.char)}">` : "";
         const metricHtml = targetMode === "time_attack_5"
           ? `<td><strong>${formatTimeSec(e.time_sec)}</strong></td><td>${e.mistakes || 0}回</td>`
           : `<td><strong>${e.streak || 0}連勝</strong></td><td>${formatTimeSec(e.time_sec)}</td>`;
+        const rowClass = [
+          rank <= 3 ? `rank-${rank}` : "",
+          e.player_id === soloPlayerId ? "is-me" : "",
+        ].filter(Boolean).join(" ");
         return `
-          <tr>
-            <td>${idx + 1}位</td>
+          <tr class="${rowClass}">
+            <td>${medal}${rank}位</td>
             <td><div class="ranking-char-cell">${iconHtml}<span>${escapeHtml(e.name)}</span></div></td>
             ${metricHtml}
             <td style="font-size:0.8rem;opacity:0.8;">${escapeHtml(e.date || "")}</td>
@@ -984,19 +1363,14 @@
 
       bodyEl.innerHTML = `
         <table class="ranking-table">
-          <thead>
-            <tr><th>順位</th><th>雀士</th>${colHeaders}<th>日付</th></tr>
-          </thead>
+          <thead><tr><th>順位</th><th>雀士</th>${colHeaders}<th>日付</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
     }
 
     for (const btn of document.querySelectorAll(".ranking-tab")) {
-      btn.onclick = () => {
-        playClickSE();
-        loadRanking(btn.dataset.rankMode);
-      };
+      btn.onclick = () => { playClickSE(); loadRanking(btn.dataset.rankMode); };
     }
 
     function sendPreviewSelection() {
@@ -1017,7 +1391,10 @@
       }
       const chEl = document.getElementById("choices");
       chEl.innerHTML = "";
-      if (!suit) return;
+      if (!suit) {
+        renderPreviewChips(null);
+        return;
+      }
       const peerSet = new Set((Array.isArray(peerSelected) ? peerSelected : []).map(Number));
       for (let n = 1; n <= 9; n++) {
         const btn = document.createElement("button");
@@ -1042,43 +1419,33 @@
         };
         chEl.appendChild(btn);
       }
+      renderPreviewChips(peerSelected, peerLabel);
     }
 
     function leaveCurrentRoomSocket() {
       if (!ws) return;
       const currentWs = ws;
       ws = null;
-      try {
-        if (currentWs.readyState === WebSocket.OPEN) {
-          currentWs.send(JSON.stringify({ type: "leave" }));
-        }
-      } catch (_) {}
-      try {
-        currentWs.close();
-      } catch (_) {}
+      try { if (currentWs.readyState === WebSocket.OPEN) currentWs.send(JSON.stringify({ type: "leave" })); } catch (_) {}
+      try { currentWs.close(); } catch (_) {}
     }
 
     function showLobby() {
       playClickSE();
       mode = "lobby";
       leaveCurrentRoomSocket();
-      state = null;
-      soloRun = null;
-      myId = null;
-      isHost = false;
-      selected.clear();
-      lastCountdownKey = "";
-      lastPeerPreviewKey = "";
+      state = null; soloRun = null; myId = null; isHost = false;
+      selected.clear(); lastCountdownKey = ""; lastPeerPreviewKey = "";
       document.getElementById("cutin-overlay").classList.remove("show");
       document.getElementById("wrong-overlay").classList.remove("show");
       document.getElementById("victory-card").classList.remove("show");
-      document.getElementById("victory-sub").textContent = "";
       document.getElementById("lobby-panel").style.display = "";
       document.getElementById("game-area").style.display = "none";
       document.getElementById("back-lobby-btn").style.display = "none";
       document.getElementById("conn-pill").textContent = "モード選択中";
       document.getElementById("public-match-status").textContent = "待機中";
       lockSoloNameIfSet();
+      syncRosterSelection();
       loadRanking(rankingModeTab);
       sendPresenceHeartbeat();
     }
@@ -1101,6 +1468,7 @@
       if (soloSubmode === "free") {
         hud.textContent = "SOLO / フリー練習";
         timerEl.textContent = "制限なし";
+        setTimerGauge(1, false);
         return;
       }
       if (!soloRun) return;
@@ -1108,7 +1476,7 @@
       const iconUrl = resolvePlayerAsset(soloRun.char, "icon");
       hud.innerHTML = "";
       const badge = document.createElement("div");
-      badge.className = "player-badge";
+      badge.className = "player-badge active-buzzer";
       if (iconUrl) {
         const img = document.createElement("img");
         img.src = iconUrl;
@@ -1130,6 +1498,10 @@
         timerEl.textContent = soloRun.mode === "time_attack_5" && soloPenaltySec > 0
           ? `合計 ${displayTime.toFixed(1)}秒 (+${soloPenaltySec}s)`
           : `経過 ${displayTime.toFixed(1)}秒`;
+        const progress = soloRun.mode === "time_attack_5"
+          ? (soloRun.question_index - 1) / soloRun.total_questions
+          : Math.min(1, soloRun.streak / 10);
+        setTimerGauge(progress, false);
       }
     }
 
@@ -1137,11 +1509,8 @@
       playClickSE();
       soloSubmode = document.getElementById("solo-submode").value;
       selected.clear();
-      if (soloSubmode === "free") {
-        await loadSoloFree();
-      } else {
-        await startSoloRun(soloSubmode);
-      }
+      if (soloSubmode === "free") await loadSoloFree();
+      else await startSoloRun(soloSubmode);
     }
 
     async function loadSoloFree() {
@@ -1166,33 +1535,24 @@
     async function startSoloRun(targetMode) {
       const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士";
       const charVal = document.getElementById("solo-char").value || "P1";
-
       let data;
       try {
         const res = await fetch("/api/solo/run/start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            mode: targetMode,
-            name: nameInput,
-            char: charVal,
-            player_id: soloPlayerId,
-          }),
+          body: JSON.stringify({ mode: targetMode, name: nameInput, char: charVal, player_id: soloPlayerId }),
         });
         data = await res.json();
       } catch (_) {
         alert("通信に失敗しました。少し待ってからもう一度お試しください。");
         return;
       }
-
-      if (data.error) {
-        alert(data.error);
-        return;
-      }
+      if (data.error) { alert(data.error); return; }
 
       localStorage.setItem("mwq_solo_name", data.name || nameInput);
       localStorage.setItem("mwq_solo_char", charVal);
       lockSoloNameIfSet();
+      syncRosterSelection();
 
       const label = targetMode === "time_attack_5" ? "タイムアタック（5問）" : "サドンデス（ライフ1）";
       enterGameArea("solo", `ソロ / ${label}`);
@@ -1218,14 +1578,8 @@
 
     async function submitSoloAnswer() {
       if (soloSubmitting) return;
-      if (!current) {
-        document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。";
-        return;
-      }
-      if (selected.size === 0) {
-        document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。";
-        return;
-      }
+      if (!current) { document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。"; return; }
+      if (selected.size === 0) { document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。"; return; }
       playClickSE();
 
       if (soloSubmode === "free") {
@@ -1234,21 +1588,14 @@
           const r = await fetch("/api/check", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ waits: current.waits, selected: [...selected] })
+            body: JSON.stringify({ waits: current.waits, selected: [...selected] }),
           });
           const d = await r.json();
           document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
-          if (d.correct) {
-            triggerConfetti();
-            playCorrectSE();
-          } else {
-            triggerWrongMark();
-            playWrongSE();
-          }
+          if (d.correct) { triggerConfetti(); playCorrectSE(); }
+          else { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
           drawTiles(current.suit, current.hand, false, d.waits, null);
-        } finally {
-          soloSubmitting = false;
-        }
+        } finally { soloSubmitting = false; }
         return;
       }
 
@@ -1261,17 +1608,13 @@
           body: JSON.stringify({ run_id: soloRun.run_id, selected: [...selected] }),
         });
         const d = await res.json();
-        if (d.error) {
-          document.getElementById("msg").textContent = d.error;
-          return;
-        }
+        if (d.error) { document.getElementById("msg").textContent = d.error; return; }
 
         if (d.mode === "time_attack_5") {
           soloRun.mistakes = d.mistakes;
           soloPenaltySec = Number(d.penalty_sec || 0);
           if (!d.correct) {
-            triggerWrongMark();
-            playWrongSE();
+            triggerWrongMark(); triggerScreenShake(true); playWrongSE();
             document.getElementById("msg").textContent =
               `不正解！ ペナルティ +${d.added_penalty_sec}秒（計+${soloPenaltySec}秒）— もう一度選び直そう！`;
             renderSoloHud();
@@ -1279,17 +1622,18 @@
           }
           if (d.finished) {
             soloRun.finished = true;
+            setTimerGauge(1, false);
             document.getElementById("solo-submit").disabled = true;
             document.getElementById("timer-box").textContent = `完走 ${formatTimeSec(d.time_sec)}`;
             document.getElementById("msg").textContent =
               `5問完走！ 合計タイム: ${formatTimeSec(d.time_sec)}（素タイム ${formatTimeSec(d.raw_time_sec)} / 誤答 ${d.mistakes}回）`;
-            triggerConfetti();
-            playVictoryFanfare();
+            triggerConfetti(); playVictoryFanfare();
             drawTiles(current.suit, current.hand, false, d.waits, null);
             const subText = d.updated
               ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！（TOP 20圏外）")
               : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : "自己ベスト更新ならず");
-            showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, subText, soloRun.char);
+            const share = `【清一色 待ち当て】タイムアタック5問完走！合計 ${formatTimeSec(d.time_sec)}（誤答${d.mistakes}回）`;
+            showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, subText, soloRun.char, share);
             rankingModeTab = "time_attack_5";
             renderRankingTable("time_attack_5", d.ranking || []);
             return;
@@ -1298,22 +1642,19 @@
           soloRun.question_index = d.question_index;
           current = d.question;
           selected.clear();
-          document.getElementById("msg").textContent =
-            `正解！ 【第${d.question_index}問 / ${d.total_questions}問】${current.suit_label}`;
+          document.getElementById("msg").textContent = `正解！ 【第${d.question_index}問 / ${d.total_questions}問】${current.suit_label}`;
           renderSoloHud();
           drawTiles(current.suit, current.hand, true, null, null);
           return;
         }
 
-        // サドンデス
         if (d.correct) {
           playCorrectSE();
           soloRun.streak = d.streak;
           soloRun.question_index = d.question_index;
           current = d.question;
           selected.clear();
-          document.getElementById("msg").textContent =
-            `正解！ ${d.streak}連勝中！ 【第${d.question_index}問】${current.suit_label}`;
+          document.getElementById("msg").textContent = `正解！ ${d.streak}連勝中！ 【第${d.question_index}問】${current.suit_label}`;
           renderSoloHud();
           drawTiles(current.suit, current.hand, true, null, null);
         } else {
@@ -1322,43 +1663,49 @@
           document.getElementById("timer-box").textContent = `終了 ${d.streak}連勝`;
           document.getElementById("msg").textContent =
             `不正解… 記録: ${d.streak}連勝（${formatTimeSec(d.time_sec)}） 正解: [${(d.waits || []).join(", ")}]`;
-          triggerWrongMark();
-          playTimeoutSE();
+          triggerWrongMark(); triggerScreenShake(true); playTimeoutSE();
           drawTiles(current.suit, current.hand, false, d.waits, null);
           const subText = d.updated
             ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位（${formatTimeSec(d.time_sec)}）` : `自己ベスト更新！（${formatTimeSec(d.time_sec)}）`)
             : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : `所要時間 ${formatTimeSec(d.time_sec)}`);
-          showSoloResultCard(`記録: ${d.streak}連勝`, subText, soloRun.char);
+          const share = `【清一色 待ち当て】サドンデス ${d.streak}連勝達成！（${formatTimeSec(d.time_sec)}）`;
+          showSoloResultCard(`記録: ${d.streak}連勝`, subText, soloRun.char, share);
           rankingModeTab = "sudden_death";
           renderRankingTable("sudden_death", d.ranking || []);
         }
-      } finally {
-        soloSubmitting = false;
-      }
+      } finally { soloSubmitting = false; }
     }
 
-    function showSoloResultCard(title, sub, charPid) {
+    function showSoloResultCard(title, sub, charPid, shareText = "") {
+      lastShareText = shareText || `【清一色 待ち当て】${title} - ${sub}`;
       const vCard = document.getElementById("victory-card");
       const vImg = document.getElementById("victory-img");
       document.getElementById("victory-title").textContent = title;
       document.getElementById("victory-sub").textContent = sub;
       const vUrl = resolvePlayerAsset(charPid, "victory");
-      if (vUrl) {
-        vImg.src = vUrl;
-        vImg.style.display = "";
-        restartVictoryAnim(vImg);
-      } else {
-        vImg.style.display = "none";
-      }
+      if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; restartVictoryAnim(vImg); }
+      else { vImg.style.display = "none"; }
       vCard.classList.add("show");
     }
+
+    document.getElementById("copy-share-btn").onclick = async () => {
+      playClickSE();
+      const text = `${lastShareText}\n${location.origin}/`;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      document.getElementById("copy-share-btn").textContent = "コピー完了！";
+      setTimeout(() => { document.getElementById("copy-share-btn").textContent = "結果をコピー"; }, 1600);
+    };
+    document.getElementById("tweet-share-btn").onclick = () => {
+      playClickSE();
+      const text = `${lastShareText}\n${location.origin}/`;
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    };
 
     function triggerConfetti() {
       const canvas = document.getElementById("confetti-canvas");
       const ctx = canvas.getContext("2d");
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-
       const colors = ["#ffe39b", "#e84838", "#52e5d4", "#f5f0e2", "#d89c3c", "#ff9e7d"];
       const pieces = Array.from({ length: 120 }, () => ({
         x: Math.random() * canvas.width,
@@ -1371,34 +1718,22 @@
         vrot: (Math.random() - 0.5) * 0.25,
         color: colors[Math.floor(Math.random() * colors.length)],
       }));
-
       if (confettiRaf) cancelAnimationFrame(confettiRaf);
       const start = performance.now();
       const duration = 2200;
-
       function frame(now) {
         const elapsed = now - start;
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const alpha = Math.max(0, 1 - Math.max(0, elapsed - 1400) / 800);
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, elapsed - 1400) / 800);
         for (const p of pieces) {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.06;
-          p.rot += p.vrot;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vrot;
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
           ctx.restore();
         }
         ctx.globalAlpha = 1;
-        if (elapsed < duration) {
-          confettiRaf = requestAnimationFrame(frame);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
+        if (elapsed < duration) confettiRaf = requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       confettiRaf = requestAnimationFrame(frame);
     }
@@ -1416,14 +1751,8 @@
       const cleanId = String(roomId || "").trim().toUpperCase();
       if (!cleanId) return;
       leaveCurrentRoomSocket();
-      state = null;
-      soloRun = null;
-      myId = null;
-      isHost = false;
-      selected.clear();
-      lastCutinToken = -1;
-      lastCountdownKey = "";
-      lastPeerPreviewKey = "";
+      state = null; soloRun = null; myId = null; isHost = false;
+      selected.clear(); lastCutinToken = -1; lastCountdownKey = ""; lastPeerPreviewKey = "";
 
       const labelPrefix = channel === "private" ? "フレンド戦" : "オンライン対戦";
       enterGameArea(channel, `${labelPrefix} / ${cleanId}`);
@@ -1444,14 +1773,11 @@
       ws.onmessage = (ev) => {
         const m = JSON.parse(ev.data);
         if (m.type === "welcome") {
-          myId = m.player;
-          isHost = !!m.is_host;
+          myId = m.player; isHost = !!m.is_host;
           const charLabel = CHAR_FILES[myId]?.label || "";
           document.getElementById("conn-pill").textContent =
             `${labelPrefix} / ${cleanId}（${myId}${charLabel ? `:${charLabel}` : ""}${isHost ? " / HOST" : ""}）`;
-          if (state && state.phase === "answering" && myId === state.buzzer) {
-            sendPreviewSelection();
-          }
+          if (state && state.phase === "answering" && myId === state.buzzer) sendPreviewSelection();
           if (state) renderBattle();
         }
         if (m.type === "state") {
@@ -1462,56 +1788,33 @@
           state = m;
           localRemaining = Number(m.remaining || 0);
 
-          const nextPlayers = m.players || [];
-          if (prevPlayers.length > 0 && nextPlayers.length > prevPlayers.length) {
-            playJoinSE();
-          }
-
+          if (prevPlayers.length > 0 && (m.players || []).length > prevPlayers.length) playJoinSE();
           if (prevPhase !== "answering" && m.phase === "answering" && m.buzzer === myId) {
-            selected.clear();
-            sendPreviewSelection();
+            selected.clear(); sendPreviewSelection();
           }
-
           if (m.phase === "answering" && m.buzzer && myId && myId !== m.buzzer) {
             const key = `${m.round_token}:${(m.preview_selected || []).join(",")}`;
-            if (lastPeerPreviewKey && key !== lastPeerPreviewKey) {
-              playPeerSelectSE();
-            }
+            if (lastPeerPreviewKey && key !== lastPeerPreviewKey) playPeerSelectSE();
             lastPeerPreviewKey = key;
           } else {
             lastPeerPreviewKey = "";
           }
 
           if (prevPhase !== "gameover" && m.phase === "gameover" && m.winner) {
-            triggerConfetti();
-            playVictoryFanfare();
+            triggerConfetti(); playVictoryFanfare();
           } else {
             const nextScores = m.scores || {};
-            const someoneScored = Object.keys(nextScores).some(
-              (pid) => nextScores[pid] > (prevScores[pid] || 0)
-            );
+            const someoneScored = Object.keys(nextScores).some(pid => nextScores[pid] > (prevScores[pid] || 0));
             if (someoneScored) {
-              triggerConfetti();
-              playCorrectSE();
+              triggerConfetti(); playCorrectSE();
             } else {
               const nextFailed = m.failed || [];
               const newlyFailed = nextFailed.length > prevFailed.length;
-              const msgText = m.message || "";
-              const failedResult =
-                prevPhase !== "result" &&
-                m.phase === "result" &&
-                !msgText.includes("正解！");
-
-              if (failedResult) {
-                triggerWrongMark();
-                playTimeoutSE();
-              } else if (newlyFailed) {
-                triggerWrongMark();
-                playWrongSE();
-              }
+              const failedResult = prevPhase !== "result" && m.phase === "result" && !(m.message || "").includes("正解！");
+              if (failedResult) { triggerWrongMark(); triggerScreenShake(true); playTimeoutSE(); }
+              else if (newlyFailed) { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
             }
           }
-
           renderBattle();
         }
       };
@@ -1538,11 +1841,7 @@
       document.getElementById("buzz-btn").disabled = !canBuzz;
       document.getElementById("submit-btn").disabled = !(canAns && selected.size > 0);
 
-      if (state.mode === "public") {
-        hostBtn.style.display = "none";
-        return;
-      }
-
+      if (state.mode === "public") { hostBtn.style.display = "none"; return; }
       if (isHost && (state.phase === "lobby" || state.phase === "gameover")) {
         hostBtn.style.display = "";
         hostBtn.textContent = state.phase === "lobby" ? "ゲーム開始" : "もう一度対戦";
@@ -1557,17 +1856,18 @@
     function renderTimerOnly() {
       if (!state) return;
       const el = document.getElementById("timer-box");
-      if (state.phase === "countdown") el.textContent = `開始まで ${Math.max(1, Math.ceil(localRemaining))}秒`;
-      else if (state.phase === "question") el.textContent = `問題残り ${localRemaining.toFixed(1)}秒`;
-      else if (state.phase === "cutin") el.textContent = "CUT IN!";
-      else if (state.phase === "answering") el.textContent = `回答残り ${localRemaining.toFixed(1)}秒`;
-      else if (state.phase === "result" && state.mode === "public") el.textContent = `次へ ${Math.max(1, Math.ceil(localRemaining))}秒`;
-      else el.textContent = `${state.target_score || 5}点先取`;
+      const dur = Math.max(0.1, Number(state.phase_duration || 1));
+      const urgent = ["question", "answering"].includes(state.phase) && localRemaining <= 3.0;
+      if (state.phase === "countdown") { el.textContent = `開始まで ${Math.max(1, Math.ceil(localRemaining))}秒`; setTimerGauge(localRemaining / dur, false); }
+      else if (state.phase === "question") { el.textContent = `問題残り ${localRemaining.toFixed(1)}秒`; setTimerGauge(localRemaining / dur, urgent); }
+      else if (state.phase === "cutin") { el.textContent = "CUT IN!"; setTimerGauge(1, false); }
+      else if (state.phase === "answering") { el.textContent = `回答残り ${localRemaining.toFixed(1)}秒`; setTimerGauge(localRemaining / dur, urgent); }
+      else if (state.phase === "result" && state.mode === "public") { el.textContent = `次へ ${Math.max(1, Math.ceil(localRemaining))}秒`; setTimerGauge(localRemaining / dur, false); }
+      else { el.textContent = `${state.target_score || 5}点先取`; setTimerGauge(1, false); }
     }
 
     function triggerCutin(pid, dur) {
-      playBuzzSE();
-      playCutinSE();
+      playBuzzSE(); playCutinSE(); triggerScreenShake(false);
       const overlay = document.getElementById("cutin-overlay");
       const band = document.getElementById("cutin-band");
       const img = document.getElementById("cutin-img");
@@ -1576,15 +1876,8 @@
       band.style.setProperty("--dur", `${Math.max(0.2, dur)}s`);
       text.textContent = `CUT IN!  ${pid}（${label}）`;
       const url = resolvePlayerAsset(pid, "cutin");
-      if (url) {
-        img.src = url;
-        img.style.display = "";
-        img.style.animation = "none";
-        void img.offsetWidth;
-        img.style.animation = "";
-      } else {
-        img.style.display = "none";
-      }
+      if (url) { img.src = url; img.style.display = ""; img.style.animation = "none"; void img.offsetWidth; img.style.animation = ""; }
+      else { img.style.display = "none"; }
       overlay.classList.remove("show");
       void band.offsetWidth;
       overlay.classList.add("show");
@@ -1599,16 +1892,16 @@
       playersEl.innerHTML = "";
       const failed = state.failed || [];
       for (const pid of (state.players || [])) {
+        const isBuzzer = pid === state.buzzer && ["cutin", "answering"].includes(state.phase);
         const div = document.createElement("div");
-        div.className = "player-badge" + (failed.includes(pid) ? " failed" : "");
+        div.className = "player-badge" + (failed.includes(pid) ? " failed" : "") + (isBuzzer ? " active-buzzer" : "");
         const iconUrl = resolvePlayerAsset(pid, "icon");
         if (iconUrl) {
           const img = document.createElement("img");
-          img.src = iconUrl;
-          img.alt = pid;
+          img.src = iconUrl; img.alt = pid;
           div.appendChild(img);
         }
-        const mark = failed.includes(pid) ? "×" : (pid === state.buzzer ? "★" : "");
+        const mark = failed.includes(pid) ? " ×" : (pid === state.buzzer ? " ★" : "");
         const span = document.createElement("span");
         span.textContent = `${pid}:${(state.scores && state.scores[pid]) || 0}${mark}`;
         div.appendChild(span);
@@ -1634,11 +1927,8 @@
         labelEl.textContent = "待ち牌を選択（1〜9）";
       }
 
-      if (showHand) {
-        drawTiles(state.suit, state.hand, canAns, waits, peerSelected, peerLabel);
-      } else {
-        drawTiles(null, [], false, null, null);
-      }
+      if (showHand) drawTiles(state.suit, state.hand, canAns, waits, peerSelected, peerLabel);
+      else drawTiles(null, [], false, null, null);
 
       const vCard = document.getElementById("victory-card");
       if (state.phase === "gameover" && state.winner) {
@@ -1647,15 +1937,13 @@
         vCard.classList.add("show");
         document.getElementById("victory-title").textContent = `優勝: ${state.winner}（${label}）！`;
         document.getElementById("victory-sub").textContent = "";
+        lastShareText = `【清一色 待ち当て対戦】${state.winner}（${label}）が優勝！`;
         const vUrl = resolvePlayerAsset(state.winner, "victory");
         const vImg = document.getElementById("victory-img");
         if (vUrl) {
-          vImg.src = vUrl;
-          vImg.style.display = "";
+          vImg.src = vUrl; vImg.style.display = "";
           if (!wasGameover || prevPhase !== "gameover") restartVictoryAnim(vImg);
-        } else {
-          vImg.style.display = "none";
-        }
+        } else { vImg.style.display = "none"; }
       } else {
         vCard.classList.remove("show");
       }
@@ -1669,22 +1957,16 @@
     }
 
     setInterval(() => {
-      if (mode === "solo" && soloRun && !soloRun.finished) {
-        renderSoloHud();
-      }
+      if (mode === "solo" && soloRun && !soloRun.finished) renderSoloHud();
       if ((mode === "private" || mode === "public") && state && localRemaining > 0) {
         if (["countdown", "question", "answering", "result"].includes(state.phase)) {
           localRemaining = Math.max(0, localRemaining - 0.1);
           renderTimerOnly();
-
           if (["countdown", "question", "answering"].includes(state.phase)) {
             const sec = Math.ceil(localRemaining);
             if (sec >= 1 && sec <= 3) {
               const key = `${state.round_token}-${state.phase}-${sec}`;
-              if (key !== lastCountdownKey) {
-                lastCountdownKey = key;
-                playCountdownSE(sec);
-              }
+              if (key !== lastCountdownKey) { lastCountdownKey = key; playCountdownSE(sec); }
             }
           }
         }
@@ -1712,16 +1994,13 @@
         document.getElementById("private-room-id").value = roomId;
         infoEl.textContent = `作成完了: ${roomId}（入室中…）`;
         connectBattleSocket("private", roomId);
-      } catch (_) {
-        infoEl.textContent = "部屋の作成に失敗しました。";
-      }
+      } catch (_) { infoEl.textContent = "部屋の作成に失敗しました。"; }
     };
 
     document.getElementById("join-private-btn").onclick = () => {
       playClickSE();
       const roomId = document.getElementById("private-room-id").value.trim().toUpperCase();
-      if (!roomId) return;
-      connectBattleSocket("private", roomId);
+      if (roomId) connectBattleSocket("private", roomId);
     };
 
     document.getElementById("quick-public-btn").onclick = async () => {
@@ -1734,9 +2013,7 @@
         const data = await res.json();
         const roomId = String(data.room_id || "").toUpperCase();
         if (roomId) connectBattleSocket("public", roomId);
-      } catch (_) {
-        statusEl.textContent = "参加に失敗しました。";
-      }
+      } catch (_) { statusEl.textContent = "参加に失敗しました。"; }
     };
 
     // ソロ・対戦操作
@@ -1745,10 +2022,7 @@
       if (soloSubmode === "free") loadSoloFree();
       else startSoloRun(soloSubmode);
     };
-    document.getElementById("buzz-btn").onclick = () => {
-      playBuzzSE();
-      ws?.send(JSON.stringify({ type: "buzz" }));
-    };
+    document.getElementById("buzz-btn").onclick = () => { playBuzzSE(); ws?.send(JSON.stringify({ type: "buzz" })); };
     document.getElementById("submit-btn").onclick = () => {
       if (!selected.size) return;
       playClickSE();
@@ -1763,10 +2037,9 @@
       else if (state.phase === "result") ws?.send(JSON.stringify({ type: "next_round" }));
     };
 
-    // キーボード操作（ソロ: 1〜9 / Enter / Space、対戦: Space / Enter）
+    // キーボード操作
     document.addEventListener("keydown", (e) => {
       if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
-
       if (mode === "solo") {
         if (e.key >= "1" && e.key <= "9") {
           if (soloRun && soloRun.finished) return;
@@ -1776,8 +2049,7 @@
           playClickSE();
           drawTiles(current.suit, current.hand, true, null, null);
         } else if (e.code === "Enter") {
-          e.preventDefault();
-          submitSoloAnswer();
+          e.preventDefault(); submitSoloAnswer();
         } else if (e.code === "Space") {
           e.preventDefault();
           if (soloSubmode === "free") loadSoloFree();
@@ -1785,16 +2057,12 @@
         }
         return;
       }
-
       if ((mode !== "private" && mode !== "public") || !state) return;
       const failed = state.failed || [];
       if (e.code === "Space" && state.phase === "question" && myId && !failed.includes(myId)) {
-        e.preventDefault();
-        playBuzzSE();
-        ws?.send(JSON.stringify({ type: "buzz" }));
+        e.preventDefault(); playBuzzSE(); ws?.send(JSON.stringify({ type: "buzz" }));
       } else if (e.code === "Enter" && state.phase === "answering" && myId === state.buzzer && selected.size > 0) {
-        e.preventDefault();
-        playClickSE();
+        e.preventDefault(); playClickSE();
         ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
         selected.clear();
       }
@@ -1805,7 +2073,10 @@
       document.getElementById("solo-name").value = localStorage.getItem("mwq_solo_name") || "";
       document.getElementById("solo-char").value = localStorage.getItem("mwq_solo_char") || "P1";
       lockSoloNameIfSet();
+      syncRosterSelection();
       syncSoloLobbyControls();
+      renderDemoSample();
+      setInterval(() => { if (mode === "lobby") renderDemoSample(); }, 4200);
       try {
         const r = await fetch("/api/assets");
         const j = await r.json();
