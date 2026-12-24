@@ -144,60 +144,79 @@
       overflow: visible;
     }
 
-    /* ロビー：選んだキャラがポーズを決めて動くステージ */
+    /* ロビー：奥行きと残像のあるキャラステージ */
     .char-stage {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      min-height: 196px;
-      padding: 18px 24px;
+      min-height: 208px;
+      padding: 18px 26px;
       border-radius: 12px;
       margin-bottom: 12px;
       overflow: hidden;
       border: 1px solid rgba(255, 227, 155, 0.42);
-      background: radial-gradient(circle at 72% 50%, rgba(255, 190, 85, 0.22), rgba(10, 28, 20, 0.94) 68%);
+      background: radial-gradient(circle at 74% 52%, rgba(255, 190, 85, 0.22), rgba(9, 24, 18, 0.96) 72%);
       transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
     }
     .char-stage.char-P1 {
       border-color: #ffbe55;
-      box-shadow: 0 0 28px rgba(255, 190, 85, 0.18);
-      background: radial-gradient(circle at 74% 50%, rgba(232, 72, 56, 0.26), rgba(38, 16, 12, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+      box-shadow: 0 0 32px rgba(255, 190, 85, 0.16);
+      background:
+        linear-gradient(115deg, transparent 52%, rgba(255, 190, 85, 0.08) 68%, transparent 82%),
+        radial-gradient(circle at 76% 52%, rgba(201, 59, 43, 0.32), rgba(14, 24, 19, 0.97) 72%);
     }
     .char-stage.char-P2 {
       border-color: #67e8f9;
-      box-shadow: 0 0 28px rgba(103, 232, 249, 0.20);
-      background: radial-gradient(circle at 74% 50%, rgba(192, 132, 252, 0.28), rgba(32, 16, 58, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+      box-shadow: 0 0 32px rgba(103, 232, 249, 0.18);
+      background:
+        radial-gradient(circle at 76% 50%, rgba(103, 232, 249, 0.20), transparent 44%),
+        radial-gradient(circle at 76% 50%, rgba(139, 92, 246, 0.30), rgba(12, 20, 28, 0.97) 76%);
     }
     .char-stage.char-P3 {
       border-color: #6ee7b7;
-      box-shadow: 0 0 28px rgba(110, 231, 183, 0.20);
-      background: radial-gradient(circle at 74% 50%, rgba(16, 185, 129, 0.26), rgba(11, 46, 36, 0.92) 48%, rgba(9, 24, 18, 0.96) 85%);
+      box-shadow: 0 0 32px rgba(110, 231, 183, 0.18);
+      background:
+        radial-gradient(circle at 76% 52%, rgba(16, 185, 129, 0.28), rgba(9, 29, 24, 0.97) 74%);
     }
-    .stage-aura {
+    .stage-speedlines {
       position: absolute;
-      right: 6%;
-      top: 50%;
-      width: 260px;
-      height: 260px;
-      transform: translateY(-50%);
-      border-radius: 50%;
+      inset: 0;
       pointer-events: none;
-      opacity: 0.45;
-      background: conic-gradient(from 0deg, rgba(255, 227, 155, 0.45), transparent 35%, rgba(232, 72, 56, 0.35), transparent 75%, rgba(255, 227, 155, 0.45));
-      animation: stageAuraSpin 9s linear infinite;
-      filter: blur(2px);
+      opacity: 0.28;
+      background: repeating-linear-gradient(
+        -12deg,
+        transparent 0px,
+        transparent 16px,
+        rgba(255, 227, 155, 0.22) 17px,
+        transparent 19px
+      );
+      animation: speedSweep 2.6s linear infinite;
     }
-    .char-stage.char-P2 .stage-aura {
-      background: conic-gradient(from 0deg, rgba(103, 232, 249, 0.55), transparent 35%, rgba(192, 132, 252, 0.45), transparent 75%, rgba(103, 232, 249, 0.55));
+    .char-stage.char-P2 .stage-speedlines {
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 28px,
+        rgba(103, 232, 249, 0.16) 29px,
+        transparent 31px
+      );
+      animation: catGridSweep 4s linear infinite;
     }
-    .char-stage.char-P3 .stage-aura {
-      background: conic-gradient(from 0deg, rgba(110, 231, 183, 0.5), transparent 40%, rgba(248, 250, 252, 0.28), transparent 80%, rgba(110, 231, 183, 0.5));
+    .char-stage.char-P3 .stage-speedlines {
+      background: radial-gradient(circle at 76% 55%, rgba(110, 231, 183, 0.22) 0 18px, transparent 19px 44px, rgba(110, 231, 183, 0.14) 45px 46px, transparent 47px);
+      animation: none;
     }
-    @keyframes stageAuraSpin {
-      to { transform: translateY(-50%) rotate(360deg); }
+    @keyframes speedSweep {
+      0%   { transform: translateX(-28px); }
+      100% { transform: translateX(28px); }
     }
+    @keyframes catGridSweep {
+      0%   { transform: translateY(0); }
+      100% { transform: translateY(-28px); }
+    }
+
     .stage-info { position: relative; z-index: 2; max-width: 560px; }
     .stage-tag {
       display: inline-block;
@@ -215,74 +234,128 @@
     .stage-line { margin-top: 6px; font-size: 1rem; color: #f6f0e2; font-weight: 700; }
     .stage-hint { margin-top: 8px; font-size: 0.82rem; color: rgba(246, 240, 226, 0.78); }
 
+    /* 白背景をぼかして溶け込ませる切り抜きステージ */
     .stage-actor-wrap {
       position: relative;
       z-index: 2;
-      width: 220px;
-      height: 162px;
+      width: 248px;
+      height: 174px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .stage-shadow {
+    .stage-ring {
       position: absolute;
       bottom: 4px;
-      width: 120px;
-      height: 18px;
+      width: 176px;
+      height: 34px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.55);
-      filter: blur(5px);
-      animation: stageShadowPulse 2.4s ease-in-out infinite;
+      border: 2px solid rgba(255, 227, 155, 0.45);
+      background: radial-gradient(circle, rgba(255, 227, 155, 0.24), transparent 72%);
+      box-shadow: 0 0 24px rgba(255, 190, 85, 0.28);
+      animation: ringPulse 2.8s ease-in-out infinite;
     }
+    .char-stage.char-P2 .stage-ring {
+      border-color: rgba(103, 232, 249, 0.55);
+      background: radial-gradient(circle, rgba(103, 232, 249, 0.28), transparent 72%);
+      box-shadow: 0 0 24px rgba(103, 232, 249, 0.35);
+    }
+    .char-stage.char-P3 .stage-ring {
+      border-color: rgba(110, 231, 183, 0.55);
+      background: radial-gradient(circle, rgba(110, 231, 183, 0.26), transparent 72%);
+      box-shadow: 0 0 24px rgba(110, 231, 183, 0.32);
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(0.94); opacity: 0.7; }
+      50%      { transform: scale(1.08); opacity: 1; }
+    }
+
+    .cutout-mask {
+      -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 48%, #000 56%, rgba(0, 0, 0, 0.55) 76%, transparent 98%);
+      mask-image: radial-gradient(ellipse 74% 78% at 50% 48%, #000 56%, rgba(0, 0, 0, 0.55) 76%, transparent 98%);
+    }
+
     .stage-actor {
-      max-height: 154px;
-      max-width: 205px;
-      border-radius: 14px;
+      position: relative;
+      z-index: 2;
+      max-height: 162px;
+      max-width: 226px;
       object-fit: cover;
-      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55);
       cursor: pointer;
+      filter: contrast(1.06) saturate(1.12) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65));
+      transform-origin: 50% 88%;
+    }
+    .stage-afterimage {
+      position: absolute;
+      z-index: 1;
+      max-height: 162px;
+      max-width: 226px;
+      object-fit: cover;
+      opacity: 0;
+      pointer-events: none;
+      filter: blur(2px) brightness(1.25);
+      transform-origin: 50% 88%;
     }
     .char-stage.char-P1 .stage-actor {
-      border: 2px solid #ffbe55;
-      animation: hawkIdle 2.4s ease-in-out infinite;
+      animation: hawkBreath 3.2s ease-in-out infinite;
+    }
+    .char-stage.char-P1 .stage-afterimage {
+      animation: hawkGhost 3.2s ease-in-out infinite;
     }
     .char-stage.char-P2 .stage-actor {
-      border: 2px solid #67e8f9;
-      animation: catIdle 1.55s ease-in-out infinite;
+      animation: catPounce 2.4s cubic-bezier(0.35, 0.1, 0.25, 1) infinite;
+    }
+    .char-stage.char-P2 .stage-afterimage {
+      animation: catGhost 2.4s cubic-bezier(0.35, 0.1, 0.25, 1) infinite;
     }
     .char-stage.char-P3 .stage-actor {
-      border: 2px solid #6ee7b7;
-      animation: pandaIdle 3.2s ease-in-out infinite;
+      animation: pandaCalm 4.2s ease-in-out infinite;
+    }
+    .char-stage.char-P3 .stage-afterimage {
+      animation: pandaGhost 4.2s ease-in-out infinite;
     }
     .stage-actor.pose-hit {
-      animation: poseStrike 0.55s cubic-bezier(0.2, 1.45, 0.3, 1) !important;
+      animation: poseLunge 0.62s cubic-bezier(0.16, 1.35, 0.28, 1) !important;
     }
-    @keyframes hawkIdle {
-      0%, 100% { transform: translateY(0) rotate(-1.5deg) scale(1); }
-      50%      { transform: translateY(-9px) rotate(2deg) scale(1.03); }
+
+    @keyframes hawkBreath {
+      0%, 100% { transform: translate3d(0, 0, 0) skewX(-2deg) scale(1); }
+      45%      { transform: translate3d(6px, -6px, 0) skewX(2.5deg) scale(1.03); }
+      75%      { transform: translate3d(-3px, -2px, 0) skewX(-1deg) scale(1.01); }
     }
-    @keyframes catIdle {
-      0%, 100% { transform: translateY(0) rotate(-3deg) scale(1); }
-      35%      { transform: translateY(-13px) rotate(3.5deg) scale(1.04); }
-      70%      { transform: translateY(-3px) rotate(-2deg) scale(0.99); }
+    @keyframes hawkGhost {
+      0%, 35% { opacity: 0; transform: translate3d(-16px, 0, 0) scale(0.98); }
+      55%      { opacity: 0.26; transform: translate3d(-24px, -4px, 0) scale(1.02); }
+      85%, 100% { opacity: 0; transform: translate3d(-36px, 0, 0) scale(0.96); }
     }
-    @keyframes pandaIdle {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50%      { transform: translateY(-5px) scale(1.025); }
+    @keyframes catPounce {
+      0%, 100% { transform: translate3d(0, 0, 0) scaleY(1) scaleX(1); }
+      18%      { transform: translate3d(-4px, 6px, 0) scaleY(0.88) scaleX(1.09); }
+      42%      { transform: translate3d(5px, -14px, 0) scaleY(1.06) scaleX(0.96) rotate(3deg); }
+      68%      { transform: translate3d(0, 3px, 0) scaleY(0.93) scaleX(1.05) rotate(-2deg); }
     }
-    @keyframes poseStrike {
-      0%   { transform: scale(0.88) rotate(-8deg); filter: brightness(1.6); }
-      45%  { transform: scale(1.16) rotate(5deg); filter: brightness(1.35); }
-      100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    @keyframes catGhost {
+      0%, 32% { opacity: 0; transform: translate3d(0, 0, 0); }
+      48%      { opacity: 0.22; transform: translate3d(-14px, -6px, 0) scale(0.96); }
+      75%, 100% { opacity: 0; transform: translate3d(-24px, 4px, 0); }
     }
-    @keyframes stageShadowPulse {
-      0%, 100% { transform: scale(1); opacity: 0.55; }
-      50%      { transform: scale(0.78); opacity: 0.32; }
+    @keyframes pandaCalm {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(0, -4px, 0) scale(1.025, 1.035); }
+    }
+    @keyframes pandaGhost {
+      0%, 100% { opacity: 0; transform: scale(1); }
+      50%      { opacity: 0.16; transform: scale(1.09); }
+    }
+    @keyframes poseLunge {
+      0%   { transform: translate3d(-22px, 4px, 0) scale(0.92); filter: brightness(1.45) drop-shadow(0 0 18px rgba(255, 227, 155, 0.7)); }
+      42%  { transform: translate3d(12px, -8px, 0) scale(1.12); filter: brightness(1.25) drop-shadow(0 0 24px rgba(255, 227, 155, 0.8)); }
+      100% { transform: translate3d(0, 0, 0) scale(1); }
     }
     @media (max-width: 720px) {
       .char-stage { flex-direction: column-reverse; text-align: center; padding: 16px; }
-      .stage-aura { right: 50%; top: 34%; transform: translate(50%, -50%); width: 200px; height: 200px; }
+      .stage-speedlines { opacity: 0.16; }
     }
 
     /* 雀士ショーケース */
@@ -335,8 +408,8 @@
       width: 48px;
       height: 48px;
       object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--gold);
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
       flex-shrink: 0;
     }
     .roster-title { font-weight: 900; color: var(--gold-bright); font-size: 0.95rem; }
@@ -430,7 +503,7 @@
       width: 24px;
       height: 24px;
       object-fit: cover;
-      border-radius: 4px;
+      border-radius: 50%;
       border: 1px solid var(--border);
     }
 
@@ -624,69 +697,47 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.56);
       align-items: center;
       justify-content: center;
       pointer-events: none;
       overflow: hidden;
     }
     .cutin-overlay.show { display: flex; }
-    .cutin-overlay.show::before {
-      content: "";
-      position: absolute;
-      inset: -45%;
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(255, 227, 155, 0.16) 0deg 6deg,
-        transparent 6deg 18deg
-      );
-      animation: cutinRaysSpin 5s linear infinite;
-    }
-    .cutin-overlay.char-P2.show::before {
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(103, 232, 249, 0.22) 0deg 8deg,
-        transparent 8deg 20deg
-      );
-    }
-    .cutin-overlay.char-P3.show::before {
-      background: repeating-conic-gradient(
-        from 0deg,
-        rgba(110, 231, 183, 0.20) 0deg 10deg,
-        transparent 10deg 26deg
-      );
-    }
     .cutin-band {
       position: relative;
       z-index: 1;
       width: 100%;
-      min-height: 164px;
-      background: linear-gradient(90deg, rgba(16, 12, 10, 0.96), rgba(92, 24, 16, 0.98), rgba(16, 12, 10, 0.96));
-      border-top: 4px solid #ffbe55;
-      border-bottom: 4px solid #ffbe55;
+      min-height: 168px;
+      background:
+        repeating-linear-gradient(-14deg, rgba(255, 227, 155, 0.08) 0 10px, transparent 10px 26px),
+        linear-gradient(90deg, rgba(16, 12, 10, 0.96), rgba(92, 24, 16, 0.98), rgba(16, 12, 10, 0.96));
+      border-top: 3px solid #ffbe55;
+      border-bottom: 3px solid #ffbe55;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 22px;
       padding: 14px 24px;
       animation: cutinSlide var(--dur, 0.7s) ease forwards;
     }
     .cutin-overlay.char-P2 .cutin-band {
-      background: linear-gradient(90deg, rgba(22, 14, 42, 0.96), rgba(88, 38, 138, 0.98), rgba(22, 14, 42, 0.96));
+      background:
+        repeating-linear-gradient(12deg, rgba(103, 232, 249, 0.10) 0 12px, transparent 12px 28px),
+        linear-gradient(90deg, rgba(22, 14, 42, 0.96), rgba(88, 38, 138, 0.98), rgba(22, 14, 42, 0.96));
       border-top-color: #67e8f9;
       border-bottom-color: #67e8f9;
-      animation: cutinBounce var(--dur, 0.7s) cubic-bezier(0.2, 1.35, 0.3, 1) forwards;
     }
     .cutin-overlay.char-P3 .cutin-band {
-      background: linear-gradient(90deg, rgba(10, 24, 20, 0.97), rgba(18, 86, 66, 0.98), rgba(10, 24, 20, 0.97));
+      background:
+        radial-gradient(circle at 35% 50%, rgba(110, 231, 183, 0.18), transparent 55%),
+        linear-gradient(90deg, rgba(10, 24, 20, 0.97), rgba(18, 86, 66, 0.98), rgba(10, 24, 20, 0.97));
       border-top-color: #6ee7b7;
       border-bottom-color: #6ee7b7;
-      animation: cutinSlide var(--dur, 0.7s) ease forwards;
     }
     .cutin-band img {
-      max-height: 136px;
-      border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      max-height: 140px;
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.72));
       animation: cutinCharPop var(--dur, 0.7s) cubic-bezier(0.2, 1.15, 0.3, 1) forwards;
     }
     .cutin-text { font-size: 2rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
@@ -698,25 +749,14 @@
       80%  { transform: translateX(0);    opacity: 1; }
       100% { transform: translateX(100%); opacity: 0; }
     }
-    @keyframes cutinBounce {
-      0%   { transform: translateX(100%) rotate(-3deg); opacity: 0; }
-      22%  { transform: translateX(0) rotate(2deg); opacity: 1; }
-      45%  { transform: translateX(0) rotate(-1.5deg); opacity: 1; }
-      80%  { transform: translateX(0) rotate(0deg); opacity: 1; }
-      100% { transform: translateX(100%) rotate(2deg); opacity: 0; }
-    }
     @keyframes cutinCharPop {
-      0%   { transform: translateX(90px) scale(0.75) rotate(-4deg); opacity: 0; }
-      30%  { transform: translateX(0) scale(1.12) rotate(2deg); opacity: 1; }
-      55%  { transform: translateX(-6px) scale(1.03) rotate(-1deg); opacity: 1; }
-      82%  { transform: translateX(0) scale(1.05) rotate(0deg); opacity: 1; }
+      0%   { transform: translateX(90px) scale(0.75); opacity: 0; }
+      35%  { transform: translateX(0) scale(1.1); opacity: 1; }
+      82%  { transform: translateX(0) scale(1.04); opacity: 1; }
       100% { transform: translateX(60px) scale(0.92); opacity: 0; }
     }
-    @keyframes cutinRaysSpin {
-      to { transform: rotate(360deg); }
-    }
 
-    /* ソロ正解キメ演出（出てからスッと消える） */
+    /* ソロ正解キメ演出（背景に溶け込みながら残像を残して消える） */
     .solo-fx-overlay {
       display: none;
       position: fixed;
@@ -729,69 +769,76 @@
     }
     .solo-fx-overlay.show { display: flex; }
     .solo-fx-card {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 18px;
-      padding: 16px 32px;
-      border-radius: 16px;
-      border: 3px solid #ffbe55;
-      background: linear-gradient(120deg, rgba(16, 12, 10, 0.92), rgba(112, 28, 18, 0.95));
-      box-shadow: 0 0 42px rgba(255, 190, 85, 0.55);
-      animation: soloFxHawk 0.88s cubic-bezier(0.18, 1.25, 0.3, 1) forwards;
+      gap: 22px;
+      padding: 18px 36px;
+      width: 100%;
+      justify-content: center;
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(16, 12, 10, 0.92) 18%, rgba(118, 28, 18, 0.96) 50%, rgba(16, 12, 10, 0.92) 82%, transparent 100%);
+      border-top: 2px solid #ffbe55;
+      border-bottom: 2px solid #ffbe55;
+      box-shadow: 0 0 56px rgba(255, 190, 85, 0.35);
+      animation: soloFxHawk 0.92s cubic-bezier(0.16, 1.2, 0.28, 1) forwards;
     }
     .solo-fx-overlay.char-P2 .solo-fx-card {
-      border-color: #67e8f9;
-      background: linear-gradient(120deg, rgba(24, 14, 48, 0.92), rgba(92, 42, 144, 0.95));
-      box-shadow: 0 0 42px rgba(103, 232, 249, 0.55);
-      animation: soloFxCat 0.88s cubic-bezier(0.2, 1.45, 0.3, 1) forwards;
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(24, 14, 48, 0.92) 18%, rgba(92, 42, 144, 0.96) 50%, rgba(24, 14, 48, 0.92) 82%, transparent 100%);
+      border-top-color: #67e8f9;
+      border-bottom-color: #67e8f9;
+      box-shadow: 0 0 56px rgba(103, 232, 249, 0.38);
+      animation: soloFxCat 0.92s cubic-bezier(0.2, 1.35, 0.3, 1) forwards;
     }
     .solo-fx-overlay.char-P3 .solo-fx-card {
-      border-color: #6ee7b7;
-      background: linear-gradient(120deg, rgba(10, 26, 22, 0.94), rgba(16, 92, 68, 0.96));
-      box-shadow: 0 0 42px rgba(110, 231, 183, 0.52);
-      animation: soloFxPanda 0.94s ease forwards;
+      background:
+        linear-gradient(90deg, transparent 0%, rgba(10, 26, 22, 0.94) 18%, rgba(16, 92, 68, 0.96) 50%, rgba(10, 26, 22, 0.94) 82%, transparent 100%);
+      border-top-color: #6ee7b7;
+      border-bottom-color: #6ee7b7;
+      box-shadow: 0 0 56px rgba(110, 231, 183, 0.35);
+      animation: soloFxPanda 0.96s ease forwards;
     }
     .solo-fx-card img {
-      height: 124px;
-      border-radius: 12px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+      height: 132px;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.75));
     }
     .solo-fx-quote {
-      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-size: clamp(2.1rem, 5.2vw, 3.3rem);
       font-weight: 900;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       color: var(--gold-bright);
-      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
     }
     .solo-fx-overlay.char-P2 .solo-fx-quote { color: #cffafe; }
     .solo-fx-overlay.char-P3 .solo-fx-quote { color: #d1fae5; }
     @keyframes soloFxHawk {
-      0%   { transform: translateX(-110vw) skewX(-14deg) scale(0.88); opacity: 0; }
-      28%  { transform: translateX(0) skewX(-4deg) scale(1.08); opacity: 1; }
-      68%  { transform: translateX(12px) skewX(0deg) scale(1.04); opacity: 1; }
-      100% { transform: translateX(120vw) skewX(16deg) scale(0.92); opacity: 0; }
+      0%   { transform: translateX(-100vw) skewX(-12deg); opacity: 0; }
+      26%  { transform: translateX(0) skewX(-3deg); opacity: 1; }
+      70%  { transform: translateX(18px) skewX(0deg); opacity: 1; }
+      100% { transform: translateX(115vw) skewX(14deg); opacity: 0; }
     }
     @keyframes soloFxCat {
-      0%   { transform: translateY(70px) scale(0.5) rotate(-12deg); opacity: 0; }
-      32%  { transform: translateY(-18px) scale(1.16) rotate(5deg); opacity: 1; }
-      65%  { transform: translateY(0) scale(1.04) rotate(-2deg); opacity: 1; }
-      100% { transform: translateY(-60px) scale(1.35) rotate(8deg); opacity: 0; }
+      0%   { transform: translateY(60px) scale(0.84); opacity: 0; }
+      30%  { transform: translateY(-10px) scale(1.06); opacity: 1; }
+      70%  { transform: translateY(0) scale(1.02); opacity: 1; }
+      100% { transform: translateY(-44px) scale(1.18); opacity: 0; }
     }
     @keyframes soloFxPanda {
-      0%   { transform: scale(0.82); opacity: 0; }
-      25%  { transform: scale(1.05); opacity: 1; }
-      72%  { transform: scale(1.02); opacity: 1; }
-      100% { transform: scale(1.12); opacity: 0; }
+      0%   { transform: scale(0.92); opacity: 0; }
+      28%  { transform: scale(1.03); opacity: 1; }
+      72%  { transform: scale(1.01); opacity: 1; }
+      100% { transform: scale(1.08); opacity: 0; }
     }
 
     /* 優勝・リザルトカード */
     .victory-card {
       display: none;
       margin-top: 12px;
-      background: rgba(12, 19, 15, 0.84);
+      background: rgba(12, 19, 15, 0.88);
       border: 2px solid var(--gold);
       border-radius: 12px;
-      padding: 18px;
+      padding: 20px;
       text-align: center;
     }
     .victory-card.show { display: block; }
@@ -799,12 +846,11 @@
     .victory-card.char-P2 { border-color: #67e8f9; box-shadow: 0 0 28px rgba(103, 232, 249, 0.25); }
     .victory-card.char-P3 { border-color: #6ee7b7; box-shadow: 0 0 28px rgba(110, 231, 183, 0.25); }
     .victory-card img {
-      max-height: 185px;
-      border-radius: 12px;
+      max-height: 188px;
       margin-bottom: 10px;
-      box-shadow: 0 0 28px rgba(255, 227, 155, 0.45), 0 12px 24px rgba(0, 0, 0, 0.55);
+      filter: drop-shadow(0 0 24px rgba(255, 227, 155, 0.35)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
       animation: victoryEntrance 0.55s cubic-bezier(0.2, 1.3, 0.3, 1) both,
-                 victoryFloat 2.4s ease-in-out 0.55s infinite;
+                 victoryBreath 3.2s ease-in-out 0.55s infinite;
     }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
     .victory-sub { margin-top: 6px; font-size: 0.96rem; color: #f6f0e2; }
@@ -816,13 +862,13 @@
       flex-wrap: wrap;
     }
     @keyframes victoryEntrance {
-      0%   { transform: translateY(36px) scale(0.72); opacity: 0; }
-      70%  { transform: translateY(-10px) scale(1.06); opacity: 1; }
+      0%   { transform: translateY(28px) scale(0.84); opacity: 0; }
+      70%  { transform: translateY(-6px) scale(1.04); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
-    @keyframes victoryFloat {
+    @keyframes victoryBreath {
       0%, 100% { transform: translateY(0) scale(1); }
-      50%      { transform: translateY(-9px) scale(1.03); }
+      50%      { transform: translateY(-5px) scale(1.025); }
     }
 
     /* 紙吹雪・×マーク演出 */
@@ -876,18 +922,19 @@
 
     <!-- ロビー画面 -->
     <section id="lobby-panel">
-      <!-- 選んだキャラがポーズを決めて動くステージ -->
+      <!-- 奥行きと残像のあるキャラステージ -->
       <div class="char-stage char-P1" id="char-stage">
-        <div class="stage-aura"></div>
+        <div class="stage-speedlines"></div>
         <div class="stage-info">
-          <div class="stage-tag" id="stage-tag">ACTIVE PARTNER</div>
+          <div class="stage-tag" id="stage-tag">P1 STAGE</div>
           <div class="stage-name" id="stage-name">鷹（P1）</div>
           <div class="stage-line" id="stage-line">「一閃で待ちを射抜く」</div>
-          <div class="stage-hint">キャラをクリックするとポーズを決めます。ソロ正解時は専用キメ演出が発動！</div>
+          <div class="stage-hint">キャラをクリックすると踏み込みポーズ。ソロ正解時は専用キメ演出が発動！</div>
         </div>
         <div class="stage-actor-wrap">
-          <div class="stage-shadow"></div>
-          <img class="stage-actor" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
+          <div class="stage-ring"></div>
+          <img class="stage-afterimage cutout-mask" id="stage-afterimage" src="/assets/hawk_win.png" alt="" aria-hidden="true">
+          <img class="stage-actor cutout-mask" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
         </div>
       </div>
 
@@ -1036,7 +1083,7 @@
       </div>
 
       <div class="victory-card" id="victory-card">
-        <img id="victory-img" alt="リザルトイラスト" style="display:none;" />
+        <img class="cutout-mask" id="victory-img" alt="リザルトイラスト" style="display:none;" />
         <div class="victory-title" id="victory-title"></div>
         <div class="victory-sub" id="victory-sub"></div>
         <div class="share-actions">
@@ -1050,14 +1097,14 @@
   <!-- ソロ正解キメ演出 -->
   <div class="solo-fx-overlay" id="solo-fx-overlay">
     <div class="solo-fx-card" id="solo-fx-card">
-      <img id="solo-fx-img" alt="キメ演出">
+      <img class="cutout-mask" id="solo-fx-img" alt="キメ演出">
       <div class="solo-fx-quote" id="solo-fx-quote">一閃！</div>
     </div>
   </div>
 
   <div class="cutin-overlay" id="cutin-overlay">
     <div class="cutin-band" id="cutin-band">
-      <img id="cutin-img" alt="カットイン" style="display:none;" />
+      <img class="cutout-mask" id="cutin-img" alt="カットイン" style="display:none;" />
       <div class="cutin-text" id="cutin-text"></div>
     </div>
   </div>
@@ -1071,7 +1118,7 @@
     const PREFIX = { pin: "circle", sou: "bamboo", man: "character" };
     const CHAR_FILES = {
       P1: {
-        icon: "hawk_icon.png", cutin: "hawk_flying.png", victory: "hawk_win.png", label: "鷹",
+        icon: "hawk_icon.png", cutin: "hawk_cutin.png", victory: "hawk_win.png", label: "鷹",
         quote: "「一閃で待ちを射抜く」", winQuote: "一閃！",
         colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"],
         shape: "slash",
@@ -1404,13 +1451,14 @@
       void actor.offsetWidth;
       actor.classList.add("pose-hit");
       clearTimeout(triggerStagePose._t);
-      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 580);
+      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 640);
     }
 
     function syncCharStage(pid) {
       const info = CHAR_FILES[pid] || CHAR_FILES.P1;
       const stage = document.getElementById("char-stage");
       const actor = document.getElementById("stage-actor");
+      const after = document.getElementById("stage-afterimage");
       stage.classList.remove("char-P1", "char-P2", "char-P3");
       stage.classList.add(`char-${pid}`);
       document.getElementById("stage-tag").textContent = `${pid} STAGE`;
@@ -1420,6 +1468,7 @@
       if (winUrl) {
         actor.src = winUrl;
         actor.alt = info.label;
+        after.src = winUrl;
       }
       triggerStagePose(pid);
     }
@@ -1455,7 +1504,7 @@
       overlay.classList.add("show");
 
       clearTimeout(triggerSoloCorrectCutin._t);
-      triggerSoloCorrectCutin._t = setTimeout(() => overlay.classList.remove("show"), 920);
+      triggerSoloCorrectCutin._t = setTimeout(() => overlay.classList.remove("show"), 960);
     }
 
     function isCharUnlocked(charPid) {
@@ -1560,7 +1609,6 @@
       const filename = entry[kind];
       if (!filename) return null;
       if (assetFiles.length === 0 || assetFiles.includes(filename)) return `/assets/${filename}`;
-      if (kind === "cutin" && pid === "P1" && assetFiles.includes("hawk_cutin.png")) return "/assets/hawk_cutin.png";
       return null;
     }
 
@@ -1777,7 +1825,7 @@
       try { currentWs.close(); } catch (_) {}
     }
 
-    async function showLobby() {
+    function showLobby() {
       playClickSE();
       mode = "lobby";
       leaveCurrentRoomSocket();
@@ -1794,8 +1842,7 @@
       document.getElementById("public-match-status").textContent = "待機中";
       lockSoloNameIfSet();
       syncRosterSelection();
-      await loadRanking(rankingModeTab);
-      syncRosterSelection();
+      loadRanking(rankingModeTab);
       sendPresenceHeartbeat();
     }
 
@@ -1864,6 +1911,7 @@
     }
 
     async function loadSoloFree() {
+      selected.clear();
       soloRun = null;
       enterGameArea("solo", "ソロ / フリー練習");
       document.getElementById("solo-actions").style.display = "";
@@ -1957,6 +2005,7 @@
           } else {
             triggerWrongMark(); triggerScreenShake(true); playWrongSE();
           }
+          selected.clear();
           drawTiles(current.suit, current.hand, false, d.waits, null);
         } finally { soloSubmitting = false; }
         return;
@@ -1992,6 +2041,7 @@
               `5問完走！ 合計タイム: ${formatTimeSec(d.time_sec)}（素タイム ${formatTimeSec(d.raw_time_sec)} / 誤答 ${d.mistakes}回）`;
             triggerSoloCorrectCutin(activePid);
             triggerConfetti(activePid); playVictoryFanfare(activePid);
+            selected.clear();
             drawTiles(current.suit, current.hand, false, d.waits, null);
             const subText = d.updated
               ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！")
@@ -2032,6 +2082,7 @@
           document.getElementById("msg").textContent =
             `不正解… 記録: ${d.streak}連勝（${formatTimeSec(d.time_sec)}） 正解: [${(d.waits || []).join(", ")}]`;
           triggerWrongMark(); triggerScreenShake(true); playTimeoutSE();
+          selected.clear();
           drawTiles(current.suit, current.hand, false, d.waits, null);
           const subText = d.updated
             ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位（${formatTimeSec(d.time_sec)}）` : `自己ベスト更新！（${formatTimeSec(d.time_sec)}）`)
@@ -2468,8 +2519,7 @@
         const j = await r.json();
         assetFiles = j.files || [];
       } catch (_) {}
-      await loadRanking("time_attack_5");
-      syncRosterSelection();
+      loadRanking("time_attack_5");
       sendPresenceHeartbeat();
       setInterval(sendPresenceHeartbeat, 10000);
       window.addEventListener("pagehide", sendPresenceLeave);
@@ -2477,4 +2527,3 @@
   </script>
 </body>
 </html>
-```[cite: 13]
