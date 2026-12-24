@@ -10,7 +10,7 @@ import time
 from typing import Literal
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -37,7 +37,7 @@ SITE_PRESENCE: dict[str, tuple[float, str]] = {}
 TIME_ATTACK_TOTAL_QUESTIONS = 5
 TIME_ATTACK_MISTAKE_PENALTY_SEC = 5.0
 SOLO_RUN_TTL_SEC = 60 * 30  # 30分放置されたセッションは破棄
-RANKING_MAX_ENTRIES = 20
+RANKING_MAX_ENTRIES = 100
 RANKING_FILE_PATH = Path(os.environ.get("RANKING_DATA_PATH", str(BASE_DIR / "solo_rankings.json")))
 RANKING_LOCK = threading.Lock()
 SOLO_RUNS: dict[str, "SoloRun"] = {}
@@ -181,6 +181,41 @@ def _is_name_taken_by_other(name: str, player_id: str) -> bool:
                 if existing_key == key and existing_pid and existing_pid != player_id:
                     return True
     return False
+
+
+def _get_player_rank(entries: list[dict], player_id: str) -> int | None:
+    pid = (player_id or "").strip()
+    if not pid:
+        return None
+    for idx, item in enumerate(entries, start=1):
+        if (item.get("player_id") or "").strip() == pid:
+            return idx
+    return None
+
+
+def _compute_unlock_status(player_id: str, data: dict[str, list[dict]] | None = None) -> dict:
+    if data is None:
+        with RANKING_LOCK:
+            data = _load_rankings_unlocked()
+    ta_entries = list(data.get("time_attack_5", []))
+    sd_entries = list(data.get("sudden_death", []))
+    ta_rank = _get_player_rank(ta_entries, player_id)
+    sd_rank = _get_player_rank(sd_entries, player_id)
+    played_ta = ta_rank is not None
+    played_sd = sd_rank is not None
+    ranks = [r for r in (ta_rank, sd_rank) if r is not None]
+    best_rank = min(ranks) if ranks else None
+
+    return {
+        "played_time_attack": played_ta,
+        "played_sudden_death": played_sd,
+        "best_rank": best_rank,
+        "unlocked": {
+            "P1": True,
+            "P2": played_ta and played_sd,
+            "P3": best_rank is not None and best_rank <= 50,
+        },
+    }
 
 
 def _record_ranking_entry(mode: str, entry: dict) -> tuple[int | None, bool, list[dict]]:
@@ -607,6 +642,14 @@ def solo_run_start(req: SoloRunStartRequest):
     _prune_solo_runs()
     player_id = (req.player_id or "").strip()[:64] or secrets.token_hex(12)
 
+    unlock_info = _compute_unlock_status(player_id)
+    if not unlock_info["unlocked"].get(req.char, False):
+        if req.char == "P3":
+            msg = "パンダはいずれかのモードで50位以内で解放されます。"
+        else:
+            msg = "猫はタイムアタックとサドンデスの両方をプレイすると解放されます。"
+        return JSONResponse({"error": msg}, status_code=403)
+
     registered_name = _get_registered_name(player_id)
     if registered_name:
         clean_name = registered_name
@@ -779,8 +822,20 @@ def solo_run_answer(req: SoloRunAnswerRequest):
 
 
 @app.get("/api/solo/ranking")
-def solo_ranking(mode: Literal["time_attack_5", "sudden_death"] = "time_attack_5"):
-    return {"mode": mode, "entries": _get_rankings(mode)}
+def solo_ranking(
+    mode: Literal["time_attack_5", "sudden_death"] = "time_attack_5",
+    player_id: str = "",
+):
+    with RANKING_LOCK:
+        data = _load_rankings_unlocked()
+    entries = list(data.get(mode, []))
+    payload = {"mode": mode, "entries": entries}
+    pid = (player_id or "").strip()
+    if pid:
+        unlock_info = _compute_unlock_status(pid, data)
+        payload["rank"] = _get_player_rank(entries, pid)
+        payload.update(unlock_info)
+    return payload
 
 
 @app.post("/api/rooms/private")
