@@ -203,19 +203,19 @@
     .demo-waits-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
       font-size: 0.84rem;
       color: var(--gold-bright);
     }
-    .wait-chip {
-      background: rgba(56, 189, 248, 0.18);
-      border: 1px solid rgba(56, 189, 248, 0.7);
-      color: #e0f2fe;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 0.78rem;
+    .wait-tile-mini {
+      width: 24px;
+      height: auto;
+      display: block;
+      background: #faf6eb;
+      border: 1.5px solid var(--select-blue);
+      border-radius: 4px;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
     }
 
     /* 雀士ショーケース */
@@ -244,6 +244,15 @@
       border-color: var(--gold-bright);
       box-shadow: 0 0 0 1px rgba(255, 227, 155, 0.45), 0 8px 18px rgba(0, 0, 0, 0.35);
       background: linear-gradient(135deg, rgba(44, 34, 15, 0.85), rgba(11, 28, 21, 0.94));
+    }
+    .roster-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.65);
+      cursor: not-allowed;
+    }
+    .roster-card.locked:hover {
+      transform: none;
+      border-color: var(--border);
     }
     .roster-card img {
       width: 48px;
@@ -689,7 +698,7 @@
         <div class="hero-demo-top">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="hero-badge">DEMO</span>
-            <span class="hero-caption" id="demo-title">清一色・多面待ちサンプル</span>
+            <span class="hero-caption" id="demo-title">清一色・ランダム出題</span>
           </div>
           <div class="demo-waits-bar" id="demo-waits-bar"></div>
         </div>
@@ -702,23 +711,23 @@
           <img id="roster-img-P1" src="/assets/hawk_icon.png" alt="鷹">
           <div>
             <div class="roster-title">鷹（P1）</div>
-            <div class="roster-sub">称号: 疾風の聴牌士</div>
+            <div class="roster-sub">いつでも使用可能</div>
             <div class="roster-quote">「一閃で待ちを射抜く」</div>
           </div>
         </div>
-        <div class="roster-card" data-char="P2">
+        <div class="roster-card locked" data-char="P2">
           <img id="roster-img-P2" src="/assets/cat_icon.png" alt="猫">
           <div>
             <div class="roster-title">猫（P2）</div>
-            <div class="roster-sub">称号: 気まぐれ牌譜師</div>
+            <div class="roster-sub">🔒 ランキング100位以内で解放</div>
             <div class="roster-quote">「多面待ちも猫まっしぐらにゃ」</div>
           </div>
         </div>
-        <div class="roster-card" data-char="P3">
+        <div class="roster-card locked" data-char="P3">
           <img id="roster-img-P3" src="/assets/panda_icon.png" alt="パンダ">
           <div>
             <div class="roster-title">パンダ（P3）</div>
-            <div class="roster-sub">称号: 泰然の清一色王</div>
+            <div class="roster-sub">🔒 ランキング50位以内で解放</div>
             <div class="roster-quote">「慌てず騒がず、全部読む」</div>
           </div>
         </div>
@@ -752,8 +761,8 @@
               <input id="solo-name" type="text" maxlength="16" placeholder="ニックネーム（一度決めると変更不可）" style="flex:1;min-width:110px;">
               <select id="solo-char" aria-label="相棒キャラ">
                 <option value="P1">鷹</option>
-                <option value="P2">猫</option>
-                <option value="P3">パンダ</option>
+                <option value="P2">猫（100位以内）</option>
+                <option value="P3">パンダ（50位以内）</option>
               </select>
             </div>
             <button class="btn btn-blue" id="start-solo-btn" type="button">ソロを始める</button>
@@ -790,7 +799,7 @@
       <!-- ソロランキング -->
       <div class="panel" id="ranking-panel">
         <div class="ranking-header">
-          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 20・1人1枠・名前固定）</div>
+          <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 100・1人1枠・名前固定）</div>
           <div class="ranking-tabs">
             <button type="button" class="ranking-tab active" data-rank-mode="time_attack_5">タイムアタック（5問）</button>
             <button type="button" class="ranking-tab" data-rank-mode="sudden_death">サドンデス（ライフ1）</button>
@@ -872,10 +881,10 @@
       P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ" },
     };
 
-    const DEMO_SAMPLES = [
-      { title: "筒子・9面待ちサンプル", suit: "pin", hand: [1,1,1,2,3,4,5,6,7,8,9,9,9], waits: [1,2,3,4,5,6,7,8,9], hint: "九蓮宝燈形" },
-      { title: "索子・多面待ちサンプル", suit: "sou", hand: [2,2,2,3,4,5,6,6,7,7,8,8,8], waits: [2,5,8], hint: "三面待ち" },
-      { title: "萬子・変則待ちサンプル", suit: "man", hand: [1,1,2,2,3,3,4,5,6,7,8,9,9], waits: [1,4,7,9], hint: "四面待ち" },
+    const DEMO_FALLBACKS = [
+      { title: "筒子・サンプル出題", suit: "pin", hand: [1,1,1,2,3,4,5,6,7,8,9,9,9], waits: [1,2,3,4,5,6,7,8,9] },
+      { title: "索子・サンプル出題", suit: "sou", hand: [2,2,2,3,4,5,6,6,7,7,8,8,8], waits: [2,5,8] },
+      { title: "萬子・サンプル出題", suit: "man", hand: [1,1,2,2,3,3,4,5,6,7,8,9,9], waits: [1,4,7,9] },
     ];
 
     const presenceClientId =
@@ -900,6 +909,7 @@
     let soloPenaltySec = 0;
     let soloSubmitting = false;
     let rankingModeTab = "time_attack_5";
+    let myBestRank = null;
     let lastShareText = "";
 
     let current = null;
@@ -914,7 +924,6 @@
     let lastPeerPreviewKey = "";
     let lastPeerTickAt = 0;
     let confettiRaf = null;
-    let demoIdx = 0;
 
     // ===== 和風サウンド（Web Audio API） =====
     let audioCtx = null;
@@ -1144,9 +1153,23 @@
       triggerScreenShake._t = setTimeout(() => wrap.classList.remove("shake", "flash-red"), 480);
     }
 
-    function renderDemoSample() {
-      const sample = DEMO_SAMPLES[demoIdx % DEMO_SAMPLES.length];
-      document.getElementById("demo-title").textContent = `${sample.title}（${sample.hint}）`;
+    async function renderDemoSample() {
+      let sample;
+      try {
+        const res = await fetch("/api/question");
+        if (!res.ok) throw new Error();
+        const q = await res.json();
+        sample = {
+          title: `【${q.suit_label}】ランダム出題`,
+          suit: q.suit,
+          hand: q.hand,
+          waits: q.waits,
+        };
+      } catch (_) {
+        sample = DEMO_FALLBACKS[Math.floor(Math.random() * DEMO_FALLBACKS.length)];
+      }
+
+      document.getElementById("demo-title").textContent = sample.title;
       const tilesEl = document.getElementById("demo-tiles");
       tilesEl.innerHTML = "";
       for (const n of sample.hand) {
@@ -1157,31 +1180,70 @@
         div.appendChild(img);
         tilesEl.appendChild(div);
       }
+
       const waitsBar = document.getElementById("demo-waits-bar");
-      waitsBar.innerHTML = `<span style="opacity:0.85;">待ち牌:</span>` +
-        sample.waits.map(w => `<span class="wait-chip">${w}</span>`).join("");
+      waitsBar.innerHTML = `<span style="opacity:0.85;">待ち牌:</span>`;
+      for (const w of sample.waits) {
+        const img = document.createElement("img");
+        img.src = tileSrc(sample.suit, w);
+        img.alt = `${w}`;
+        img.className = "wait-tile-mini";
+        waitsBar.appendChild(img);
+      }
 
       const allDemoBtns = tilesEl.querySelectorAll(".demo-tile");
       setTimeout(() => {
         for (const el of allDemoBtns) el.classList.remove("wait-glow");
         sample.hand.forEach((n, i) => {
-          if (sample.waits.includes(n) && i % 3 === 0) {
+          if (sample.waits.includes(n)) {
             allDemoBtns[i]?.classList.add("wait-glow");
           }
         });
-      }, 650);
-      demoIdx += 1;
+      }, 800);
+    }
+
+    function isCharUnlocked(charPid) {
+      if (charPid === "P1") return true;
+      if (charPid === "P2") return myBestRank !== null && myBestRank <= 100;
+      if (charPid === "P3") return myBestRank !== null && myBestRank <= 50;
+      return false;
     }
 
     function syncRosterSelection() {
-      const charVal = document.getElementById("solo-char").value || "P1";
+      const sel = document.getElementById("solo-char");
+      if (!isCharUnlocked(sel.value)) {
+        sel.value = "P1";
+        localStorage.setItem("mwq_solo_char", "P1");
+      }
+      const charVal = sel.value || "P1";
+
+      for (const opt of sel.options) {
+        const unlocked = isCharUnlocked(opt.value);
+        opt.disabled = !unlocked;
+        if (opt.value === "P2") opt.textContent = unlocked ? "猫" : "猫（100位以内）";
+        if (opt.value === "P3") opt.textContent = unlocked ? "パンダ" : "パンダ（50位以内）";
+      }
+
       for (const card of document.querySelectorAll(".roster-card")) {
-        card.classList.toggle("active", card.dataset.char === charVal);
+        const pid = card.dataset.char;
+        const unlocked = isCharUnlocked(pid);
+        card.classList.toggle("locked", !unlocked);
+        card.classList.toggle("active", unlocked && pid === charVal);
+        const sub = card.querySelector(".roster-sub");
+        if (sub) {
+          if (pid === "P1") sub.textContent = "いつでも使用可能";
+          if (pid === "P2") sub.textContent = unlocked ? "解放済み" : "🔒 ランキング100位以内で解放";
+          if (pid === "P3") sub.textContent = unlocked ? "解放済み" : "🔒 ランキング50位以内で解放";
+        }
       }
     }
 
     for (const card of document.querySelectorAll(".roster-card")) {
       card.onclick = () => {
+        if (!isCharUnlocked(card.dataset.char)) {
+          playWrongSE();
+          return;
+        }
         document.getElementById("solo-char").value = card.dataset.char;
         localStorage.setItem("mwq_solo_char", card.dataset.char);
         syncRosterSelection();
@@ -1307,9 +1369,13 @@
       }
       const bodyEl = document.getElementById("ranking-body");
       try {
-        const res = await fetch(`/api/solo/ranking?mode=${encodeURIComponent(targetMode)}`);
+        const res = await fetch(
+          `/api/solo/ranking?mode=${encodeURIComponent(targetMode)}&player_id=${encodeURIComponent(soloPlayerId)}`
+        );
         if (!res.ok) throw new Error();
         const data = await res.json();
+        myBestRank = typeof data.best_rank === "number" ? data.best_rank : null;
+        syncRosterSelection();
         renderRankingTable(targetMode, data.entries || []);
       } catch (_) {
         bodyEl.textContent = "ランキングの読み込みに失敗しました。";
@@ -1326,6 +1392,8 @@
           bestStrip.textContent = targetMode === "time_attack_5"
             ? `自己ベスト（5問）: ${formatTimeSec(myEntry.time_sec)}（誤答${myEntry.mistakes || 0}回）`
             : `自己ベスト（サドンデス）: ${myEntry.streak || 0}連勝`;
+        } else if (myBestRank !== null) {
+          bestStrip.textContent = `最高順位: ${myBestRank}位`;
         } else {
           bestStrip.textContent = "自己ベスト: まだ記録なし";
         }
@@ -1535,6 +1603,10 @@
     async function startSoloRun(targetMode) {
       const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士";
       const charVal = document.getElementById("solo-char").value || "P1";
+      if (!isCharUnlocked(charVal)) {
+        alert(charVal === "P3" ? "パンダはランキング50位以内で解放されます。" : "猫はランキング100位以内で解放されます。");
+        return;
+      }
       let data;
       try {
         const res = await fetch("/api/solo/run/start", {
@@ -1630,7 +1702,7 @@
             triggerConfetti(); playVictoryFanfare();
             drawTiles(current.suit, current.hand, false, d.waits, null);
             const subText = d.updated
-              ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！（TOP 20圏外）")
+              ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！")
               : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : "自己ベスト更新ならず");
             const share = `【清一色 待ち当て】タイムアタック5問完走！合計 ${formatTimeSec(d.time_sec)}（誤答${d.mistakes}回）`;
             showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, subText, soloRun.char, share);
@@ -2076,7 +2148,7 @@
       syncRosterSelection();
       syncSoloLobbyControls();
       renderDemoSample();
-      setInterval(() => { if (mode === "lobby") renderDemoSample(); }, 4200);
+      setInterval(() => { if (mode === "lobby") renderDemoSample(); }, 30000);
       try {
         const r = await fetch("/api/assets");
         const j = await r.json();
