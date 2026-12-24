@@ -97,6 +97,10 @@
       border-radius: 8px;
       margin-bottom: 12px;
     }
+    #choices-panel {
+      padding-top: 20px;
+      overflow: visible;
+    }
 
     /* 初期モード選択（3分割） */
     .mode-grid {
@@ -208,7 +212,7 @@
 
     /* 牌表示 */
     #hand { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
-    #choices { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+    #choices { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; overflow: visible; }
     #hand img, #choices img {
       width: 100%;
       height: auto;
@@ -223,17 +227,39 @@
       border-radius: 6px;
       background: #faf6eb;
       cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
+    /* 選択中の牌（自分：鮮やかな水色＋大きく上へ） */
     .tile-btn.selected {
-      border-color: var(--gold-bright);
-      transform: translateY(-4px);
-      box-shadow: 0 6px 14px rgba(255, 227, 155, 0.35);
+      border-color: #38bdf8;
+      border-width: 3px;
+      transform: translateY(-14px) scale(1.03);
+      box-shadow: 0 12px 20px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(56, 189, 248, 0.55);
+      z-index: 3;
     }
+    .tile-btn.selected::before {
+      content: "選択";
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0284c7;
+      color: #f0f9ff;
+      border: 1px solid #bae6fd;
+      font-size: 0.64rem;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    /* 相手の選択中（自分より低く・ミント色で区別） */
     .tile-btn.peer-selected {
       border-color: var(--peer);
-      transform: translateY(-4px);
-      box-shadow: 0 0 14px rgba(82, 229, 212, 0.85);
+      transform: translateY(-6px);
+      box-shadow: 0 0 12px rgba(82, 229, 212, 0.75);
+      z-index: 2;
     }
     .tile-btn.peer-selected::after {
       content: attr(data-peer-label);
@@ -275,32 +301,61 @@
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: rgba(0, 0, 0, 0.48);
+      background: rgba(0, 0, 0, 0.52);
       align-items: center;
       justify-content: center;
       pointer-events: none;
+      overflow: hidden;
     }
     .cutin-overlay.show { display: flex; }
+    .cutin-overlay.show::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 227, 155, 0.16) 0deg 6deg,
+        transparent 6deg 18deg
+      );
+      animation: cutinRaysSpin 5s linear infinite;
+    }
     .cutin-band {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      min-height: 160px;
+      min-height: 164px;
       background: linear-gradient(90deg, rgba(16, 12, 10, 0.96), rgba(45, 17, 14, 0.97), rgba(16, 12, 10, 0.96));
       border-top: 4px solid var(--gold);
       border-bottom: 4px solid var(--gold);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 18px;
       padding: 14px 24px;
       animation: cutinSlide var(--dur, 0.7s) ease forwards;
     }
-    .cutin-band img { max-height: 125px; border-radius: 8px; }
+    .cutin-band img {
+      max-height: 136px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      animation: cutinCharPop var(--dur, 0.7s) cubic-bezier(0.2, 1.15, 0.3, 1) forwards;
+    }
     .cutin-text { font-size: 2rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
     @keyframes cutinSlide {
       0%   { transform: translateX(100%); opacity: 0; }
       25%  { transform: translateX(0);    opacity: 1; }
       80%  { transform: translateX(0);    opacity: 1; }
       100% { transform: translateX(100%); opacity: 0; }
+    }
+    @keyframes cutinCharPop {
+      0%   { transform: translateX(90px) scale(0.75) rotate(-4deg); opacity: 0; }
+      30%  { transform: translateX(0) scale(1.12) rotate(2deg); opacity: 1; }
+      55%  { transform: translateX(-6px) scale(1.03) rotate(-1deg); opacity: 1; }
+      82%  { transform: translateX(0) scale(1.05) rotate(0deg); opacity: 1; }
+      100% { transform: translateX(60px) scale(0.92); opacity: 0; }
+    }
+    @keyframes cutinRaysSpin {
+      to { transform: rotate(360deg); }
     }
 
     /* 優勝・リザルトカード */
@@ -314,9 +369,25 @@
       text-align: center;
     }
     .victory-card.show { display: block; }
-    .victory-card img { max-height: 180px; border-radius: 10px; margin-bottom: 8px; }
+    .victory-card img {
+      max-height: 185px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 28px rgba(255, 227, 155, 0.45), 0 12px 24px rgba(0, 0, 0, 0.55);
+      animation: victoryEntrance 0.55s cubic-bezier(0.2, 1.3, 0.3, 1) both,
+                 victoryFloat 2.4s ease-in-out 0.55s infinite;
+    }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
     .victory-sub { margin-top: 6px; font-size: 0.96rem; color: #f6f0e2; }
+    @keyframes victoryEntrance {
+      0%   { transform: translateY(36px) scale(0.72); opacity: 0; }
+      70%  { transform: translateY(-10px) scale(1.06); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes victoryFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50%      { transform: translateY(-9px) scale(1.03); }
+    }
 
     /* 紙吹雪・×マーク演出 */
     #confetti-canvas {
@@ -514,8 +585,8 @@
     })();
 
     let assetFiles = [];
-    let mode = "lobby"; // "lobby" | "solo" | "private" | "public"
-    let soloSubmode = "free"; // "free" | "time_attack_5" | "sudden_death"
+    let mode = "lobby";
+    let soloSubmode = "free";
     let soloRun = null;
     let soloTimerStartMs = 0;
     let soloPenaltySec = 0;
@@ -839,6 +910,13 @@
 
     function formatTimeSec(sec) {
       return `${Number(sec || 0).toFixed(2)}秒`;
+    }
+
+    function restartVictoryAnim(vImg) {
+      if (!vImg || vImg.style.display === "none") return;
+      vImg.style.animation = "none";
+      void vImg.offsetWidth;
+      vImg.style.animation = "";
     }
 
     // ===== ソロ設定＆ランキング表示 =====
@@ -1265,7 +1343,13 @@
       document.getElementById("victory-title").textContent = title;
       document.getElementById("victory-sub").textContent = sub;
       const vUrl = resolvePlayerAsset(charPid, "victory");
-      if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; } else { vImg.style.display = "none"; }
+      if (vUrl) {
+        vImg.src = vUrl;
+        vImg.style.display = "";
+        restartVictoryAnim(vImg);
+      } else {
+        vImg.style.display = "none";
+      }
       vCard.classList.add("show");
     }
 
@@ -1492,7 +1576,15 @@
       band.style.setProperty("--dur", `${Math.max(0.2, dur)}s`);
       text.textContent = `CUT IN!  ${pid}（${label}）`;
       const url = resolvePlayerAsset(pid, "cutin");
-      if (url) { img.src = url; img.style.display = ""; } else { img.style.display = "none"; }
+      if (url) {
+        img.src = url;
+        img.style.display = "";
+        img.style.animation = "none";
+        void img.offsetWidth;
+        img.style.animation = "";
+      } else {
+        img.style.display = "none";
+      }
       overlay.classList.remove("show");
       void band.offsetWidth;
       overlay.classList.add("show");
@@ -1501,6 +1593,7 @@
     }
 
     function renderBattle() {
+      const prevPhase = state?._prevPhase;
       if (!state) return;
       const playersEl = document.getElementById("players-hud");
       playersEl.innerHTML = "";
@@ -1550,15 +1643,23 @@
       const vCard = document.getElementById("victory-card");
       if (state.phase === "gameover" && state.winner) {
         const label = CHAR_FILES[state.winner]?.label || state.winner;
+        const wasGameover = vCard.classList.contains("show");
         vCard.classList.add("show");
         document.getElementById("victory-title").textContent = `優勝: ${state.winner}（${label}）！`;
         document.getElementById("victory-sub").textContent = "";
         const vUrl = resolvePlayerAsset(state.winner, "victory");
         const vImg = document.getElementById("victory-img");
-        if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; } else { vImg.style.display = "none"; }
+        if (vUrl) {
+          vImg.src = vUrl;
+          vImg.style.display = "";
+          if (!wasGameover || prevPhase !== "gameover") restartVictoryAnim(vImg);
+        } else {
+          vImg.style.display = "none";
+        }
       } else {
         vCard.classList.remove("show");
       }
+      state._prevPhase = state.phase;
 
       if (state.phase === "cutin" && state.buzzer && state.round_token !== lastCutinToken) {
         lastCutinToken = state.round_token;
