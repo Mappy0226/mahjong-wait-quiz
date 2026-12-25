@@ -546,7 +546,7 @@
           <div class="stage-hint">キャラをクリックすると踏み込みポーズ。ソロ正解時は専用キメ演出が発動！</div>
         </div>
         <div class="stage-actor-wrap">
-          <img class="stage-actor" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
+          <img class="stage-actor" id="stage-actor" src="/assets/hawk_flying.png" alt="選択中キャラ">
         </div>
       </div>
 
@@ -712,9 +712,39 @@
   <script>
     const PREFIX = { pin: "circle", sou: "bamboo", man: "character" };
     const CHAR_FILES = {
-      P1: { icon: "hawk_icon.png", cutin: "hawk_cutin.png", victory: "hawk_win.png", label: "鷹", quote: "「一閃で待ちを射抜く」", winQuote: "一閃！", colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"], shape: "slash" },
-      P2: { icon: "cat_icon.png", cutin: "cat_cutin.png", victory: "cat_win.png", label: "猫", quote: "「多面待ちも猫まっしぐらにゃ」", winQuote: "見抜いたにゃ！", colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"], shape: "paw" },
-      P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ", quote: "「慌てず騒がず、全部読む」", winQuote: "お見事。", colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"], shape: "leaf" },
+      P1: {
+        icon: "hawk_icon.png",
+        stage: "hawk_flying.png",
+        cutin: "hawk_cutin.png",
+        victory: "hawk_win.png",
+        label: "鷹",
+        quote: "「一閃で待ちを射抜く」",
+        winQuote: "一閃！",
+        colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"],
+        shape: "slash"
+      },
+      P2: {
+        icon: "cat_icon.png",
+        stage: "cat.png",
+        cutin: "cat_cutin.png",
+        victory: "cat_win.png",
+        label: "猫",
+        quote: "「多面待ちも猫まっしぐらにゃ」",
+        winQuote: "見抜いたにゃ！",
+        colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"],
+        shape: "paw"
+      },
+      P3: {
+        icon: "panda_icon.png",
+        stage: "panda.png",
+        cutin: "panda_cutin.png",
+        victory: "panda_win.png",
+        label: "パンダ",
+        quote: "「慌てず騒がず、全部読む」",
+        winQuote: "お見事。",
+        colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"],
+        shape: "leaf"
+      },
     };
 
     const transparentCache = new Map();
@@ -900,8 +930,8 @@
       document.getElementById("stage-tag").textContent = `${pid} STAGE`;
       document.getElementById("stage-name").textContent = `${info.label}（${pid}）`;
       document.getElementById("stage-line").textContent = info.quote;
-      const winUrl = resolvePlayerAsset(pid, "victory") || resolvePlayerAsset(pid, "icon");
-      if (winUrl) { actor.alt = info.label; loadTransparentAsset(winUrl, actor); }
+      const stageUrl = resolvePlayerAsset(pid, "stage") || resolvePlayerAsset(pid, "victory") || resolvePlayerAsset(pid, "icon");
+      if (stageUrl) { actor.alt = info.label; loadTransparentAsset(stageUrl, actor); }
       triggerStagePose();
     }
     document.getElementById("stage-actor").onclick = () => { triggerStagePose(); playCutinSE(document.getElementById("solo-char").value || "P1"); };
