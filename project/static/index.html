@@ -51,7 +51,29 @@
         radial-gradient(circle at top, #1f8759 0%, var(--bg) 52%, var(--bg-dark) 100%);
       color: #f6f0e2;
       min-height: 100vh;
+      transition: background 0.45s ease;
     }
+    /* 3コンボ以上のフィーバー：盤面外周の輝きのみ強調し、牌の視認性は維持 */
+    body.fever-mode {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 215, 0, 0.025) 0px,
+          rgba(255, 215, 0, 0.025) 2px,
+          transparent 2px,
+          transparent 18px
+        ),
+        radial-gradient(circle at 50% 0%, #3a2a0b 0%, #1b5437 50%, #091d14 100%);
+    }
+    body.fever-mode .table-rail {
+      border-color: #ffe39b;
+      animation: feverGlow 1.15s ease-in-out infinite alternate;
+    }
+    @keyframes feverGlow {
+      from { box-shadow: 0 0 16px rgba(255, 200, 65, 0.30); }
+      to   { box-shadow: 0 0 34px rgba(255, 145, 55, 0.65), 0 0 10px rgba(255, 240, 170, 0.75); }
+    }
+
     .wrap { max-width: 1120px; margin: 0 auto; position: relative; }
 
     .shake { animation: screenShake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
@@ -66,6 +88,18 @@
       0%   { box-shadow: inset 0 0 0 0 rgba(232, 72, 56, 0); }
       30%  { box-shadow: inset 0 0 90px rgba(232, 72, 56, 0.55); }
       100% { box-shadow: inset 0 0 0 0 rgba(232, 72, 56, 0); }
+    }
+    .flash-gold { animation: goldFlash 0.52s ease-out; }
+    @keyframes goldFlash {
+      0%   { box-shadow: inset 0 0 0 0 rgba(255, 227, 155, 0); }
+      18%  { box-shadow: inset 0 0 120px 18px rgba(255, 214, 92, 0.62); }
+      100% { box-shadow: inset 0 0 0 0 rgba(255, 227, 155, 0); }
+    }
+    .punch-zoom { animation: punchZoom 0.34s cubic-bezier(0.16, 1.35, 0.3, 1); }
+    @keyframes punchZoom {
+      0%   { transform: scale(1); }
+      28%  { transform: scale(1.025); }
+      100% { transform: scale(1); }
     }
 
     .top {
@@ -95,6 +129,19 @@
       color: var(--gold-bright);
       font-weight: 700;
     }
+    .combo-pill {
+      display: none;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #241600;
+      background: linear-gradient(180deg, #fff0b8, #f2be4b);
+      border: 1px solid #ffe8a8;
+      box-shadow: 0 0 14px rgba(255, 204, 72, 0.55);
+    }
+    .combo-pill.show { display: inline-flex; align-items: center; gap: 4px; }
+
     .btn {
       padding: 8px 14px;
       border: 1px solid var(--border);
@@ -367,8 +414,9 @@
       border-radius: 6px;
       background: #faf6eb;
       cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
     }
+    .tile-btn:active { transform: translateY(-2px) scale(0.95); }
     .tile-btn.selected {
       border-color: var(--select-blue);
       border-width: 3px;
@@ -408,7 +456,16 @@
       white-space: nowrap;
       pointer-events: none;
     }
-    .tile-btn.answer { border-color: #ff7c38; transform: translateY(-6px); box-shadow: 0 0 16px rgba(255, 124, 56, 0.85); }
+    .tile-btn.answer {
+      border-color: #ffe39b;
+      transform: translateY(-6px);
+      box-shadow: 0 0 20px rgba(255, 198, 60, 0.92), 0 0 8px rgba(255, 255, 255, 0.85);
+      animation: answerPulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes answerPulse {
+      from { transform: translateY(-6px) scale(1.0); }
+      to   { transform: translateY(-11px) scale(1.06); }
+    }
 
     .actions { display: flex; gap: 10px; margin-top: 12px; }
     button.act { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-weight: 700; color: #fff; cursor: pointer; }
@@ -416,6 +473,71 @@
     #solo-submit, #submit-btn { background: linear-gradient(180deg, #376f94, #224760); }
     #solo-next, #host-btn { background: linear-gradient(180deg, #328c64, #1e5c41); }
     #buzz-btn { background: linear-gradient(180deg, #d84938, #992619); }
+
+    /* 外周だけの集中線＆衝撃波（中央の牌・テキストを塞がない） */
+    .speed-lines {
+      display: none;
+      position: fixed;
+      inset: -24%;
+      pointer-events: none;
+      z-index: 46;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 232, 160, 0.22) 0deg 2deg,
+        transparent 2deg 9deg
+      );
+      -webkit-mask-image: radial-gradient(circle, transparent 34%, black 72%);
+      mask-image: radial-gradient(circle, transparent 34%, black 72%);
+      animation: speedSpin 0.48s linear forwards;
+    }
+    .speed-lines.show { display: block; }
+    @keyframes speedSpin {
+      0%   { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      60%  { transform: scale(1.05) rotate(6deg); opacity: 0.65; }
+      100% { transform: scale(1.1) rotate(12deg); opacity: 0; }
+    }
+    .shockwave {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 6px solid rgba(255, 227, 155, 0.92);
+      box-shadow: 0 0 28px rgba(255, 190, 85, 0.8);
+      transform: translate(-50%, -50%) scale(0.2);
+      pointer-events: none;
+      z-index: 47;
+      animation: waveExpand 0.54s cubic-bezier(0.1, 0.85, 0.25, 1) forwards;
+    }
+    @keyframes waveExpand {
+      0%   { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; border-width: 9px; }
+      100% { transform: translate(-50%, -50%) scale(22); opacity: 0; border-width: 1px; }
+    }
+    .float-pop {
+      position: fixed;
+      left: 50%;
+      top: 17%;
+      transform: translate(-50%, -50%);
+      z-index: 62;
+      pointer-events: none;
+      font-size: clamp(1.6rem, 4.2vw, 2.7rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fff6cf;
+      text-shadow:
+        0 0 16px rgba(255, 190, 60, 0.95),
+        0 4px 0 #7a4100,
+        0 10px 22px rgba(0, 0, 0, 0.78);
+      white-space: nowrap;
+      animation: floatPopAnim 0.92s cubic-bezier(0.16, 1.35, 0.3, 1) forwards;
+    }
+    @keyframes floatPopAnim {
+      0%   { transform: translate(-50%, -10%) scale(0.45) rotate(-4deg); opacity: 0; }
+      18%  { transform: translate(-50%, -45%) scale(1.14) rotate(1.5deg); opacity: 1; }
+      72%  { transform: translate(-50%, -62%) scale(1.0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-50%, -95%) scale(1.08); opacity: 0; }
+    }
 
     /* カットイン＆ソロ正解キメ演出（枠なし・光の帯＋透過キャラ） */
     .cutin-overlay, .solo-fx-overlay {
@@ -529,6 +651,7 @@
     <div class="top">
       <h1>清一色 待ち当て早押し対戦（最大3人）</h1>
       <div class="top-actions">
+        <span class="combo-pill" id="combo-pill">🔥 0 COMBO</span>
         <button class="btn btn-sm" id="bgm-toggle-btn" type="button">琴BGM: ON</button>
         <button class="btn btn-sm" id="se-toggle-btn" type="button">拍子木SE: ON</button>
         <span class="status-pill" id="site-online-pill">場内: --人</span>
@@ -543,7 +666,7 @@
           <div class="stage-tag" id="stage-tag">P1 STAGE</div>
           <div class="stage-name" id="stage-name">鷹（P1）</div>
           <div class="stage-line" id="stage-line">「一閃で待ちを射抜く」</div>
-          <div class="stage-hint">キャラをクリックすると踏み込みポーズ。ソロ正解時は専用キメ演出が発動！</div>
+          <div class="stage-hint">キャラをクリックすると踏み込みポーズ。連続正解でピッチ上昇＆フィーバー演出が発動！</div>
         </div>
         <div class="stage-actor-wrap">
           <img class="stage-actor" id="stage-actor" src="/assets/hawk_flying.png" alt="選択中キャラ">
@@ -694,6 +817,7 @@
     </div>
   </div>
 
+  <div class="speed-lines" id="speed-lines"></div>
   <div class="solo-fx-overlay" id="solo-fx-overlay">
     <div class="solo-fx-card" id="solo-fx-card">
       <img id="solo-fx-img" alt="キメ演出">
@@ -721,7 +845,6 @@
         quote: "「一閃で待ちを射抜く」",
         winQuote: "一閃！",
         colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"],
-        shape: "slash"
       },
       P2: {
         icon: "cat_icon.png",
@@ -732,7 +855,6 @@
         quote: "「多面待ちも猫まっしぐらにゃ」",
         winQuote: "見抜いたにゃ！",
         colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"],
-        shape: "paw"
       },
       P3: {
         icon: "panda_icon.png",
@@ -743,7 +865,6 @@
         quote: "「慌てず騒がず、全部読む」",
         winQuote: "お見事。",
         colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"],
-        shape: "leaf"
       },
     };
 
@@ -821,7 +942,7 @@
     let assetFiles = [], mode = "lobby", soloSubmode = "free", soloRun = null, soloTimerStartMs = 0, soloPenaltySec = 0, soloSubmitting = false;
     let rankingModeTab = "time_attack_5", myBestRank = null, playedTimeAttack = false, playedSuddenDeath = false, lastShareText = "";
     let current = null, selected = new Set(), ws = null, myId = null, isHost = false, state = null, localRemaining = 0;
-    let lastCutinToken = -1, lastPeerTickAt = 0, confettiRaf = null;
+    let lastCutinToken = -1, confettiRaf = null, currentCombo = 0;
 
     // ===== 和風サウンド =====
     let audioCtx = null, bgmTimer = null, bgmStep = 0;
@@ -867,13 +988,76 @@
       if ((mode === "private" || mode === "public") && state && state.buzzer) return state.buzzer;
       return myId || "P1";
     }
+    function playSelectTileSE(count = 1) {
+      const pid = getActiveCharPid();
+      const base = pid === "P2" ? 1680 : pid === "P3" ? 1120 : 1460;
+      const stepMul = Math.pow(1.045, Math.min(Math.max(count - 1, 0), 8));
+      playHyoshigi(base * stepMul, 0.075, 0);
+    }
     function playClickSE() { const pid = getActiveCharPid(); playHyoshigi(pid === "P2" ? 1780 : pid === "P3" ? 1160 : 1520, 0.08, 0); }
     function playBuzzSE(pid = "P1") { playHyoshigi(pid === "P2" ? 1920 : pid === "P3" ? 980 : 1680, 0.15, 0); }
     function playCutinSE(pid = "P1") { playNoiseBurst(0.18, 0.08, 0); playTone(pid === "P3" ? 392 : 587.33, 0.24, "triangle", 0.09, 0.03, 1174.66); }
-    function playCorrectSE() { playTone(587.33, 0.14, "triangle", 0.13, 0); playTone(880, 0.16, "triangle", 0.14, 0.14); playTone(1174.66, 0.34, "triangle", 0.15, 0.26); }
+    function playDopamineCorrectSE(combo = 1) {
+      if (!seEnabled) return;
+      const ctx = ensureAudioContext(); if (!ctx) return;
+      const pitchMul = Math.pow(1.06, Math.min(Math.max(combo - 1, 0), 10));
+      playTone(130, 0.22, "sine", 0.22, 0, 42);
+      playHyoshigi(1520 * Math.min(pitchMul, 1.38), 0.11, 0);
+      playTone(587.33 * pitchMul, 0.14, "triangle", 0.13, 0.02);
+      playTone(880.00 * pitchMul, 0.16, "triangle", 0.14, 0.09);
+      playTone(1174.66 * pitchMul, 0.34, "triangle", 0.16, 0.16);
+      if (combo >= 3) playTone(1760.00 * pitchMul, 0.4, "sine", 0.1, 0.22);
+    }
     function playWrongSE() { playHyoshigi(460, 0.12, 0); playTone(185, 0.26, "sawtooth", 0.08, 0.04, 135); }
     function playTimeoutSE() { playTone(440, 0.18, "triangle", 0.1, 0, 392); playTone(220, 0.44, "triangle", 0.1, 0.24, 196); }
     function playVictoryFanfare(pid = "P1") { playHyoshigi(pid === "P3" ? 1160 : 1567.98, 0.14, 0); [587.33, 783.99, 880, 1174.66].forEach((f, i) => playTone(f, 0.2, "triangle", 0.14, 0.05 + i * 0.12)); }
+
+    function syncComboHud() {
+      const pill = document.getElementById("combo-pill");
+      if (!pill) return;
+      if (currentCombo >= 2) {
+        pill.textContent = currentCombo >= 3 ? `🔥 ${currentCombo} COMBO FEVER` : `⚡ ${currentCombo} COMBO`;
+        pill.classList.add("show");
+      } else {
+        pill.classList.remove("show");
+      }
+      document.body.classList.toggle("fever-mode", currentCombo >= 3);
+    }
+    function resetCombo() {
+      currentCombo = 0;
+      syncComboHud();
+    }
+
+    function triggerDopamineBurst(pid = "P1", combo = 1, customText = "") {
+      const wrap = document.querySelector(".wrap");
+      wrap.classList.remove("flash-gold", "punch-zoom", "shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("flash-gold", "punch-zoom");
+      if (combo >= 2) wrap.classList.add("shake");
+
+      const lines = document.getElementById("speed-lines");
+      if (lines) {
+        lines.classList.remove("show");
+        void lines.offsetWidth;
+        lines.classList.add("show");
+        clearTimeout(triggerDopamineBurst._lt);
+        triggerDopamineBurst._lt = setTimeout(() => lines.classList.remove("show"), 520);
+      }
+
+      const wave = document.createElement("div");
+      wave.className = "shockwave";
+      document.body.appendChild(wave);
+      setTimeout(() => wave.remove(), 580);
+
+      const pop = document.createElement("div");
+      pop.className = "float-pop";
+      pop.textContent = customText || (combo >= 5 ? `🔥 ${combo} COMBO!! 神域` : combo >= 3 ? `⚡ ${combo} COMBO!!` : combo === 2 ? "2 COMBO!" : "PERFECT!");
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 960);
+
+      syncComboHud();
+      triggerConfetti(pid, Math.min(250, 90 + combo * 32));
+    }
 
     function startBGM() {
       if (!bgmEnabled || bgmTimer) return;
@@ -1090,7 +1274,14 @@
         if (!canSelect && peerSet.has(n)) { btn.classList.add("peer-selected"); btn.dataset.peerLabel = peerLabel; }
         if (waits && waits.includes(n)) btn.classList.add("answer");
         const img = document.createElement("img"); img.src = tileSrc(suit, n); btn.appendChild(img);
-        btn.onclick = () => { if (!canSelect) return; selected.has(n) ? selected.delete(n) : selected.add(n); playClickSE(); sendPreviewSelection(); drawTiles(suit, hand, canSelect, waits, peerSelected, peerLabel); syncBattleBtns(); };
+        btn.onclick = () => {
+          if (!canSelect) return;
+          selected.has(n) ? selected.delete(n) : selected.add(n);
+          playSelectTileSE(selected.size);
+          sendPreviewSelection();
+          drawTiles(suit, hand, canSelect, waits, peerSelected, peerLabel);
+          syncBattleBtns();
+        };
         chEl.appendChild(btn);
       }
       renderPreviewChips(peerSelected, peerLabel);
@@ -1104,7 +1295,7 @@
     }
 
     function showLobby() {
-      playClickSE(); mode = "lobby"; leaveCurrentRoomSocket(); state = null; soloRun = null; myId = null; isHost = false; selected.clear();
+      playClickSE(); resetCombo(); mode = "lobby"; leaveCurrentRoomSocket(); state = null; soloRun = null; myId = null; isHost = false; selected.clear();
       document.getElementById("cutin-overlay").classList.remove("show"); document.getElementById("solo-fx-overlay").classList.remove("show"); document.getElementById("wrong-overlay").classList.remove("show"); document.getElementById("victory-card").classList.remove("show");
       document.getElementById("lobby-panel").style.display = ""; document.getElementById("game-area").style.display = "none"; document.getElementById("back-lobby-btn").style.display = "none";
       document.getElementById("conn-pill").textContent = "モード選択中"; document.getElementById("public-match-status").textContent = "待機中";
@@ -1112,7 +1303,7 @@
     }
 
     function enterGameArea(nextMode, pillText) {
-      mode = nextMode; document.getElementById("lobby-panel").style.display = "none"; document.getElementById("game-area").style.display = ""; document.getElementById("back-lobby-btn").style.display = "";
+      resetCombo(); mode = nextMode; document.getElementById("lobby-panel").style.display = "none"; document.getElementById("game-area").style.display = ""; document.getElementById("back-lobby-btn").style.display = "";
       document.getElementById("conn-pill").textContent = pillText; document.getElementById("victory-card").classList.remove("show"); sendPresenceHeartbeat();
     }
 
@@ -1182,8 +1373,17 @@
           const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ waits: current.waits, selected: [...selected] }) });
           const d = await r.json();
           document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
-          if (d.correct) { triggerSoloCorrectCutin(activePid); triggerConfetti(activePid); playCorrectSE(); }
-          else { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
+          if (d.correct) {
+            currentCombo += 1;
+            triggerSoloCorrectCutin(activePid);
+            triggerDopamineBurst(activePid, currentCombo);
+            playDopamineCorrectSE(currentCombo);
+          } else {
+            resetCombo();
+            triggerWrongMark();
+            triggerScreenShake(true);
+            playWrongSE();
+          }
           selected.clear();
           drawTiles(current.suit, current.hand, false, d.waits, null);
         } finally { soloSubmitting = false; }
@@ -1197,23 +1397,40 @@
         if (d.error) { document.getElementById("msg").textContent = d.error; return; }
         if (d.mode === "time_attack_5") {
           soloRun.mistakes = d.mistakes; soloPenaltySec = Number(d.penalty_sec || 0);
-          if (!d.correct) { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); document.getElementById("msg").textContent = `不正解！ +${d.added_penalty_sec}秒`; renderSoloHud(); return; }
+          if (!d.correct) {
+            resetCombo();
+            triggerWrongMark();
+            triggerScreenShake(true);
+            playWrongSE();
+            document.getElementById("msg").textContent = `不正解！ +${d.added_penalty_sec}秒`;
+            renderSoloHud();
+            return;
+          }
+          currentCombo += 1;
           if (d.finished) {
             soloRun.finished = true; setTimerGauge(1, false); document.getElementById("solo-submit").disabled = true;
-            triggerSoloCorrectCutin(activePid); triggerConfetti(activePid); playVictoryFanfare(activePid);
+            triggerSoloCorrectCutin(activePid);
+            triggerDopamineBurst(activePid, currentCombo, `🏆 完走 ${formatTimeSec(d.time_sec)}`);
+            playVictoryFanfare(activePid);
             selected.clear(); drawTiles(current.suit, current.hand, false, d.waits, null);
             showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, d.rank ? `ランキング ${d.rank}位` : "", soloRun.char, `タイムアタック5問完走 ${formatTimeSec(d.time_sec)}`);
             renderRankingTable("time_attack_5", d.ranking || []); return;
           }
-          playCorrectSE(); triggerSoloCorrectCutin(activePid); triggerConfetti(activePid, 42);
+          playDopamineCorrectSE(currentCombo);
+          triggerSoloCorrectCutin(activePid);
+          triggerDopamineBurst(activePid, currentCombo);
           soloRun.question_index = d.question_index; current = d.question; selected.clear();
           renderSoloHud(); drawTiles(current.suit, current.hand, true, null, null); return;
         }
         if (d.correct) {
-          playCorrectSE(); triggerSoloCorrectCutin(activePid); triggerConfetti(activePid, 42);
+          currentCombo += 1;
+          playDopamineCorrectSE(currentCombo);
+          triggerSoloCorrectCutin(activePid);
+          triggerDopamineBurst(activePid, currentCombo);
           soloRun.streak = d.streak; soloRun.question_index = d.question_index; current = d.question; selected.clear();
           renderSoloHud(); drawTiles(current.suit, current.hand, true, null, null);
         } else {
+          resetCombo();
           soloRun.finished = true; document.getElementById("solo-submit").disabled = true;
           triggerWrongMark(); triggerScreenShake(true); playTimeoutSE();
           selected.clear(); drawTiles(current.suit, current.hand, false, d.waits, null);
@@ -1242,8 +1459,8 @@
       const pieces = Array.from({ length: count }, () => ({
         x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
         w: 10 + Math.random() * 8, h: 5 + Math.random() * 5,
-        vx: (Math.random() - 0.5) * 4, vy: 2.6 + Math.random() * 4,
-        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25,
+        vx: (Math.random() - 0.5) * 4.5, vy: 2.6 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.26,
         color: info.colors[Math.floor(Math.random() * info.colors.length)],
       }));
       if (confettiRaf) cancelAnimationFrame(confettiRaf);
@@ -1316,6 +1533,7 @@
       else drawTiles(null, [], false, null, null);
       if (state.phase === "cutin" && state.buzzer && state.round_token !== lastCutinToken) {
         lastCutinToken = state.round_token; playBuzzSE(state.buzzer); playCutinSE(state.buzzer);
+        triggerDopamineBurst(state.buzzer, 1, `${state.buzzer} 一閃!!`);
         const o = document.getElementById("cutin-overlay"), img = document.getElementById("cutin-img");
         o.classList.remove("char-P1", "char-P2", "char-P3"); o.classList.add(`char-${state.buzzer}`);
         document.getElementById("cutin-text").textContent = `CUT IN! ${state.buzzer}`;
@@ -1340,7 +1558,7 @@
     document.getElementById("join-private-btn").onclick = () => { const id = document.getElementById("private-room-id").value.trim().toUpperCase(); if (id) connectBattleSocket("private", id); };
     document.getElementById("quick-public-btn").onclick = async () => { const data = await (await fetch("/api/rooms/public/join", { method: "POST" })).json(); connectBattleSocket("public", String(data.room_id || "").toUpperCase()); };
     document.getElementById("solo-submit").onclick = submitSoloAnswer;
-    document.getElementById("solo-next").onclick = () => soloSubmode === "free" ? loadSoloFree() : startSoloRun(soloSubmode);
+    document.getElementById("solo-next").onclick = () => { resetCombo(); soloSubmode === "free" ? loadSoloFree() : startSoloRun(soloSubmode); };
     document.getElementById("buzz-btn").onclick = () => ws?.send(JSON.stringify({ type: "buzz" }));
     document.getElementById("submit-btn").onclick = () => { if (!selected.size) return; ws?.send(JSON.stringify({ type: "answer", selected: [...selected] })); selected.clear(); syncBattleBtns(); };
     document.getElementById("host-btn").onclick = () => { if (!state) return; ws?.send(JSON.stringify({ type: state.phase === "result" ? "next_round" : "start_game" })); };
@@ -1349,14 +1567,14 @@
       if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
       if (mode === "solo") {
         if (e.key >= "1" && e.key <= "9" && current && !(soloRun && soloRun.finished)) {
-          const n = Number(e.key); selected.has(n) ? selected.delete(n) : selected.add(n); playClickSE(); drawTiles(current.suit, current.hand, true, null, null);
+          const n = Number(e.key); selected.has(n) ? selected.delete(n) : selected.add(n); playSelectTileSE(selected.size); drawTiles(current.suit, current.hand, true, null, null);
         } else if (e.code === "Enter") { e.preventDefault(); submitSoloAnswer(); }
-        else if (e.code === "Space") { e.preventDefault(); soloSubmode === "free" ? loadSoloFree() : startSoloRun(soloSubmode); }
+        else if (e.code === "Space") { e.preventDefault(); resetCombo(); soloSubmode === "free" ? loadSoloFree() : startSoloRun(soloSubmode); }
       }
     });
 
     (async () => {
-      syncAudioButtons();
+      syncAudioButtons(); syncComboHud();
       document.getElementById("solo-name").value = localStorage.getItem("mwq_solo_name") || "";
       document.getElementById("solo-char").value = localStorage.getItem("mwq_solo_char") || "P1";
       lockSoloNameIfSet(); syncRosterSelection(); syncSoloLobbyControls();
