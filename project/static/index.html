@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>清一色 待ち当て早押し対戦</title>
 
-  <!-- リンクカード（LINE / Discord / X 共通） -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="清一色 待ち当て早押し対戦">
   <meta property="og:title" content="清一色 待ち当て早押し対戦">
@@ -14,7 +13,6 @@
   <meta property="og:url" content="https://mahjong-wait-quiz.onrender.com/">
   <meta property="og:image" content="https://mahjong-wait-quiz.onrender.com/assets/ogp.png">
 
-  <!-- X（旧Twitter）用 -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="清一色 待ち当て早押し対戦">
   <meta name="twitter:description" content="最大3人で遊べる麻雀の待ち当てクイズゲーム。ソロ練習・タイムアタック・サドンデス対応。">
@@ -56,19 +54,14 @@
     }
     .wrap { max-width: 1120px; margin: 0 auto; position: relative; }
 
-    /* 画面揺れ・フラッシュ */
-    .shake {
-      animation: screenShake 0.3s cubic-bezier(.36,.07,.19,.97) both;
-    }
+    .shake { animation: screenShake 0.3s cubic-bezier(.36,.07,.19,.97) both; }
     @keyframes screenShake {
       10%, 90% { transform: translate3d(-3px, 1px, 0); }
       20%, 80% { transform: translate3d(5px, -2px, 0); }
       30%, 50%, 70% { transform: translate3d(-7px, 2px, 0); }
       40%, 60% { transform: translate3d(7px, -1px, 0); }
     }
-    .flash-red {
-      animation: redFlash 0.45s ease;
-    }
+    .flash-red { animation: redFlash 0.45s ease; }
     @keyframes redFlash {
       0%   { box-shadow: inset 0 0 0 0 rgba(232, 72, 56, 0); }
       30%  { box-shadow: inset 0 0 90px rgba(232, 72, 56, 0.55); }
@@ -93,6 +86,15 @@
       text-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
     }
     .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      color: var(--gold-bright);
+      font-weight: 700;
+    }
     .btn {
       padding: 8px 14px;
       border: 1px solid var(--border);
@@ -122,7 +124,6 @@
       margin-bottom: 12px;
     }
 
-    /* 麻雀卓の縁（問題画面用） */
     .table-rail {
       background:
         linear-gradient(180deg, rgba(255, 227, 155, 0.08), rgba(0, 0, 0, 0.28)),
@@ -136,226 +137,99 @@
     .table-rail .panel {
       margin-bottom: 0;
       border-radius: 9px;
-      background:
-        radial-gradient(circle at 50% 0%, rgba(45, 148, 102, 0.28), rgba(9, 25, 18, 0.92) 78%);
+      background: radial-gradient(circle at 50% 0%, rgba(45, 148, 102, 0.28), rgba(9, 25, 18, 0.92) 78%);
     }
-    #choices-panel {
-      padding-top: 22px;
-      overflow: visible;
-    }
+    #choices-panel { padding-top: 22px; overflow: visible; }
 
-    /* ロビー：奥行きと残像のあるキャラステージ */
+    /* 枠なし・背景同化型のキャラステージ */
     .char-stage {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 20px;
-      min-height: 208px;
-      padding: 18px 26px;
+      min-height: 196px;
+      padding: 18px 28px;
       border-radius: 12px;
       margin-bottom: 12px;
       overflow: hidden;
       border: 1px solid rgba(255, 227, 155, 0.42);
-      background: radial-gradient(circle at 74% 52%, rgba(255, 190, 85, 0.22), rgba(9, 24, 18, 0.96) 72%);
-      transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+      background: radial-gradient(circle at 78% 50%, rgba(255, 190, 85, 0.22), rgba(9, 24, 18, 0.96) 72%);
+      transition: background 0.35s ease, border-color 0.35s ease;
     }
     .char-stage.char-P1 {
       border-color: #ffbe55;
-      box-shadow: 0 0 32px rgba(255, 190, 85, 0.16);
-      background:
-        linear-gradient(115deg, transparent 52%, rgba(255, 190, 85, 0.08) 68%, transparent 82%),
-        radial-gradient(circle at 76% 52%, rgba(201, 59, 43, 0.32), rgba(14, 24, 19, 0.97) 72%);
+      background: radial-gradient(circle at 80% 50%, rgba(201, 59, 43, 0.26), rgba(12, 24, 18, 0.97) 72%);
     }
     .char-stage.char-P2 {
       border-color: #67e8f9;
-      box-shadow: 0 0 32px rgba(103, 232, 249, 0.18);
-      background:
-        radial-gradient(circle at 76% 50%, rgba(103, 232, 249, 0.20), transparent 44%),
-        radial-gradient(circle at 76% 50%, rgba(139, 92, 246, 0.30), rgba(12, 20, 28, 0.97) 76%);
+      background: radial-gradient(circle at 80% 50%, rgba(139, 92, 246, 0.26), rgba(11, 20, 28, 0.97) 74%);
     }
     .char-stage.char-P3 {
       border-color: #6ee7b7;
-      box-shadow: 0 0 32px rgba(110, 231, 183, 0.18);
-      background:
-        radial-gradient(circle at 76% 52%, rgba(16, 185, 129, 0.28), rgba(9, 29, 24, 0.97) 74%);
+      background: radial-gradient(circle at 80% 50%, rgba(16, 185, 129, 0.25), rgba(9, 29, 24, 0.97) 74%);
     }
-    .stage-speedlines {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      opacity: 0.28;
-      background: repeating-linear-gradient(
-        -12deg,
-        transparent 0px,
-        transparent 16px,
-        rgba(255, 227, 155, 0.22) 17px,
-        transparent 19px
-      );
-      animation: speedSweep 2.6s linear infinite;
-    }
-    .char-stage.char-P2 .stage-speedlines {
-      background: repeating-linear-gradient(
-        90deg,
-        transparent 0px,
-        transparent 28px,
-        rgba(103, 232, 249, 0.16) 29px,
-        transparent 31px
-      );
-      animation: catGridSweep 4s linear infinite;
-    }
-    .char-stage.char-P3 .stage-speedlines {
-      background: radial-gradient(circle at 76% 55%, rgba(110, 231, 183, 0.22) 0 18px, transparent 19px 44px, rgba(110, 231, 183, 0.14) 45px 46px, transparent 47px);
-      animation: none;
-    }
-    @keyframes speedSweep {
-      0%   { transform: translateX(-28px); }
-      100% { transform: translateX(28px); }
-    }
-    @keyframes catGridSweep {
-      0%   { transform: translateY(0); }
-      100% { transform: translateY(-28px); }
-    }
-
-    .stage-info { position: relative; z-index: 2; max-width: 560px; }
+    .stage-info { position: relative; z-index: 2; max-width: 610px; }
     .stage-tag {
       display: inline-block;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 900;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(255, 227, 155, 0.16);
+      background: rgba(255, 227, 155, 0.14);
       border: 1px solid var(--gold);
       color: var(--gold-bright);
       margin-bottom: 8px;
     }
     .stage-name { font-size: 1.55rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.06em; }
     .stage-line { margin-top: 6px; font-size: 1rem; color: #f6f0e2; font-weight: 700; }
-    .stage-hint { margin-top: 8px; font-size: 0.82rem; color: rgba(246, 240, 226, 0.78); }
+    .stage-hint { margin-top: 8px; font-size: 0.82rem; color: rgba(246, 240, 226, 0.76); }
 
-    /* 白背景をぼかして溶け込ませる切り抜きステージ */
     .stage-actor-wrap {
       position: relative;
       z-index: 2;
-      width: 248px;
-      height: 174px;
+      width: 210px;
+      height: 162px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .stage-ring {
-      position: absolute;
-      bottom: 4px;
-      width: 176px;
-      height: 34px;
-      border-radius: 50%;
-      border: 2px solid rgba(255, 227, 155, 0.45);
-      background: radial-gradient(circle, rgba(255, 227, 155, 0.24), transparent 72%);
-      box-shadow: 0 0 24px rgba(255, 190, 85, 0.28);
-      animation: ringPulse 2.8s ease-in-out infinite;
-    }
-    .char-stage.char-P2 .stage-ring {
-      border-color: rgba(103, 232, 249, 0.55);
-      background: radial-gradient(circle, rgba(103, 232, 249, 0.28), transparent 72%);
-      box-shadow: 0 0 24px rgba(103, 232, 249, 0.35);
-    }
-    .char-stage.char-P3 .stage-ring {
-      border-color: rgba(110, 231, 183, 0.55);
-      background: radial-gradient(circle, rgba(110, 231, 183, 0.26), transparent 72%);
-      box-shadow: 0 0 24px rgba(110, 231, 183, 0.32);
-    }
-    @keyframes ringPulse {
-      0%, 100% { transform: scale(0.94); opacity: 0.7; }
-      50%      { transform: scale(1.08); opacity: 1; }
-    }
-
-    .cutout-mask {
-      -webkit-mask-image: radial-gradient(ellipse 74% 78% at 50% 48%, #000 56%, rgba(0, 0, 0, 0.55) 76%, transparent 98%);
-      mask-image: radial-gradient(ellipse 74% 78% at 50% 48%, #000 56%, rgba(0, 0, 0, 0.55) 76%, transparent 98%);
-    }
-
     .stage-actor {
-      position: relative;
-      z-index: 2;
-      max-height: 162px;
-      max-width: 226px;
-      object-fit: cover;
+      max-height: 158px;
+      max-width: 205px;
+      object-fit: contain;
       cursor: pointer;
-      filter: contrast(1.06) saturate(1.12) drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65));
-      transform-origin: 50% 88%;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
+      transform-origin: 50% 85%;
     }
-    .stage-afterimage {
-      position: absolute;
-      z-index: 1;
-      max-height: 162px;
-      max-width: 226px;
-      object-fit: cover;
-      opacity: 0;
-      pointer-events: none;
-      filter: blur(2px) brightness(1.25);
-      transform-origin: 50% 88%;
-    }
-    .char-stage.char-P1 .stage-actor {
-      animation: hawkBreath 3.2s ease-in-out infinite;
-    }
-    .char-stage.char-P1 .stage-afterimage {
-      animation: hawkGhost 3.2s ease-in-out infinite;
-    }
-    .char-stage.char-P2 .stage-actor {
-      animation: catPounce 2.4s cubic-bezier(0.35, 0.1, 0.25, 1) infinite;
-    }
-    .char-stage.char-P2 .stage-afterimage {
-      animation: catGhost 2.4s cubic-bezier(0.35, 0.1, 0.25, 1) infinite;
-    }
-    .char-stage.char-P3 .stage-actor {
-      animation: pandaCalm 4.2s ease-in-out infinite;
-    }
-    .char-stage.char-P3 .stage-afterimage {
-      animation: pandaGhost 4.2s ease-in-out infinite;
-    }
-    .stage-actor.pose-hit {
-      animation: poseLunge 0.62s cubic-bezier(0.16, 1.35, 0.28, 1) !important;
-    }
+    .char-stage.char-P1 .stage-actor { animation: hawkIdle 3.2s ease-in-out infinite; }
+    .char-stage.char-P2 .stage-actor { animation: catIdle 2.3s cubic-bezier(0.35, 0.1, 0.25, 1) infinite; }
+    .char-stage.char-P3 .stage-actor { animation: pandaIdle 4.2s ease-in-out infinite; }
+    .stage-actor.pose-hit { animation: poseStrike 0.58s cubic-bezier(0.16, 1.35, 0.28, 1) !important; }
 
-    @keyframes hawkBreath {
-      0%, 100% { transform: translate3d(0, 0, 0) skewX(-2deg) scale(1); }
-      45%      { transform: translate3d(6px, -6px, 0) skewX(2.5deg) scale(1.03); }
-      75%      { transform: translate3d(-3px, -2px, 0) skewX(-1deg) scale(1.01); }
-    }
-    @keyframes hawkGhost {
-      0%, 35% { opacity: 0; transform: translate3d(-16px, 0, 0) scale(0.98); }
-      55%      { opacity: 0.26; transform: translate3d(-24px, -4px, 0) scale(1.02); }
-      85%, 100% { opacity: 0; transform: translate3d(-36px, 0, 0) scale(0.96); }
-    }
-    @keyframes catPounce {
-      0%, 100% { transform: translate3d(0, 0, 0) scaleY(1) scaleX(1); }
-      18%      { transform: translate3d(-4px, 6px, 0) scaleY(0.88) scaleX(1.09); }
-      42%      { transform: translate3d(5px, -14px, 0) scaleY(1.06) scaleX(0.96) rotate(3deg); }
-      68%      { transform: translate3d(0, 3px, 0) scaleY(0.93) scaleX(1.05) rotate(-2deg); }
-    }
-    @keyframes catGhost {
-      0%, 32% { opacity: 0; transform: translate3d(0, 0, 0); }
-      48%      { opacity: 0.22; transform: translate3d(-14px, -6px, 0) scale(0.96); }
-      75%, 100% { opacity: 0; transform: translate3d(-24px, 4px, 0); }
-    }
-    @keyframes pandaCalm {
+    @keyframes hawkIdle {
       0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50%      { transform: translate3d(0, -4px, 0) scale(1.025, 1.035); }
+      50%      { transform: translate3d(5px, -5px, 0) scale(1.03); }
     }
-    @keyframes pandaGhost {
-      0%, 100% { opacity: 0; transform: scale(1); }
-      50%      { opacity: 0.16; transform: scale(1.09); }
+    @keyframes catIdle {
+      0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
+      22%      { transform: translate3d(0, 5px, 0) scaleY(0.9); }
+      48%      { transform: translate3d(0, -11px, 0) scaleY(1.05); }
     }
-    @keyframes poseLunge {
-      0%   { transform: translate3d(-22px, 4px, 0) scale(0.92); filter: brightness(1.45) drop-shadow(0 0 18px rgba(255, 227, 155, 0.7)); }
-      42%  { transform: translate3d(12px, -8px, 0) scale(1.12); filter: brightness(1.25) drop-shadow(0 0 24px rgba(255, 227, 155, 0.8)); }
+    @keyframes pandaIdle {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%      { transform: translate3d(0, -4px, 0) scale(1.025); }
+    }
+    @keyframes poseStrike {
+      0%   { transform: translate3d(-18px, 0, 0) scale(0.92); filter: brightness(1.4) drop-shadow(0 0 16px rgba(255, 227, 155, 0.65)); }
+      45%  { transform: translate3d(10px, -6px, 0) scale(1.1); filter: brightness(1.2) drop-shadow(0 0 22px rgba(255, 227, 155, 0.75)); }
       100% { transform: translate3d(0, 0, 0) scale(1); }
-    }
-    @media (max-width: 720px) {
-      .char-stage { flex-direction: column-reverse; text-align: center; padding: 16px; }
-      .stage-speedlines { opacity: 0.16; }
     }
 
     /* 雀士ショーケース */
@@ -365,9 +239,7 @@
       gap: 10px;
       margin-bottom: 12px;
     }
-    @media (max-width: 820px) {
-      .roster-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 820px) { .roster-grid { grid-template-columns: 1fr; } }
     .roster-card {
       display: flex;
       align-items: center;
@@ -377,33 +249,14 @@
       background: var(--panel-strong);
       border: 1px solid var(--border);
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
     .roster-card:hover { transform: translateY(-2px); border-color: var(--gold); }
-    .roster-card.active[data-char="P1"] {
-      border-color: #ffbe55;
-      box-shadow: 0 0 0 1px rgba(255, 190, 85, 0.5), 0 8px 18px rgba(201, 59, 43, 0.28);
-      background: linear-gradient(135deg, rgba(72, 26, 18, 0.88), rgba(11, 28, 21, 0.94));
-    }
-    .roster-card.active[data-char="P2"] {
-      border-color: #67e8f9;
-      box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.5), 0 8px 18px rgba(139, 92, 246, 0.28);
-      background: linear-gradient(135deg, rgba(46, 26, 74, 0.88), rgba(11, 28, 21, 0.94));
-    }
-    .roster-card.active[data-char="P3"] {
-      border-color: #6ee7b7;
-      box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.5), 0 8px 18px rgba(16, 185, 129, 0.28);
-      background: linear-gradient(135deg, rgba(16, 56, 46, 0.9), rgba(11, 28, 21, 0.94));
-    }
-    .roster-card.locked {
-      opacity: 0.55;
-      filter: grayscale(0.65);
-      cursor: not-allowed;
-    }
-    .roster-card.locked:hover {
-      transform: none;
-      border-color: var(--border);
-    }
+    .roster-card.active[data-char="P1"] { border-color: #ffbe55; background: linear-gradient(135deg, rgba(72, 26, 18, 0.88), rgba(11, 28, 21, 0.94)); }
+    .roster-card.active[data-char="P2"] { border-color: #67e8f9; background: linear-gradient(135deg, rgba(46, 26, 74, 0.88), rgba(11, 28, 21, 0.94)); }
+    .roster-card.active[data-char="P3"] { border-color: #6ee7b7; background: linear-gradient(135deg, rgba(16, 56, 46, 0.9), rgba(11, 28, 21, 0.94)); }
+    .roster-card.locked { opacity: 0.55; filter: grayscale(0.65); cursor: not-allowed; }
+    .roster-card.locked:hover { transform: none; border-color: var(--border); }
     .roster-card img {
       width: 48px;
       height: 48px;
@@ -416,15 +269,8 @@
     .roster-sub { font-size: 0.76rem; color: var(--peer); font-weight: 700; }
     .roster-quote { font-size: 0.78rem; color: rgba(246, 240, 226, 0.82); margin-top: 2px; }
 
-    /* 初期モード選択（3分割） */
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 860px) {
-      .mode-grid { grid-template-columns: 1fr; }
-    }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 860px) { .mode-grid { grid-template-columns: 1fr; } }
     .mode-card {
       background: var(--panel-strong);
       border: 1px solid var(--border);
@@ -457,15 +303,7 @@
       font-weight: 600;
     }
 
-    /* ランキング */
-    .ranking-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .ranking-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .ranking-tabs { display: flex; gap: 8px; }
     .ranking-tab {
       padding: 6px 12px;
@@ -478,43 +316,18 @@
       font-size: 0.82rem;
       cursor: pointer;
     }
-    .ranking-tab.active {
-      background: linear-gradient(180deg, #f2cf82, #c99a3e);
-      color: #19150e;
-      border-color: #ffe39b;
-    }
-    .ranking-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.88rem;
-    }
-    .ranking-table th, .ranking-table td {
-      padding: 7px 8px;
-      border-bottom: 1px solid rgba(232, 201, 138, 0.16);
-      text-align: left;
-    }
+    .ranking-tab.active { background: linear-gradient(180deg, #f2cf82, #c99a3e); color: #19150e; border-color: #ffe39b; }
+    .ranking-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    .ranking-table th, .ranking-table td { padding: 7px 8px; border-bottom: 1px solid rgba(232, 201, 138, 0.16); text-align: left; }
     .ranking-table th { color: var(--gold); font-size: 0.8rem; }
     .ranking-table tr.rank-1 td:first-child { color: #ffe39b; font-weight: 900; }
     .ranking-table tr.rank-2 td:first-child { color: #e2e8f0; font-weight: 900; }
     .ranking-table tr.rank-3 td:first-child { color: #f59e0b; font-weight: 900; }
     .ranking-table tr.is-me { background: rgba(56, 189, 248, 0.14); }
     .ranking-char-cell { display: flex; align-items: center; gap: 6px; }
-    .ranking-char-cell img {
-      width: 24px;
-      height: 24px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-    }
+    .ranking-char-cell img { width: 24px; height: 24px; object-fit: cover; border-radius: 50%; border: 1px solid var(--border); }
 
-    /* HUD＆タイマーゲージ */
-    .hud-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
     .players { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .player-badge {
       display: flex;
@@ -526,94 +339,27 @@
       background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(232, 201, 138, 0.25);
     }
-    .player-badge.active-buzzer[data-char="P1"] {
-      border-color: #ffbe55;
-      box-shadow: 0 0 15px rgba(255, 190, 85, 0.75);
-      background: rgba(135, 34, 22, 0.72);
-    }
-    .player-badge.active-buzzer[data-char="P2"] {
-      border-color: #67e8f9;
-      box-shadow: 0 0 15px rgba(103, 232, 249, 0.75);
-      background: rgba(76, 36, 122, 0.72);
-    }
-    .player-badge.active-buzzer[data-char="P3"] {
-      border-color: #6ee7b7;
-      box-shadow: 0 0 15px rgba(110, 231, 183, 0.75);
-      background: rgba(18, 92, 72, 0.74);
-    }
-    .player-badge img {
-      width: 32px;
-      height: 32px;
-      object-fit: cover;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.12);
-    }
+    .player-badge.active-buzzer[data-char="P1"] { border-color: #ffbe55; background: rgba(135, 34, 22, 0.72); }
+    .player-badge.active-buzzer[data-char="P2"] { border-color: #67e8f9; background: rgba(76, 36, 122, 0.72); }
+    .player-badge.active-buzzer[data-char="P3"] { border-color: #6ee7b7; background: rgba(18, 92, 72, 0.74); }
+    .player-badge img { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; border: 1px solid var(--border); }
     .player-badge.failed { opacity: 0.45; }
     .timer-wrap { min-width: 170px; text-align: right; }
     .timer { font-size: 1.15rem; font-weight: 800; color: var(--gold-bright); letter-spacing: 0.04em; }
     .timer.urgent { color: #ff6b5b; animation: timerPulse 0.55s ease-in-out infinite; }
-    @keyframes timerPulse {
-      0%, 100% { transform: scale(1); }
-      50% { transform: scale(1.07); }
-    }
-    .timer-bar {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .timer-bar-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, var(--peer), var(--gold-bright));
-      transition: width 0.1s linear;
-    }
-    .timer-bar-fill.urgent {
-      background: linear-gradient(90deg, #ff7c38, #ef4444);
-    }
+    @keyframes timerPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+    .timer-bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); overflow: hidden; margin-top: 4px; }
+    .timer-bar-fill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--peer), var(--gold-bright)); transition: width 0.1s linear; }
+    .timer-bar-fill.urgent { background: linear-gradient(90deg, #ff7c38, #ef4444); }
 
-    /* メッセージ＆選択プレビュー帯 */
-    .msg-panel {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .preview-chips {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-      flex-wrap: wrap;
-      font-size: 0.8rem;
-    }
-    .preview-chip {
-      background: rgba(56, 189, 248, 0.22);
-      border: 1px solid var(--select-blue);
-      color: #e0f2fe;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-weight: 800;
-    }
-    .preview-chip.peer {
-      background: rgba(82, 229, 212, 0.2);
-      border-color: var(--peer);
-      color: #ccfbf1;
-    }
+    .msg-panel { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .preview-chips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; font-size: 0.8rem; }
+    .preview-chip { background: rgba(56, 189, 248, 0.22); border: 1px solid var(--select-blue); color: #e0f2fe; padding: 2px 8px; border-radius: 999px; font-weight: 800; }
+    .preview-chip.peer { background: rgba(82, 229, 212, 0.2); border-color: var(--peer); color: #ccfbf1; }
 
-    /* 牌表示 */
     #hand { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
     #choices { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; overflow: visible; }
-    #hand img, #choices img {
-      width: 100%;
-      height: auto;
-      display: block;
-      background: #faf6eb;
-      border-radius: 4px;
-    }
+    #hand img, #choices img { width: 100%; height: auto; display: block; background: #faf6eb; border-radius: 4px; }
     .tile-btn {
       position: relative;
       padding: 0;
@@ -645,14 +391,8 @@
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
     }
-    .tile-btn.peer-selected {
-      border-color: var(--peer);
-      transform: translateY(-6px);
-      box-shadow: 0 0 12px rgba(82, 229, 212, 0.75);
-      z-index: 2;
-    }
+    .tile-btn.peer-selected { border-color: var(--peer); transform: translateY(-6px); z-index: 2; }
     .tile-btn.peer-selected::after {
       content: attr(data-peer-label);
       position: absolute;
@@ -667,97 +407,18 @@
       border-radius: 999px;
       white-space: nowrap;
       pointer-events: none;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
-    .tile-btn.answer {
-      border-color: #ff7c38;
-      transform: translateY(-6px);
-      box-shadow: 0 0 16px rgba(255, 124, 56, 0.85);
-    }
+    .tile-btn.answer { border-color: #ff7c38; transform: translateY(-6px); box-shadow: 0 0 16px rgba(255, 124, 56, 0.85); }
 
     .actions { display: flex; gap: 10px; margin-top: 12px; }
-    button.act {
-      flex: 1;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-family: inherit;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-    }
+    button.act { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 6px; font-family: inherit; font-weight: 700; color: #fff; cursor: pointer; }
     button.act:disabled { opacity: 0.45; cursor: not-allowed; }
     #solo-submit, #submit-btn { background: linear-gradient(180deg, #376f94, #224760); }
     #solo-next, #host-btn { background: linear-gradient(180deg, #328c64, #1e5c41); }
     #buzz-btn { background: linear-gradient(180deg, #d84938, #992619); }
 
-    /* カットイン（キャラ別テーマ） */
-    .cutin-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(0, 0, 0, 0.56);
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .cutin-overlay.show { display: flex; }
-    .cutin-band {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      min-height: 168px;
-      background:
-        repeating-linear-gradient(-14deg, rgba(255, 227, 155, 0.08) 0 10px, transparent 10px 26px),
-        linear-gradient(90deg, rgba(16, 12, 10, 0.96), rgba(92, 24, 16, 0.98), rgba(16, 12, 10, 0.96));
-      border-top: 3px solid #ffbe55;
-      border-bottom: 3px solid #ffbe55;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 22px;
-      padding: 14px 24px;
-      animation: cutinSlide var(--dur, 0.7s) ease forwards;
-    }
-    .cutin-overlay.char-P2 .cutin-band {
-      background:
-        repeating-linear-gradient(12deg, rgba(103, 232, 249, 0.10) 0 12px, transparent 12px 28px),
-        linear-gradient(90deg, rgba(22, 14, 42, 0.96), rgba(88, 38, 138, 0.98), rgba(22, 14, 42, 0.96));
-      border-top-color: #67e8f9;
-      border-bottom-color: #67e8f9;
-    }
-    .cutin-overlay.char-P3 .cutin-band {
-      background:
-        radial-gradient(circle at 35% 50%, rgba(110, 231, 183, 0.18), transparent 55%),
-        linear-gradient(90deg, rgba(10, 24, 20, 0.97), rgba(18, 86, 66, 0.98), rgba(10, 24, 20, 0.97));
-      border-top-color: #6ee7b7;
-      border-bottom-color: #6ee7b7;
-    }
-    .cutin-band img {
-      max-height: 140px;
-      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.72));
-      animation: cutinCharPop var(--dur, 0.7s) cubic-bezier(0.2, 1.15, 0.3, 1) forwards;
-    }
-    .cutin-text { font-size: 2rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
-    .cutin-overlay.char-P2 .cutin-text { color: #cffafe; }
-    .cutin-overlay.char-P3 .cutin-text { color: #d1fae5; }
-    @keyframes cutinSlide {
-      0%   { transform: translateX(100%); opacity: 0; }
-      25%  { transform: translateX(0);    opacity: 1; }
-      80%  { transform: translateX(0);    opacity: 1; }
-      100% { transform: translateX(100%); opacity: 0; }
-    }
-    @keyframes cutinCharPop {
-      0%   { transform: translateX(90px) scale(0.75); opacity: 0; }
-      35%  { transform: translateX(0) scale(1.1); opacity: 1; }
-      82%  { transform: translateX(0) scale(1.04); opacity: 1; }
-      100% { transform: translateX(60px) scale(0.92); opacity: 0; }
-    }
-
-    /* ソロ正解キメ演出（背景に溶け込みながら残像を残して消える） */
-    .solo-fx-overlay {
+    /* カットイン＆ソロ正解キメ演出（枠なし・光の帯＋透過キャラ） */
+    .cutin-overlay, .solo-fx-overlay {
       display: none;
       position: fixed;
       inset: 0;
@@ -767,71 +428,72 @@
       pointer-events: none;
       overflow: hidden;
     }
-    .solo-fx-overlay.show { display: flex; }
-    .solo-fx-card {
-      position: relative;
+    .cutin-overlay.show, .solo-fx-overlay.show { display: flex; }
+    .cutin-band, .solo-fx-card {
+      width: 100%;
       display: flex;
       align-items: center;
-      gap: 22px;
-      padding: 18px 36px;
-      width: 100%;
       justify-content: center;
-      background:
-        linear-gradient(90deg, transparent 0%, rgba(16, 12, 10, 0.92) 18%, rgba(118, 28, 18, 0.96) 50%, rgba(16, 12, 10, 0.92) 82%, transparent 100%);
-      border-top: 2px solid #ffbe55;
-      border-bottom: 2px solid #ffbe55;
-      box-shadow: 0 0 56px rgba(255, 190, 85, 0.35);
-      animation: soloFxHawk 0.92s cubic-bezier(0.16, 1.2, 0.28, 1) forwards;
+      gap: 24px;
+      padding: 16px 32px;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      background: linear-gradient(90deg, transparent 0%, rgba(12, 22, 18, 0.92) 22%, rgba(92, 24, 16, 0.96) 50%, rgba(12, 22, 18, 0.92) 78%, transparent 100%);
     }
-    .solo-fx-overlay.char-P2 .solo-fx-card {
-      background:
-        linear-gradient(90deg, transparent 0%, rgba(24, 14, 48, 0.92) 18%, rgba(92, 42, 144, 0.96) 50%, rgba(24, 14, 48, 0.92) 82%, transparent 100%);
-      border-top-color: #67e8f9;
-      border-bottom-color: #67e8f9;
-      box-shadow: 0 0 56px rgba(103, 232, 249, 0.38);
-      animation: soloFxCat 0.92s cubic-bezier(0.2, 1.35, 0.3, 1) forwards;
+    .cutin-overlay.char-P2 .cutin-band, .solo-fx-overlay.char-P2 .solo-fx-card {
+      background: linear-gradient(90deg, transparent 0%, rgba(16, 14, 38, 0.92) 22%, rgba(88, 38, 138, 0.96) 50%, rgba(16, 14, 38, 0.92) 78%, transparent 100%);
     }
-    .solo-fx-overlay.char-P3 .solo-fx-card {
-      background:
-        linear-gradient(90deg, transparent 0%, rgba(10, 26, 22, 0.94) 18%, rgba(16, 92, 68, 0.96) 50%, rgba(10, 26, 22, 0.94) 82%, transparent 100%);
-      border-top-color: #6ee7b7;
-      border-bottom-color: #6ee7b7;
-      box-shadow: 0 0 56px rgba(110, 231, 183, 0.35);
-      animation: soloFxPanda 0.96s ease forwards;
+    .cutin-overlay.char-P3 .cutin-band, .solo-fx-overlay.char-P3 .solo-fx-card {
+      background: linear-gradient(90deg, transparent 0%, rgba(10, 24, 20, 0.92) 22%, rgba(18, 86, 66, 0.96) 50%, rgba(10, 24, 20, 0.92) 78%, transparent 100%);
     }
-    .solo-fx-card img {
-      height: 132px;
-      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.75));
+    .cutin-band { animation: cutinSlide var(--dur, 0.7s) ease forwards; }
+    .cutin-band img, .solo-fx-card img {
+      max-height: 146px;
+      object-fit: contain;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.75));
     }
-    .solo-fx-quote {
-      font-size: clamp(2.1rem, 5.2vw, 3.3rem);
+    .cutin-text, .solo-fx-quote {
+      font-size: clamp(2rem, 5vw, 3.2rem);
       font-weight: 900;
       letter-spacing: 0.12em;
       color: var(--gold-bright);
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.85);
     }
-    .solo-fx-overlay.char-P2 .solo-fx-quote { color: #cffafe; }
-    .solo-fx-overlay.char-P3 .solo-fx-quote { color: #d1fae5; }
+    .cutin-overlay.char-P2 .cutin-text, .solo-fx-overlay.char-P2 .solo-fx-quote { color: #cffafe; }
+    .cutin-overlay.char-P3 .cutin-text, .solo-fx-overlay.char-P3 .solo-fx-quote { color: #d1fae5; }
+
+    .solo-fx-card { animation: soloFxHawk 0.9s cubic-bezier(0.16, 1.2, 0.28, 1) forwards; }
+    .solo-fx-overlay.char-P2 .solo-fx-card { animation: soloFxCat 0.9s cubic-bezier(0.2, 1.35, 0.3, 1) forwards; }
+    .solo-fx-overlay.char-P3 .solo-fx-card { animation: soloFxPanda 0.95s ease forwards; }
+    @keyframes cutinSlide {
+      0%   { transform: translateX(100%); opacity: 0; }
+      25%  { transform: translateX(0);    opacity: 1; }
+      80%  { transform: translateX(0);    opacity: 1; }
+      100% { transform: translateX(100%); opacity: 0; }
+    }
     @keyframes soloFxHawk {
       0%   { transform: translateX(-100vw) skewX(-12deg); opacity: 0; }
       26%  { transform: translateX(0) skewX(-3deg); opacity: 1; }
-      70%  { transform: translateX(18px) skewX(0deg); opacity: 1; }
+      70%  { transform: translateX(16px) skewX(0deg); opacity: 1; }
       100% { transform: translateX(115vw) skewX(14deg); opacity: 0; }
     }
     @keyframes soloFxCat {
-      0%   { transform: translateY(60px) scale(0.84); opacity: 0; }
-      30%  { transform: translateY(-10px) scale(1.06); opacity: 1; }
+      0%   { transform: translateY(50px) scale(0.88); opacity: 0; }
+      30%  { transform: translateY(-8px) scale(1.05); opacity: 1; }
       70%  { transform: translateY(0) scale(1.02); opacity: 1; }
-      100% { transform: translateY(-44px) scale(1.18); opacity: 0; }
+      100% { transform: translateY(-40px) scale(1.14); opacity: 0; }
     }
     @keyframes soloFxPanda {
-      0%   { transform: scale(0.92); opacity: 0; }
-      28%  { transform: scale(1.03); opacity: 1; }
-      72%  { transform: scale(1.01); opacity: 1; }
-      100% { transform: scale(1.08); opacity: 0; }
+      0%   { transform: scale(0.94); opacity: 0; }
+      28%  { transform: scale(1.02); opacity: 1; }
+      72%  { transform: scale(1.0); opacity: 1; }
+      100% { transform: scale(1.06); opacity: 0; }
     }
 
-    /* 優勝・リザルトカード */
     .victory-card {
       display: none;
       margin-top: 12px;
@@ -842,69 +504,24 @@
       text-align: center;
     }
     .victory-card.show { display: block; }
-    .victory-card.char-P1 { border-color: #ffbe55; box-shadow: 0 0 28px rgba(255, 190, 85, 0.25); }
-    .victory-card.char-P2 { border-color: #67e8f9; box-shadow: 0 0 28px rgba(103, 232, 249, 0.25); }
-    .victory-card.char-P3 { border-color: #6ee7b7; box-shadow: 0 0 28px rgba(110, 231, 183, 0.25); }
     .victory-card img {
       max-height: 188px;
+      object-fit: contain;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       margin-bottom: 10px;
-      filter: drop-shadow(0 0 24px rgba(255, 227, 155, 0.35)) drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
-      animation: victoryEntrance 0.55s cubic-bezier(0.2, 1.3, 0.3, 1) both,
-                 victoryBreath 3.2s ease-in-out 0.55s infinite;
+      filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
     }
     .victory-title { font-size: 1.5rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.08em; }
     .victory-sub { margin-top: 6px; font-size: 0.96rem; color: #f6f0e2; }
-    .share-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 12px;
-      flex-wrap: wrap;
-    }
-    @keyframes victoryEntrance {
-      0%   { transform: translateY(28px) scale(0.84); opacity: 0; }
-      70%  { transform: translateY(-6px) scale(1.04); opacity: 1; }
-      100% { transform: translateY(0) scale(1); opacity: 1; }
-    }
-    @keyframes victoryBreath {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50%      { transform: translateY(-5px) scale(1.025); }
-    }
+    .share-actions { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
 
-    /* 紙吹雪・×マーク演出 */
-    #confetti-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 60;
-    }
-    .wrong-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 55;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
+    #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+    .wrong-overlay { display: none; position: fixed; inset: 0; z-index: 55; align-items: center; justify-content: center; pointer-events: none; }
     .wrong-overlay.show { display: flex; }
-    .wrong-mark {
-      font-size: clamp(120px, 28vw, 240px);
-      font-weight: 900;
-      line-height: 1;
-      color: #e84838;
-      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
-      animation: wrongPop 0.9s ease forwards;
-    }
-    @keyframes wrongPop {
-      0%   { transform: scale(0.4); opacity: 0; }
-      20%  { transform: scale(1.15); opacity: 1; }
-      35%  { transform: scale(1); opacity: 1; }
-      80%  { transform: scale(1); opacity: 1; }
-      100% { transform: scale(1.08); opacity: 0; }
-    }
+    .wrong-mark { font-size: clamp(120px, 28vw, 240px); font-weight: 900; line-height: 1; color: #e84838; text-shadow: 0 8px 28px rgba(0, 0, 0, 0.65); animation: wrongPop 0.9s ease forwards; }
+    @keyframes wrongPop { 0% { transform: scale(0.4); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 35% { transform: scale(1); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.08); opacity: 0; } }
   </style>
 </head>
 <body>
@@ -914,17 +531,14 @@
       <div class="top-actions">
         <button class="btn btn-sm" id="bgm-toggle-btn" type="button">琴BGM: ON</button>
         <button class="btn btn-sm" id="se-toggle-btn" type="button">拍子木SE: ON</button>
-        <span class="status-pill" id="site-online-pill" title="いまこのサイトを開いている人数">場内: --人</span>
+        <span class="status-pill" id="site-online-pill">場内: --人</span>
         <span class="status-pill" id="conn-pill">モード選択中</span>
         <button class="btn" id="back-lobby-btn" type="button" style="display:none;">モード選択へ戻る</button>
       </div>
     </div>
 
-    <!-- ロビー画面 -->
     <section id="lobby-panel">
-      <!-- 奥行きと残像のあるキャラステージ -->
       <div class="char-stage char-P1" id="char-stage">
-        <div class="stage-speedlines"></div>
         <div class="stage-info">
           <div class="stage-tag" id="stage-tag">P1 STAGE</div>
           <div class="stage-name" id="stage-name">鷹（P1）</div>
@@ -932,13 +546,10 @@
           <div class="stage-hint">キャラをクリックすると踏み込みポーズ。ソロ正解時は専用キメ演出が発動！</div>
         </div>
         <div class="stage-actor-wrap">
-          <div class="stage-ring"></div>
-          <img class="stage-afterimage cutout-mask" id="stage-afterimage" src="/assets/hawk_win.png" alt="" aria-hidden="true">
-          <img class="stage-actor cutout-mask" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
+          <img class="stage-actor" id="stage-actor" src="/assets/hawk_win.png" alt="選択中キャラ">
         </div>
       </div>
 
-      <!-- 雀士ショーケース -->
       <div class="roster-grid" id="roster-grid">
         <div class="roster-card active" data-char="P1">
           <img id="roster-img-P1" src="/assets/hawk_icon.png" alt="鷹">
@@ -968,7 +579,6 @@
 
       <div class="panel">
         <div class="mode-grid">
-          <!-- 1. ソロ挑戦 -->
           <div class="mode-card">
             <h2>1. ソロ挑戦</h2>
             <p>フリー練習に加え、合計タイムを競う<strong>タイムアタック（5問）</strong>と<strong>サドンデス（ライフ1）</strong>でランキングに挑戦できます。</p>
@@ -1001,7 +611,6 @@
             <button class="btn btn-blue" id="start-solo-btn" type="button">ソロを始める</button>
           </div>
 
-          <!-- 2. フレンド戦 -->
           <div class="mode-card">
             <h2>2. フレンド戦</h2>
             <p>非公開ルーム（<code>PRIVATE_ROOMS</code>）で対戦。オンライン対戦とは分離されます。</p>
@@ -1018,7 +627,6 @@
             <div id="private-created-info" style="font-size:0.82rem;color:var(--gold-bright);"></div>
           </div>
 
-          <!-- 3. オンライン対戦 -->
           <div class="mode-card">
             <h2>3. オンライン対戦</h2>
             <p>クイック参加で自動マッチング。<strong>5点先取固定</strong>、3人揃ったら5秒カウントダウン後に自動開始し、結果後は10秒で次へ進みます。</p>
@@ -1029,7 +637,6 @@
         </div>
       </div>
 
-      <!-- ソロランキング -->
       <div class="panel" id="ranking-panel">
         <div class="ranking-header">
           <div style="font-weight:700;color:var(--gold-bright);letter-spacing:0.06em;">ソロ ランキング（TOP 100・1人1枠・名前固定）</div>
@@ -1042,7 +649,6 @@
       </div>
     </section>
 
-    <!-- ゲーム画面 -->
     <div id="game-area" style="display:none;">
       <div class="panel hud-row">
         <div class="players" id="players-hud">SOLO</div>
@@ -1051,39 +657,33 @@
           <div class="timer-bar"><div class="timer-bar-fill" id="timer-bar-fill"></div></div>
         </div>
       </div>
-
       <div class="panel msg-panel">
         <div id="msg">読み込み中…</div>
         <div class="preview-chips" id="preview-chips"></div>
       </div>
-
       <div class="table-rail">
         <div class="panel" id="hand-panel">
           <div style="margin-bottom:6px;font-size:0.9rem;color:var(--gold-bright);">手牌（13枚）</div>
           <div id="hand"></div>
         </div>
       </div>
-
       <div class="table-rail">
         <div class="panel" id="choices-panel">
           <div id="choices-label" style="margin-bottom:6px;font-size:0.9rem;color:var(--gold-bright);">待ち牌を選択（1〜9キー対応）</div>
           <div id="choices"></div>
         </div>
       </div>
-
       <div class="actions" id="solo-actions">
         <button class="act" id="solo-submit" type="button">回答する (Enter)</button>
         <button class="act" id="solo-next" type="button">次の問題 (Space)</button>
       </div>
-
       <div class="actions" id="battle-actions" style="display:none;">
         <button class="act" id="buzz-btn" type="button" disabled>早押し (Space)</button>
         <button class="act" id="submit-btn" type="button" disabled>回答決定 (Enter)</button>
         <button class="act" id="host-btn" type="button" style="display:none;">ゲーム開始</button>
       </div>
-
       <div class="victory-card" id="victory-card">
-        <img class="cutout-mask" id="victory-img" alt="リザルトイラスト" style="display:none;" />
+        <img id="victory-img" alt="リザルトイラスト" style="display:none;" />
         <div class="victory-title" id="victory-title"></div>
         <div class="victory-sub" id="victory-sub"></div>
         <div class="share-actions">
@@ -1094,417 +694,228 @@
     </div>
   </div>
 
-  <!-- ソロ正解キメ演出 -->
   <div class="solo-fx-overlay" id="solo-fx-overlay">
     <div class="solo-fx-card" id="solo-fx-card">
-      <img class="cutout-mask" id="solo-fx-img" alt="キメ演出">
+      <img id="solo-fx-img" alt="キメ演出">
       <div class="solo-fx-quote" id="solo-fx-quote">一閃！</div>
     </div>
   </div>
-
   <div class="cutin-overlay" id="cutin-overlay">
     <div class="cutin-band" id="cutin-band">
-      <img class="cutout-mask" id="cutin-img" alt="カットイン" style="display:none;" />
+      <img id="cutin-img" alt="カットイン" style="display:none;" />
       <div class="cutin-text" id="cutin-text"></div>
     </div>
   </div>
-
   <canvas id="confetti-canvas"></canvas>
-  <div class="wrong-overlay" id="wrong-overlay">
-    <div class="wrong-mark">×</div>
-  </div>
+  <div class="wrong-overlay" id="wrong-overlay"><div class="wrong-mark">×</div></div>
 
   <script>
     const PREFIX = { pin: "circle", sou: "bamboo", man: "character" };
     const CHAR_FILES = {
-      P1: {
-        icon: "hawk_icon.png", cutin: "hawk_cutin.png", victory: "hawk_win.png", label: "鷹",
-        quote: "「一閃で待ちを射抜く」", winQuote: "一閃！",
-        colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"],
-        shape: "slash",
-      },
-      P2: {
-        icon: "cat_icon.png", cutin: "cat_cutin.png", victory: "cat_win.png", label: "猫",
-        quote: "「多面待ちも猫まっしぐらにゃ」", winQuote: "見抜いたにゃ！",
-        colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"],
-        shape: "paw",
-      },
-      P3: {
-        icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ",
-        quote: "「慌てず騒がず、全部読む」", winQuote: "お見事。",
-        colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"],
-        shape: "leaf",
-      },
+      P1: { icon: "hawk_icon.png", cutin: "hawk_cutin.png", victory: "hawk_win.png", label: "鷹", quote: "「一閃で待ちを射抜く」", winQuote: "一閃！", colors: ["#ffbe55", "#e84838", "#ffe39b", "#f59e0b", "#fff3c4"], shape: "slash" },
+      P2: { icon: "cat_icon.png", cutin: "cat_cutin.png", victory: "cat_win.png", label: "猫", quote: "「多面待ちも猫まっしぐらにゃ」", winQuote: "見抜いたにゃ！", colors: ["#67e8f9", "#c084fc", "#f472b6", "#38bdf8", "#f0f9ff"], shape: "paw" },
+      P3: { icon: "panda_icon.png", cutin: "panda_cutin.png", victory: "panda_win.png", label: "パンダ", quote: "「慌てず騒がず、全部読む」", winQuote: "お見事。", colors: ["#6ee7b7", "#f8fafc", "#10b981", "#a7f3d0", "#cbd5e1"], shape: "leaf" },
     };
 
-    const presenceClientId =
-      (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const transparentCache = new Map();
 
+    // 白背景の画像をBFSフラッドフィルで透過化（枠の白ベタを消す）
+    function loadTransparentAsset(url, imgEl) {
+      if (!url) return;
+      if (transparentCache.has(url)) {
+        imgEl.src = transparentCache.get(url);
+        return;
+      }
+      imgEl.dataset.targetUrl = url;
+      imgEl.src = url;
+      const probe = new Image();
+      probe.crossOrigin = "anonymous";
+      probe.onload = () => {
+        try {
+          const c = document.createElement("canvas");
+          c.width = probe.naturalWidth;
+          c.height = probe.naturalHeight;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(probe, 0, 0);
+          const imgData = ctx.getImageData(0, 0, c.width, c.height);
+          const d = imgData.data;
+          const w = c.width, h = c.height;
+          const visited = new Uint8Array(w * h);
+          const queue = [];
+
+          const isBgWhite = (idx) => d[idx] >= 225 && d[idx + 1] >= 225 && d[idx + 2] >= 225;
+          const pushIfBg = (x, y) => {
+            if (x < 0 || y < 0 || x >= w || y >= h) return;
+            const p = y * w + x;
+            if (visited[p]) return;
+            const idx = p * 4;
+            if (isBgWhite(idx) || d[idx + 3] < 10) {
+              visited[p] = 1;
+              queue.push(p);
+            }
+          };
+
+          for (let x = 0; x < w; x++) { pushIfBg(x, 0); pushIfBg(x, h - 1); }
+          for (let y = 0; y < h; y++) { pushIfBg(0, y); pushIfBg(w - 1, y); }
+
+          let head = 0;
+          while (head < queue.length) {
+            const p = queue[head++];
+            const x = p % w, y = (p / w) | 0;
+            d[p * 4 + 3] = 0;
+            pushIfBg(x + 1, y);
+            pushIfBg(x - 1, y);
+            pushIfBg(x, y + 1);
+            pushIfBg(x, y - 1);
+          }
+
+          ctx.putImageData(imgData, 0, 0);
+          const dataUrl = c.toDataURL("image/png");
+          transparentCache.set(url, dataUrl);
+          if (imgEl.dataset.targetUrl === url) imgEl.src = dataUrl;
+        } catch (_) {}
+      };
+      probe.src = url;
+    }
+
+    const presenceClientId = (crypto && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const soloPlayerId = (() => {
       let id = localStorage.getItem("mwq_solo_player_id");
       if (!id) {
-        id = (crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : `p-${Date.now()}-${Math.random().toString(36).slice(2)}`;
         localStorage.setItem("mwq_solo_player_id", id);
       }
       return id;
     })();
 
-    let assetFiles = [];
-    let mode = "lobby";
-    let soloSubmode = "free";
-    let soloRun = null;
-    let soloTimerStartMs = 0;
-    let soloPenaltySec = 0;
-    let soloSubmitting = false;
-    let rankingModeTab = "time_attack_5";
-    let myBestRank = null;
-    let playedTimeAttack = false;
-    let playedSuddenDeath = false;
-    let lastShareText = "";
+    let assetFiles = [], mode = "lobby", soloSubmode = "free", soloRun = null, soloTimerStartMs = 0, soloPenaltySec = 0, soloSubmitting = false;
+    let rankingModeTab = "time_attack_5", myBestRank = null, playedTimeAttack = false, playedSuddenDeath = false, lastShareText = "";
+    let current = null, selected = new Set(), ws = null, myId = null, isHost = false, state = null, localRemaining = 0;
+    let lastCutinToken = -1, lastPeerTickAt = 0, confettiRaf = null;
 
-    let current = null;
-    let selected = new Set();
-    let ws = null;
-    let myId = null;
-    let isHost = false;
-    let state = null;
-    let localRemaining = 0;
-    let lastCutinToken = -1;
-    let lastCountdownKey = "";
-    let lastPeerPreviewKey = "";
-    let lastPeerTickAt = 0;
-    let confettiRaf = null;
-
-    // ===== 和風サウンド（Web Audio API） =====
-    let audioCtx = null;
-    let bgmTimer = null;
-    let bgmStep = 0;
-    let bgmEnabled = localStorage.getItem("mwq_bgm") !== "0";
-    let seEnabled = localStorage.getItem("mwq_se") !== "0";
+    // ===== 和風サウンド =====
+    let audioCtx = null, bgmTimer = null, bgmStep = 0;
+    let bgmEnabled = localStorage.getItem("mwq_bgm") !== "0", seEnabled = localStorage.getItem("mwq_se") !== "0";
 
     function ensureAudioContext() {
-      if (!audioCtx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        audioCtx = new AC();
-      }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; audioCtx = new AC(); }
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-
     function playTone(freq, duration = 0.08, type = "triangle", gainVal = 0.12, delay = 0, endFreq = null) {
       if (!seEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const t0 = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, t0);
-      if (endFreq !== null) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + duration);
-      }
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t0);
-      osc.stop(t0 + duration + 0.02);
+      const ctx = ensureAudioContext(); if (!ctx) return;
+      const t0 = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+      if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + duration);
+      gain.gain.setValueAtTime(0.0001, t0); gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.01); gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      osc.connect(gain).connect(ctx.destination); osc.start(t0); osc.stop(t0 + duration + 0.02);
     }
-
     function playHyoshigi(freq = 1380, gainVal = 0.14, delay = 0) {
       if (!seEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
+      const ctx = ensureAudioContext(); if (!ctx) return;
       const t0 = ctx.currentTime + delay;
       for (const [ratio, amp] of [[1.0, 1.0], [1.62, 0.55], [2.45, 0.3]]) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq * ratio, t0);
-        gain.gain.setValueAtTime(0.0001, t0);
-        gain.gain.linearRampToValueAtTime(gainVal * amp, t0 + 0.003);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(t0);
-        osc.stop(t0 + 0.09);
+        const osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "triangle"; osc.frequency.setValueAtTime(freq * ratio, t0);
+        gain.gain.setValueAtTime(0.0001, t0); gain.gain.linearRampToValueAtTime(gainVal * amp, t0 + 0.003); gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+        osc.connect(gain).connect(ctx.destination); osc.start(t0); osc.stop(t0 + 0.09);
       }
     }
-
     function playNoiseBurst(duration = 0.16, gainVal = 0.07, delay = 0) {
       if (!seEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const sampleCount = Math.floor(ctx.sampleRate * duration);
-      const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < sampleCount; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = "bandpass";
-      filter.frequency.setValueAtTime(1200, ctx.currentTime + delay);
-      filter.frequency.exponentialRampToValueAtTime(3400, ctx.currentTime + delay + duration);
-      filter.Q.value = 1.4;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
-
-      src.connect(filter).connect(gain).connect(ctx.destination);
-      src.start(ctx.currentTime + delay);
+      const ctx = ensureAudioContext(); if (!ctx) return;
+      const sampleCount = Math.floor(ctx.sampleRate * duration), buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate), data = buffer.getChannelData(0);
+      for (let i = 0; i < sampleCount; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+      const src = ctx.createBufferSource(); src.buffer = buffer;
+      const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.setValueAtTime(1200, ctx.currentTime + delay); filter.frequency.exponentialRampToValueAtTime(3400, ctx.currentTime + delay + duration); filter.Q.value = 1.4;
+      const gain = ctx.createGain(); gain.gain.setValueAtTime(gainVal, ctx.currentTime + delay); gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+      src.connect(filter).connect(gain).connect(ctx.destination); src.start(ctx.currentTime + delay);
     }
-
     function getActiveCharPid() {
       if (mode === "solo") return (soloRun && soloRun.char) || document.getElementById("solo-char").value || "P1";
       if ((mode === "private" || mode === "public") && state && state.buzzer) return state.buzzer;
       return myId || "P1";
     }
-
-    function playClickSE() {
-      const pid = getActiveCharPid();
-      if (pid === "P2") playHyoshigi(1780, 0.075, 0);
-      else if (pid === "P3") playHyoshigi(1160, 0.085, 0);
-      else playHyoshigi(1520, 0.08, 0);
-    }
-    function playPeerSelectSE() {
-      const now = performance.now();
-      if (now - lastPeerTickAt < 90) return;
-      lastPeerTickAt = now;
-      playHyoshigi(1180, 0.045, 0);
-    }
-    function playBuzzSE(pid = "P1") {
-      if (pid === "P2") {
-        playHyoshigi(1920, 0.14, 0);
-        playTone(1318.5, 0.16, "sine", 0.09, 0.03, 1760);
-      } else if (pid === "P3") {
-        playHyoshigi(980, 0.16, 0);
-        playTone(392.0, 0.28, "triangle", 0.10, 0.04, 587.33);
-      } else {
-        playHyoshigi(1680, 0.16, 0);
-        playTone(880, 0.18, "sine", 0.08, 0.03, 1320);
-      }
-    }
-    function playCutinSE(pid = "P1") {
-      playNoiseBurst(0.18, 0.08, 0);
-      if (pid === "P2") {
-        playTone(1046.5, 0.16, "sine", 0.08, 0.02, 1567.98);
-        playTone(1567.98, 0.22, "triangle", 0.07, 0.09, 2093.0);
-      } else if (pid === "P3") {
-        playTone(392.0, 0.30, "triangle", 0.10, 0.02, 587.33);
-        playTone(783.99, 0.36, "sine", 0.07, 0.11, 783.99);
-      } else {
-        playTone(587.33, 0.22, "triangle", 0.09, 0.03, 880);
-        playTone(1174.66, 0.26, "sine", 0.08, 0.10, 1760);
-      }
-    }
-    function playJoinSE() {
-      playTone(587.33, 0.14, "triangle", 0.09, 0.0);
-      playTone(880.00, 0.24, "triangle", 0.10, 0.10);
-    }
-    function playCorrectSE(pid = "P1") {
-      if (pid === "P2") {
-        playTone(880.0, 0.11, "sine", 0.12, 0.00);
-        playTone(1174.66, 0.11, "sine", 0.12, 0.08);
-        playTone(1567.98, 0.28, "triangle", 0.13, 0.16);
-      } else if (pid === "P3") {
-        playTone(392.0, 0.18, "triangle", 0.12, 0.00);
-        playTone(587.33, 0.20, "triangle", 0.12, 0.12);
-        playTone(783.99, 0.42, "sine", 0.12, 0.24);
-      } else {
-        playTone(587.33, 0.14, "triangle", 0.13, 0.00);
-        playTone(659.25, 0.14, "triangle", 0.13, 0.10);
-        playTone(880.00, 0.16, "triangle", 0.14, 0.20);
-        playTone(1174.66, 0.36, "triangle", 0.15, 0.30);
-      }
-    }
-    function playWrongSE() {
-      playHyoshigi(460, 0.12, 0);
-      playTone(185, 0.26, "sawtooth", 0.08, 0.04, 135);
-    }
-    function playTimeoutSE() {
-      playTone(440, 0.18, "triangle", 0.10, 0.0, 392);
-      playTone(329.63, 0.20, "triangle", 0.10, 0.16, 293.66);
-      playTone(220.00, 0.44, "triangle", 0.10, 0.32, 196.00);
-    }
-    function playVictoryFanfare(pid = "P1") {
-      playHyoshigi(pid === "P3" ? 1160 : 1567.98, 0.14, 0);
-      const notes = pid === "P2"
-        ? [880.0, 1046.5, 1318.5, 1760.0]
-        : pid === "P3"
-          ? [392.0, 523.25, 587.33, 783.99]
-          : [587.33, 783.99, 880.0, 1174.66];
-      notes.forEach((f, i) => playTone(f, i === notes.length - 1 ? 0.34 : 0.15, "triangle", 0.14, 0.05 + i * 0.12));
-      for (const f of notes) {
-        playTone(f * 0.5, 0.85, "sine", 0.08, 0.66);
-      }
-    }
-    function playCountdownSE(sec) {
-      if (sec <= 1) {
-        playHyoshigi(1760, 0.15, 0);
-        playTone(1174.66, 0.24, "triangle", 0.12, 0.02);
-      } else {
-        playHyoshigi(1180, 0.11, 0);
-      }
-    }
+    function playClickSE() { const pid = getActiveCharPid(); playHyoshigi(pid === "P2" ? 1780 : pid === "P3" ? 1160 : 1520, 0.08, 0); }
+    function playBuzzSE(pid = "P1") { playHyoshigi(pid === "P2" ? 1920 : pid === "P3" ? 980 : 1680, 0.15, 0); }
+    function playCutinSE(pid = "P1") { playNoiseBurst(0.18, 0.08, 0); playTone(pid === "P3" ? 392 : 587.33, 0.24, "triangle", 0.09, 0.03, 1174.66); }
+    function playCorrectSE() { playTone(587.33, 0.14, "triangle", 0.13, 0); playTone(880, 0.16, "triangle", 0.14, 0.14); playTone(1174.66, 0.34, "triangle", 0.15, 0.26); }
+    function playWrongSE() { playHyoshigi(460, 0.12, 0); playTone(185, 0.26, "sawtooth", 0.08, 0.04, 135); }
+    function playTimeoutSE() { playTone(440, 0.18, "triangle", 0.1, 0, 392); playTone(220, 0.44, "triangle", 0.1, 0.24, 196); }
+    function playVictoryFanfare(pid = "P1") { playHyoshigi(pid === "P3" ? 1160 : 1567.98, 0.14, 0); [587.33, 783.99, 880, 1174.66].forEach((f, i) => playTone(f, 0.2, "triangle", 0.14, 0.05 + i * 0.12)); }
 
     function startBGM() {
       if (!bgmEnabled || bgmTimer) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-      const koto = [
-        293.66, 0, 311.13, 392.00, 440.00, 0, 392.00, 311.13,
-        293.66, 0, 220.00, 293.66, 311.13, 392.00, 440.00, 0,
-      ];
-      const drone = [
-        146.83, 0, 0, 0, 146.83, 0, 0, 0,
-        110.00, 0, 0, 0, 146.83, 0, 0, 0,
-      ];
+      const ctx = ensureAudioContext(); if (!ctx) return;
+      const koto = [293.66, 0, 311.13, 392.0, 440.0, 0, 392.0, 311.13, 293.66, 0, 220.0, 293.66, 311.13, 392.0, 440.0, 0];
       bgmTimer = setInterval(() => {
         if (!bgmEnabled || !audioCtx || audioCtx.state !== "running") return;
-        const i = bgmStep % koto.length;
-        const now = audioCtx.currentTime;
-        const kFreq = koto[i];
-        if (kFreq > 0) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(kFreq, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.032, now + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.36);
-        }
-        const dFreq = drone[i];
-        if (dFreq > 0) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(dFreq, now);
-          gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.035, now + 0.04);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.72);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.75);
-        }
-        bgmStep += 1;
+        const f = koto[bgmStep++ % koto.length];
+        if (!f) return;
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.0001, now); gain.gain.linearRampToValueAtTime(0.03, now + 0.012); gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+        osc.connect(gain).connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.36);
       }, 260);
     }
-
-    function stopBGM() {
-      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-    }
-
+    function stopBGM() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
     function syncAudioButtons() {
-      const bgmBtn = document.getElementById("bgm-toggle-btn");
-      const seBtn = document.getElementById("se-toggle-btn");
-      bgmBtn.textContent = `琴BGM: ${bgmEnabled ? "ON" : "OFF"}`;
-      seBtn.textContent = `拍子木SE: ${seEnabled ? "ON" : "OFF"}`;
-      bgmBtn.classList.toggle("btn-muted", !bgmEnabled);
-      seBtn.classList.toggle("btn-muted", !seEnabled);
+      const b = document.getElementById("bgm-toggle-btn"), s = document.getElementById("se-toggle-btn");
+      b.textContent = `琴BGM: ${bgmEnabled ? "ON" : "OFF"}`; s.textContent = `拍子木SE: ${seEnabled ? "ON" : "OFF"}`;
+      b.classList.toggle("btn-muted", !bgmEnabled); s.classList.toggle("btn-muted", !seEnabled);
     }
-
-    document.getElementById("bgm-toggle-btn").onclick = () => {
-      bgmEnabled = !bgmEnabled;
-      localStorage.setItem("mwq_bgm", bgmEnabled ? "1" : "0");
-      if (bgmEnabled) { ensureAudioContext(); startBGM(); } else { stopBGM(); }
-      syncAudioButtons();
-      playClickSE();
-    };
-    document.getElementById("se-toggle-btn").onclick = () => {
-      seEnabled = !seEnabled;
-      localStorage.setItem("mwq_se", seEnabled ? "1" : "0");
-      syncAudioButtons();
-      if (seEnabled) { ensureAudioContext(); playClickSE(); }
-    };
-
-    const unlockAudio = () => { ensureAudioContext(); if (bgmEnabled) startBGM(); };
-    window.addEventListener("pointerdown", unlockAudio, { once: true });
-    window.addEventListener("keydown", unlockAudio, { once: true });
+    document.getElementById("bgm-toggle-btn").onclick = () => { bgmEnabled = !bgmEnabled; localStorage.setItem("mwq_bgm", bgmEnabled ? "1" : "0"); bgmEnabled ? startBGM() : stopBGM(); syncAudioButtons(); playClickSE(); };
+    document.getElementById("se-toggle-btn").onclick = () => { seEnabled = !seEnabled; localStorage.setItem("mwq_se", seEnabled ? "1" : "0"); syncAudioButtons(); if (seEnabled) playClickSE(); };
+    window.addEventListener("pointerdown", () => { ensureAudioContext(); if (bgmEnabled) startBGM(); }, { once: true });
+    window.addEventListener("keydown", () => { ensureAudioContext(); if (bgmEnabled) startBGM(); }, { once: true });
 
     const tileSrc = (suit, n) => `/tiles/${PREFIX[suit]}${n}.png`;
+    function resolvePlayerAsset(pid, kind) {
+      const entry = CHAR_FILES[pid]; if (!entry) return null;
+      const fn = entry[kind]; if (!fn) return null;
+      if (assetFiles.length === 0 || assetFiles.includes(fn)) return `/assets/${fn}`;
+      return null;
+    }
 
     function triggerScreenShake(withRedFlash = false) {
       const wrap = document.querySelector(".wrap");
-      wrap.classList.remove("shake", "flash-red");
-      void wrap.offsetWidth;
-      wrap.classList.add("shake");
-      if (withRedFlash) wrap.classList.add("flash-red");
+      wrap.classList.remove("shake", "flash-red"); void wrap.offsetWidth;
+      wrap.classList.add("shake"); if (withRedFlash) wrap.classList.add("flash-red");
       clearTimeout(triggerScreenShake._t);
       triggerScreenShake._t = setTimeout(() => wrap.classList.remove("shake", "flash-red"), 480);
     }
 
-    function triggerStagePose(pid) {
-      const actor = document.getElementById("stage-actor");
-      if (!actor) return;
-      actor.classList.remove("pose-hit");
-      void actor.offsetWidth;
-      actor.classList.add("pose-hit");
+    function triggerStagePose() {
+      const actor = document.getElementById("stage-actor"); if (!actor) return;
+      actor.classList.remove("pose-hit"); void actor.offsetWidth; actor.classList.add("pose-hit");
       clearTimeout(triggerStagePose._t);
-      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 640);
+      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 600);
     }
 
     function syncCharStage(pid) {
       const info = CHAR_FILES[pid] || CHAR_FILES.P1;
-      const stage = document.getElementById("char-stage");
-      const actor = document.getElementById("stage-actor");
-      const after = document.getElementById("stage-afterimage");
-      stage.classList.remove("char-P1", "char-P2", "char-P3");
-      stage.classList.add(`char-${pid}`);
+      const stage = document.getElementById("char-stage"), actor = document.getElementById("stage-actor");
+      stage.classList.remove("char-P1", "char-P2", "char-P3"); stage.classList.add(`char-${pid}`);
       document.getElementById("stage-tag").textContent = `${pid} STAGE`;
       document.getElementById("stage-name").textContent = `${info.label}（${pid}）`;
       document.getElementById("stage-line").textContent = info.quote;
       const winUrl = resolvePlayerAsset(pid, "victory") || resolvePlayerAsset(pid, "icon");
-      if (winUrl) {
-        actor.src = winUrl;
-        actor.alt = info.label;
-        after.src = winUrl;
-      }
-      triggerStagePose(pid);
+      if (winUrl) { actor.alt = info.label; loadTransparentAsset(winUrl, actor); }
+      triggerStagePose();
     }
-
-    document.getElementById("stage-actor").onclick = () => {
-      const pid = document.getElementById("solo-char").value || "P1";
-      triggerStagePose(pid);
-      playCutinSE(pid);
-    };
+    document.getElementById("stage-actor").onclick = () => { triggerStagePose(); playCutinSE(document.getElementById("solo-char").value || "P1"); };
 
     function triggerSoloCorrectCutin(pid) {
       const info = CHAR_FILES[pid] || CHAR_FILES.P1;
-      const overlay = document.getElementById("solo-fx-overlay");
-      const card = document.getElementById("solo-fx-card");
-      const img = document.getElementById("solo-fx-img");
-      const quote = document.getElementById("solo-fx-quote");
-
-      overlay.classList.remove("char-P1", "char-P2", "char-P3");
-      overlay.classList.add(`char-${pid}`);
-      quote.textContent = info.winQuote;
+      const overlay = document.getElementById("solo-fx-overlay"), card = document.getElementById("solo-fx-card"), img = document.getElementById("solo-fx-img");
+      overlay.classList.remove("char-P1", "char-P2", "char-P3"); overlay.classList.add(`char-${pid}`);
+      document.getElementById("solo-fx-quote").textContent = info.winQuote;
       const url = resolvePlayerAsset(pid, "cutin") || resolvePlayerAsset(pid, "victory");
-      if (url) {
-        img.src = url;
-        img.style.display = "";
-      } else {
-        img.style.display = "none";
-      }
-
-      overlay.classList.remove("show");
-      card.style.animation = "none";
-      void card.offsetWidth;
-      card.style.animation = "";
-      overlay.classList.add("show");
-
+      if (url) { img.style.display = ""; loadTransparentAsset(url, img); } else { img.style.display = "none"; }
+      overlay.classList.remove("show"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = ""; overlay.classList.add("show");
       clearTimeout(triggerSoloCorrectCutin._t);
-      triggerSoloCorrectCutin._t = setTimeout(() => overlay.classList.remove("show"), 960);
+      triggerSoloCorrectCutin._t = setTimeout(() => overlay.classList.remove("show"), 950);
     }
 
     function isCharUnlocked(charPid) {
@@ -1516,154 +927,76 @@
 
     function syncRosterSelection() {
       const sel = document.getElementById("solo-char");
-      if (!isCharUnlocked(sel.value)) {
-        sel.value = "P1";
-        localStorage.setItem("mwq_solo_char", "P1");
-      }
+      if (!isCharUnlocked(sel.value)) { sel.value = "P1"; localStorage.setItem("mwq_solo_char", "P1"); }
       const charVal = sel.value || "P1";
-
       for (const opt of sel.options) {
-        const unlocked = isCharUnlocked(opt.value);
-        opt.disabled = !unlocked;
-        if (opt.value === "P2") opt.textContent = unlocked ? "猫" : "猫（両モードプレイ）";
-        if (opt.value === "P3") opt.textContent = unlocked ? "パンダ" : "パンダ（50位以内）";
+        const u = isCharUnlocked(opt.value); opt.disabled = !u;
+        if (opt.value === "P2") opt.textContent = u ? "猫" : "猫（両モードプレイ）";
+        if (opt.value === "P3") opt.textContent = u ? "パンダ" : "パンダ（50位以内）";
       }
-
       for (const card of document.querySelectorAll(".roster-card")) {
-        const pid = card.dataset.char;
-        const unlocked = isCharUnlocked(pid);
-        card.classList.toggle("locked", !unlocked);
-        card.classList.toggle("active", unlocked && pid === charVal);
+        const pid = card.dataset.char, u = isCharUnlocked(pid);
+        card.classList.toggle("locked", !u); card.classList.toggle("active", u && pid === charVal);
         const sub = card.querySelector(".roster-sub");
         if (sub) {
           if (pid === "P1") sub.textContent = "いつでも使用可能";
-          if (pid === "P2") sub.textContent = unlocked ? "解放済み" : "🔒 タイムアタック＆サドンデス両方プレイ";
-          if (pid === "P3") sub.textContent = unlocked ? "解放済み" : "🔒 どちらかのモードで50位以内";
+          if (pid === "P2") sub.textContent = u ? "解放済み" : "🔒 タイムアタック＆サドンデス両方プレイ";
+          if (pid === "P3") sub.textContent = u ? "解放済み" : "🔒 どちらかのモードで50位以内";
         }
       }
-
       syncCharStage(charVal);
     }
 
     for (const card of document.querySelectorAll(".roster-card")) {
       card.onclick = () => {
-        if (!isCharUnlocked(card.dataset.char)) {
-          playWrongSE();
-          return;
-        }
+        if (!isCharUnlocked(card.dataset.char)) { playWrongSE(); return; }
         document.getElementById("solo-char").value = card.dataset.char;
         localStorage.setItem("mwq_solo_char", card.dataset.char);
-        syncRosterSelection();
-        playCutinSE(card.dataset.char);
+        syncRosterSelection(); playCutinSE(card.dataset.char);
       };
     }
 
     function updateSiteOnlinePill(count) {
-      const el = document.getElementById("site-online-pill");
-      const vibe = document.getElementById("public-vibe-strip");
+      const el = document.getElementById("site-online-pill"), vibe = document.getElementById("public-vibe-strip");
       if (el && typeof count === "number") {
         el.textContent = `場内: ${count}人`;
-        if (vibe) {
-          vibe.textContent = count >= 3
-            ? `マッチ状況: 場内に${count}人（今すぐマッチしやすい！）`
-            : `マッチ状況: 場内に${count}人（3人揃うと自動開始）`;
-        }
+        if (vibe) vibe.textContent = count >= 3 ? `マッチ状況: 場内に${count}人（今すぐマッチしやすい！）` : `マッチ状況: 場内に${count}人（3人揃うと自動開始）`;
       }
     }
-
     async function sendPresenceHeartbeat() {
-      try {
-        const res = await fetch("/api/presence/heartbeat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ client_id: presenceClientId, mode }),
-        });
-        if (!res.ok) return;
-        const data = await res.json();
-        updateSiteOnlinePill(data.online);
-      } catch (_) {}
+      try { const r = await fetch("/api/presence/heartbeat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ client_id: presenceClientId, mode }) }); if (r.ok) updateSiteOnlinePill((await r.json()).online); } catch (_) {}
     }
-
     function sendPresenceLeave() {
-      const payload = JSON.stringify({ client_id: presenceClientId, mode });
-      try {
-        if (navigator.sendBeacon) {
-          navigator.sendBeacon("/api/presence/leave", new Blob([payload], { type: "application/json" }));
-          return;
-        }
-      } catch (_) {}
-      try {
-        fetch("/api/presence/leave", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload, keepalive: true });
-      } catch (_) {}
+      const p = JSON.stringify({ client_id: presenceClientId, mode });
+      try { if (navigator.sendBeacon) { navigator.sendBeacon("/api/presence/leave", new Blob([p], { type: "application/json" })); return; } } catch (_) {}
+      try { fetch("/api/presence/leave", { method: "POST", headers: { "Content-Type": "application/json" }, body: p, keepalive: true }); } catch (_) {}
     }
 
     function setBoardVisible(visible) {
-      const disp = visible ? "" : "none";
-      document.getElementById("hand-panel").parentElement.style.display = disp;
-      document.getElementById("choices-panel").parentElement.style.display = disp;
+      const d = visible ? "" : "none";
+      document.getElementById("hand-panel").parentElement.style.display = d;
+      document.getElementById("choices-panel").parentElement.style.display = d;
     }
-
-    function resolvePlayerAsset(pid, kind) {
-      const entry = CHAR_FILES[pid];
-      if (!entry) return null;
-      const filename = entry[kind];
-      if (!filename) return null;
-      if (assetFiles.length === 0 || assetFiles.includes(filename)) return `/assets/${filename}`;
-      return null;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     function formatTimeSec(sec) { return `${Number(sec || 0).toFixed(2)}秒`; }
-
-    function restartVictoryAnim(vImg) {
-      if (!vImg || vImg.style.display === "none") return;
-      vImg.style.animation = "none";
-      void vImg.offsetWidth;
-      vImg.style.animation = "";
-    }
-
     function setTimerGauge(ratio, urgent) {
-      const fill = document.getElementById("timer-bar-fill");
-      const box = document.getElementById("timer-box");
-      const clamped = Math.max(0, Math.min(1, ratio));
-      fill.style.width = `${(clamped * 100).toFixed(1)}%`;
-      fill.classList.toggle("urgent", !!urgent);
-      box.classList.toggle("urgent", !!urgent);
+      const f = document.getElementById("timer-bar-fill"), b = document.getElementById("timer-box");
+      f.style.width = `${(Math.max(0, Math.min(1, ratio)) * 100).toFixed(1)}%`;
+      f.classList.toggle("urgent", !!urgent); b.classList.toggle("urgent", !!urgent);
     }
-
     function renderPreviewChips(peerSelected = null, peerLabel = "相手") {
-      const el = document.getElementById("preview-chips");
-      const mine = [...selected].sort((a, b) => a - b);
-      const parts = [];
-      if (mine.length) {
-        parts.push(`<span class="preview-chip">自分: ${mine.join(", ")}</span>`);
-      }
-      if (Array.isArray(peerSelected) && peerSelected.length) {
-        parts.push(`<span class="preview-chip peer">${escapeHtml(peerLabel)}: ${peerSelected.join(", ")}</span>`);
-      }
+      const el = document.getElementById("preview-chips"), mine = [...selected].sort((a, b) => a - b), parts = [];
+      if (mine.length) parts.push(`<span class="preview-chip">自分: ${mine.join(", ")}</span>`);
+      if (Array.isArray(peerSelected) && peerSelected.length) parts.push(`<span class="preview-chip peer">${escapeHtml(peerLabel)}: ${peerSelected.join(", ")}</span>`);
       el.innerHTML = parts.join("");
     }
 
-    // ===== ソロ設定＆ランキング表示 =====
     function lockSoloNameIfSet() {
-      const nameEl = document.getElementById("solo-name");
-      const saved = (localStorage.getItem("mwq_solo_name") || "").trim();
-      if (saved) {
-        nameEl.value = saved;
-        nameEl.readOnly = true;
-        nameEl.style.opacity = "0.75";
-        nameEl.title = "名前は一度決めると変更できません";
-      }
+      const el = document.getElementById("solo-name"), saved = (localStorage.getItem("mwq_solo_name") || "").trim();
+      if (saved) { el.value = saved; el.readOnly = true; el.style.opacity = "0.75"; }
     }
-
     function syncSoloLobbyControls() {
-      const val = document.getElementById("solo-submode").value;
-      const isRanked = val === "time_attack_5" || val === "sudden_death";
+      const val = document.getElementById("solo-submode").value, isRanked = val === "time_attack_5" || val === "sudden_death";
       document.getElementById("solo-suit-row").style.display = isRanked ? "none" : "";
       document.getElementById("solo-profile-row").style.display = isRanked ? "" : "none";
     }
@@ -1671,102 +1004,43 @@
 
     async function loadRanking(targetMode = rankingModeTab) {
       rankingModeTab = targetMode;
-      for (const btn of document.querySelectorAll(".ranking-tab")) {
-        btn.classList.toggle("active", btn.dataset.rankMode === targetMode);
-      }
+      for (const btn of document.querySelectorAll(".ranking-tab")) btn.classList.toggle("active", btn.dataset.rankMode === targetMode);
       const bodyEl = document.getElementById("ranking-body");
       try {
-        const [resTarget, resOther] = await Promise.all([
+        const otherMode = targetMode === "time_attack_5" ? "sudden_death" : "time_attack_5";
+        const [r1, r2] = await Promise.all([
           fetch(`/api/solo/ranking?mode=${encodeURIComponent(targetMode)}&player_id=${encodeURIComponent(soloPlayerId)}`),
-          fetch(`/api/solo/ranking?mode=${encodeURIComponent(targetMode === "time_attack_5" ? "sudden_death" : "time_attack_5")}&player_id=${encodeURIComponent(soloPlayerId)}`),
+          fetch(`/api/solo/ranking?mode=${encodeURIComponent(otherMode)}&player_id=${encodeURIComponent(soloPlayerId)}`),
         ]);
-        if (!resTarget.ok) throw new Error();
-        const data = await resTarget.json();
-        const otherData = resOther.ok ? await resOther.json() : { entries: [] };
-
-        const taEntries = targetMode === "time_attack_5" ? (data.entries || []) : (otherData.entries || []);
-        const sdEntries = targetMode === "sudden_death" ? (data.entries || []) : (otherData.entries || []);
-        playedTimeAttack = typeof data.played_time_attack === "boolean"
-          ? data.played_time_attack
-          : taEntries.some(e => e.player_id === soloPlayerId);
-        playedSuddenDeath = typeof data.played_sudden_death === "boolean"
-          ? data.played_sudden_death
-          : sdEntries.some(e => e.player_id === soloPlayerId);
-
-        const ranks = [];
-        if (typeof data.best_rank === "number") ranks.push(data.best_rank);
-        if (typeof otherData.best_rank === "number") ranks.push(otherData.best_rank);
-        const taRank = taEntries.findIndex(e => e.player_id === soloPlayerId);
-        const sdRank = sdEntries.findIndex(e => e.player_id === soloPlayerId);
-        if (taRank >= 0) ranks.push(taRank + 1);
-        if (sdRank >= 0) ranks.push(sdRank + 1);
+        const d1 = await r1.json(), d2 = r2.ok ? await r2.json() : { entries: [] };
+        const ta = targetMode === "time_attack_5" ? (d1.entries || []) : (d2.entries || []);
+        const sd = targetMode === "sudden_death" ? (d1.entries || []) : (d2.entries || []);
+        playedTimeAttack = typeof d1.played_time_attack === "boolean" ? d1.played_time_attack : ta.some(e => e.player_id === soloPlayerId);
+        playedSuddenDeath = typeof d1.played_sudden_death === "boolean" ? d1.played_sudden_death : sd.some(e => e.player_id === soloPlayerId);
+        const ranks = [d1.best_rank, d2.best_rank].filter(n => typeof n === "number");
         myBestRank = ranks.length ? Math.min(...ranks) : null;
-
         syncRosterSelection();
-        renderRankingTable(targetMode, data.entries || []);
-      } catch (_) {
-        bodyEl.textContent = "ランキングの読み込みに失敗しました。";
-      }
+        renderRankingTable(targetMode, d1.entries || []);
+      } catch (_) { bodyEl.textContent = "ランキングの読み込みに失敗しました。"; }
     }
 
     function renderRankingTable(targetMode, entries) {
-      const bodyEl = document.getElementById("ranking-body");
-      const bestStrip = document.getElementById("solo-best-strip");
+      const bodyEl = document.getElementById("ranking-body"), bestStrip = document.getElementById("solo-best-strip");
       const myEntry = entries.find(e => e.player_id === soloPlayerId);
-
       if (bestStrip) {
-        if (myEntry) {
-          bestStrip.textContent = targetMode === "time_attack_5"
-            ? `自己ベスト（5問）: ${formatTimeSec(myEntry.time_sec)}（誤答${myEntry.mistakes || 0}回）`
-            : `自己ベスト（サドンデス）: ${myEntry.streak || 0}連勝`;
-        } else if (myBestRank !== null) {
-          bestStrip.textContent = `最高順位: ${myBestRank}位`;
-        } else {
-          bestStrip.textContent = "自己ベスト: まだ記録なし";
-        }
+        bestStrip.textContent = myEntry
+          ? (targetMode === "time_attack_5" ? `自己ベスト（5問）: ${formatTimeSec(myEntry.time_sec)}（誤答${myEntry.mistakes || 0}回）` : `自己ベスト（サドンデス）: ${myEntry.streak || 0}連勝`)
+          : (myBestRank !== null ? `最高順位: ${myBestRank}位` : "自己ベスト: まだ記録なし");
       }
-
-      if (!entries.length) {
-        bodyEl.innerHTML = `<div style="font-size:0.86rem;color:rgba(246,240,226,0.75);">まだ記録がありません。最初の1人になろう！</div>`;
-        return;
-      }
-      const rows = entries.map((e, idx) => {
-        const rank = idx + 1;
-        const medal = rank === 1 ? "🥇 " : rank === 2 ? "🥈 " : rank === 3 ? "🥉 " : "";
-        const iconUrl = resolvePlayerAsset(e.char, "icon");
-        const iconHtml = iconUrl ? `<img src="${iconUrl}" alt="${escapeHtml(e.char)}">` : "";
-        const metricHtml = targetMode === "time_attack_5"
-          ? `<td><strong>${formatTimeSec(e.time_sec)}</strong></td><td>${e.mistakes || 0}回</td>`
-          : `<td><strong>${e.streak || 0}連勝</strong></td><td>${formatTimeSec(e.time_sec)}</td>`;
-        const rowClass = [
-          rank <= 3 ? `rank-${rank}` : "",
-          e.player_id === soloPlayerId ? "is-me" : "",
-        ].filter(Boolean).join(" ");
-        return `
-          <tr class="${rowClass}">
-            <td>${medal}${rank}位</td>
-            <td><div class="ranking-char-cell">${iconHtml}<span>${escapeHtml(e.name)}</span></div></td>
-            ${metricHtml}
-            <td style="font-size:0.8rem;opacity:0.8;">${escapeHtml(e.date || "")}</td>
-          </tr>
-        `;
+      if (!entries.length) { bodyEl.innerHTML = `<div style="font-size:0.86rem;opacity:0.75;">まだ記録がありません。</div>`; return; }
+      const rows = entries.map((e, i) => {
+        const r = i + 1, medal = r === 1 ? "🥇 " : r === 2 ? "🥈 " : r === 3 ? "🥉 " : "", iconUrl = resolvePlayerAsset(e.char, "icon");
+        const metric = targetMode === "time_attack_5" ? `<td><strong>${formatTimeSec(e.time_sec)}</strong></td><td>${e.mistakes || 0}回</td>` : `<td><strong>${e.streak || 0}連勝</strong></td><td>${formatTimeSec(e.time_sec)}</td>`;
+        return `<tr class="${r <= 3 ? `rank-${r}` : ""} ${e.player_id === soloPlayerId ? "is-me" : ""}"><td>${medal}${r}位</td><td><div class="ranking-char-cell">${iconUrl ? `<img src="${iconUrl}">` : ""}<span>${escapeHtml(e.name)}</span></div></td>${metric}<td style="font-size:0.8rem;opacity:0.8;">${escapeHtml(e.date || "")}</td></tr>`;
       }).join("");
-
-      const colHeaders = targetMode === "time_attack_5"
-        ? "<th>合計タイム</th><th>誤答</th>"
-        : "<th>連続正解</th><th>所要時間</th>";
-
-      bodyEl.innerHTML = `
-        <table class="ranking-table">
-          <thead><tr><th>順位</th><th>雀士</th>${colHeaders}<th>日付</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      `;
+      bodyEl.innerHTML = `<table class="ranking-table"><thead><tr><th>順位</th><th>雀士</th>${targetMode === "time_attack_5" ? "<th>合計タイム</th><th>誤答</th>" : "<th>連続正解</th><th>所要時間</th>"}<th>日付</th></tr></thead><tbody>${rows}</tbody></table>`;
     }
-
-    for (const btn of document.querySelectorAll(".ranking-tab")) {
-      btn.onclick = () => { playClickSE(); loadRanking(btn.dataset.rankMode); };
-    }
+    for (const btn of document.querySelectorAll(".ranking-tab")) btn.onclick = () => { playClickSE(); loadRanking(btn.dataset.rankMode); };
 
     function sendPreviewSelection() {
       if ((mode !== "private" && mode !== "public") || !ws || ws.readyState !== WebSocket.OPEN) return;
@@ -1775,43 +1049,18 @@
     }
 
     function drawTiles(suit, hand, canSelect, waits = null, peerSelected = null, peerLabel = "選択中") {
-      const handEl = document.getElementById("hand");
-      handEl.innerHTML = "";
-      if (suit && Array.isArray(hand) && hand.length === 13) {
-        for (const n of hand) {
-          const img = document.createElement("img");
-          img.src = tileSrc(suit, n);
-          handEl.appendChild(img);
-        }
-      }
-      const chEl = document.getElementById("choices");
-      chEl.innerHTML = "";
-      if (!suit) {
-        renderPreviewChips(null);
-        return;
-      }
+      const handEl = document.getElementById("hand"); handEl.innerHTML = "";
+      if (suit && Array.isArray(hand) && hand.length === 13) for (const n of hand) { const img = document.createElement("img"); img.src = tileSrc(suit, n); handEl.appendChild(img); }
+      const chEl = document.getElementById("choices"); chEl.innerHTML = "";
+      if (!suit) { renderPreviewChips(null); return; }
       const peerSet = new Set((Array.isArray(peerSelected) ? peerSelected : []).map(Number));
       for (let n = 1; n <= 9; n++) {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "tile-btn";
+        const btn = document.createElement("button"); btn.type = "button"; btn.className = "tile-btn";
         if (canSelect && selected.has(n)) btn.classList.add("selected");
-        if (!canSelect && peerSet.has(n)) {
-          btn.classList.add("peer-selected");
-          btn.dataset.peerLabel = peerLabel;
-        }
+        if (!canSelect && peerSet.has(n)) { btn.classList.add("peer-selected"); btn.dataset.peerLabel = peerLabel; }
         if (waits && waits.includes(n)) btn.classList.add("answer");
-        const img = document.createElement("img");
-        img.src = tileSrc(suit, n);
-        btn.appendChild(img);
-        btn.onclick = () => {
-          if (!canSelect) return;
-          selected.has(n) ? selected.delete(n) : selected.add(n);
-          playClickSE();
-          sendPreviewSelection();
-          drawTiles(suit, hand, canSelect, waits, peerSelected, peerLabel);
-          syncBattleBtns();
-        };
+        const img = document.createElement("img"); img.src = tileSrc(suit, n); btn.appendChild(img);
+        btn.onclick = () => { if (!canSelect) return; selected.has(n) ? selected.delete(n) : selected.add(n); playClickSE(); sendPreviewSelection(); drawTiles(suit, hand, canSelect, waits, peerSelected, peerLabel); syncBattleBtns(); };
         chEl.appendChild(btn);
       }
       renderPreviewChips(peerSelected, peerLabel);
@@ -1819,691 +1068,260 @@
 
     function leaveCurrentRoomSocket() {
       if (!ws) return;
-      const currentWs = ws;
-      ws = null;
-      try { if (currentWs.readyState === WebSocket.OPEN) currentWs.send(JSON.stringify({ type: "leave" })); } catch (_) {}
-      try { currentWs.close(); } catch (_) {}
+      const c = ws; ws = null;
+      try { if (c.readyState === WebSocket.OPEN) c.send(JSON.stringify({ type: "leave" })); } catch (_) {}
+      try { c.close(); } catch (_) {}
     }
 
     function showLobby() {
-      playClickSE();
-      mode = "lobby";
-      leaveCurrentRoomSocket();
-      state = null; soloRun = null; myId = null; isHost = false;
-      selected.clear(); lastCountdownKey = ""; lastPeerPreviewKey = "";
-      document.getElementById("cutin-overlay").classList.remove("show");
-      document.getElementById("solo-fx-overlay").classList.remove("show");
-      document.getElementById("wrong-overlay").classList.remove("show");
-      document.getElementById("victory-card").classList.remove("show");
-      document.getElementById("lobby-panel").style.display = "";
-      document.getElementById("game-area").style.display = "none";
-      document.getElementById("back-lobby-btn").style.display = "none";
-      document.getElementById("conn-pill").textContent = "モード選択中";
-      document.getElementById("public-match-status").textContent = "待機中";
-      lockSoloNameIfSet();
-      syncRosterSelection();
-      loadRanking(rankingModeTab);
-      sendPresenceHeartbeat();
+      playClickSE(); mode = "lobby"; leaveCurrentRoomSocket(); state = null; soloRun = null; myId = null; isHost = false; selected.clear();
+      document.getElementById("cutin-overlay").classList.remove("show"); document.getElementById("solo-fx-overlay").classList.remove("show"); document.getElementById("wrong-overlay").classList.remove("show"); document.getElementById("victory-card").classList.remove("show");
+      document.getElementById("lobby-panel").style.display = ""; document.getElementById("game-area").style.display = "none"; document.getElementById("back-lobby-btn").style.display = "none";
+      document.getElementById("conn-pill").textContent = "モード選択中"; document.getElementById("public-match-status").textContent = "待機中";
+      lockSoloNameIfSet(); syncRosterSelection(); loadRanking(rankingModeTab); sendPresenceHeartbeat();
     }
 
     function enterGameArea(nextMode, pillText) {
-      mode = nextMode;
-      document.getElementById("lobby-panel").style.display = "none";
-      document.getElementById("game-area").style.display = "";
-      document.getElementById("back-lobby-btn").style.display = "";
-      document.getElementById("conn-pill").textContent = pillText;
-      document.getElementById("victory-card").classList.remove("show");
-      document.getElementById("victory-sub").textContent = "";
-      sendPresenceHeartbeat();
+      mode = nextMode; document.getElementById("lobby-panel").style.display = "none"; document.getElementById("game-area").style.display = ""; document.getElementById("back-lobby-btn").style.display = "";
+      document.getElementById("conn-pill").textContent = pillText; document.getElementById("victory-card").classList.remove("show"); sendPresenceHeartbeat();
     }
 
     function renderSoloHud() {
       if (mode !== "solo") return;
-      const hud = document.getElementById("players-hud");
-      const timerEl = document.getElementById("timer-box");
-      if (soloSubmode === "free") {
-        hud.textContent = "SOLO / フリー練習";
-        timerEl.textContent = "制限なし";
-        setTimerGauge(1, false);
-        return;
-      }
+      const hud = document.getElementById("players-hud"), timerEl = document.getElementById("timer-box");
+      if (soloSubmode === "free") { hud.textContent = "SOLO / フリー練習"; timerEl.textContent = "制限なし"; setTimerGauge(1, false); return; }
       if (!soloRun) return;
-      const charInfo = CHAR_FILES[soloRun.char] || CHAR_FILES.P1;
       const iconUrl = resolvePlayerAsset(soloRun.char, "icon");
       hud.innerHTML = "";
-      const badge = document.createElement("div");
-      badge.className = "player-badge active-buzzer";
-      badge.dataset.char = soloRun.char || "P1";
-      if (iconUrl) {
-        const img = document.createElement("img");
-        img.src = iconUrl;
-        img.alt = charInfo.label;
-        badge.appendChild(img);
-      }
+      const badge = document.createElement("div"); badge.className = "player-badge active-buzzer"; badge.dataset.char = soloRun.char || "P1";
+      if (iconUrl) { const img = document.createElement("img"); img.src = iconUrl; badge.appendChild(img); }
       const span = document.createElement("span");
-      if (soloRun.mode === "time_attack_5") {
-        span.textContent = `${soloRun.name} | ${Math.min(soloRun.question_index, soloRun.total_questions)}/${soloRun.total_questions}問 | 誤答:${soloRun.mistakes}`;
-      } else {
-        span.textContent = `${soloRun.name} | 連続正解: ${soloRun.streak}`;
-      }
-      badge.appendChild(span);
-      hud.appendChild(badge);
-
+      span.textContent = soloRun.mode === "time_attack_5" ? `${soloRun.name} | ${Math.min(soloRun.question_index, soloRun.total_questions)}/${soloRun.total_questions}問 | 誤答:${soloRun.mistakes}` : `${soloRun.name} | 連続正解: ${soloRun.streak}`;
+      badge.appendChild(span); hud.appendChild(badge);
       if (!soloRun.finished) {
         const elapsed = Math.max(0, (performance.now() - soloTimerStartMs) / 1000);
         const displayTime = soloRun.mode === "time_attack_5" ? (elapsed + soloPenaltySec) : elapsed;
-        timerEl.textContent = soloRun.mode === "time_attack_5" && soloPenaltySec > 0
-          ? `合計 ${displayTime.toFixed(1)}秒 (+${soloPenaltySec}s)`
-          : `経過 ${displayTime.toFixed(1)}秒`;
-        const progress = soloRun.mode === "time_attack_5"
-          ? (soloRun.question_index - 1) / soloRun.total_questions
-          : Math.min(1, soloRun.streak / 10);
-        setTimerGauge(progress, false);
+        timerEl.textContent = soloRun.mode === "time_attack_5" && soloPenaltySec > 0 ? `合計 ${displayTime.toFixed(1)}秒 (+${soloPenaltySec}s)` : `経過 ${displayTime.toFixed(1)}秒`;
+        setTimerGauge(soloRun.mode === "time_attack_5" ? (soloRun.question_index - 1) / soloRun.total_questions : Math.min(1, soloRun.streak / 10), false);
       }
     }
 
     async function startSelectedSolo() {
-      playClickSE();
-      soloSubmode = document.getElementById("solo-submode").value;
-      selected.clear();
-      if (soloSubmode === "free") await loadSoloFree();
-      else await startSoloRun(soloSubmode);
+      playClickSE(); soloSubmode = document.getElementById("solo-submode").value; selected.clear();
+      if (soloSubmode === "free") await loadSoloFree(); else await startSoloRun(soloSubmode);
     }
 
     async function loadSoloFree() {
-      selected.clear();
-      soloRun = null;
+      selected.clear(); soloRun = null;
       enterGameArea("solo", "ソロ / フリー練習");
-      document.getElementById("solo-actions").style.display = "";
-      document.getElementById("battle-actions").style.display = "none";
-      document.getElementById("solo-submit").disabled = false;
-      document.getElementById("solo-next").textContent = "次の問題 (Space)";
-      document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9キー対応）";
+      document.getElementById("solo-actions").style.display = ""; document.getElementById("battle-actions").style.display = "none";
+      document.getElementById("solo-submit").disabled = false; document.getElementById("solo-next").textContent = "次の問題 (Space)";
       setBoardVisible(true);
-
       const suit = document.getElementById("solo-suit").value;
-      const qs = suit ? `?suit=${encodeURIComponent(suit)}` : "";
-      const r = await fetch(`/api/question${qs}`);
-      current = await r.json();
-      renderSoloHud();
+      const r = await fetch(`/api/question${suit ? `?suit=${encodeURIComponent(suit)}` : ""}`);
+      current = await r.json(); renderSoloHud();
       document.getElementById("msg").textContent = `【${current.suit_label || current.suit}】待ち牌を選んで「回答する」を押してください。`;
       drawTiles(current.suit, current.hand, true, null, null);
     }
 
     async function startSoloRun(targetMode) {
-      const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士";
-      const charVal = document.getElementById("solo-char").value || "P1";
-      if (!isCharUnlocked(charVal)) {
-        alert(charVal === "P3"
-          ? "パンダはいずれかのモードで50位以内で解放されます。"
-          : "猫はタイムアタックとサドンデスの両方をプレイすると解放されます。");
-        return;
-      }
-      let data;
-      try {
-        const res = await fetch("/api/solo/run/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: targetMode, name: nameInput, char: charVal, player_id: soloPlayerId }),
-        });
-        data = await res.json();
-      } catch (_) {
-        alert("通信に失敗しました。少し待ってからもう一度お試しください。");
-        return;
-      }
+      const nameInput = document.getElementById("solo-name").value.trim() || "名無し雀士", charVal = document.getElementById("solo-char").value || "P1";
+      if (!isCharUnlocked(charVal)) { alert("未解放のキャラです。"); return; }
+      const res = await fetch("/api/solo/run/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: targetMode, name: nameInput, char: charVal, player_id: soloPlayerId }) });
+      const data = await res.json();
       if (data.error) { alert(data.error); return; }
-
-      localStorage.setItem("mwq_solo_name", data.name || nameInput);
-      localStorage.setItem("mwq_solo_char", charVal);
-      lockSoloNameIfSet();
-      syncRosterSelection();
-
-      const label = targetMode === "time_attack_5" ? "タイムアタック（5問）" : "サドンデス（ライフ1）";
-      enterGameArea("solo", `ソロ / ${label}`);
-      document.getElementById("solo-actions").style.display = "";
-      document.getElementById("battle-actions").style.display = "none";
-      document.getElementById("solo-submit").disabled = false;
-      document.getElementById("solo-next").textContent = "最初からやり直す (Space)";
-      document.getElementById("choices-label").textContent = "待ち牌を選択（1〜9キー対応・Enterで回答）";
+      localStorage.setItem("mwq_solo_name", data.name || nameInput); localStorage.setItem("mwq_solo_char", charVal);
+      lockSoloNameIfSet(); syncRosterSelection();
+      enterGameArea("solo", `ソロ / ${targetMode === "time_attack_5" ? "タイムアタック（5問）" : "サドンデス（ライフ1）"}`);
+      document.getElementById("solo-actions").style.display = ""; document.getElementById("battle-actions").style.display = "none";
+      document.getElementById("solo-submit").disabled = false; document.getElementById("solo-next").textContent = "最初からやり直す (Space)";
       setBoardVisible(true);
-
-      soloRun = { ...data, finished: false };
-      soloPenaltySec = 0;
-      soloTimerStartMs = performance.now();
-      current = data.question;
-      selected.clear();
+      soloRun = { ...data, finished: false }; soloPenaltySec = 0; soloTimerStartMs = performance.now(); current = data.question; selected.clear();
       renderSoloHud();
-      document.getElementById("msg").textContent =
-        targetMode === "time_attack_5"
-          ? `【第1問 / ${data.total_questions}問】${current.suit_label} — 誤答すると+5秒ペナルティ！`
-          : `【第1問】${current.suit_label} — 1回でも間違えると終了！`;
+      document.getElementById("msg").textContent = `【第1問】${current.suit_label}`;
       drawTiles(current.suit, current.hand, true, null, null);
     }
 
     async function submitSoloAnswer() {
-      if (soloSubmitting) return;
-      if (!current) { document.getElementById("msg").textContent = "問題データがまだ読み込まれていません。"; return; }
-      if (selected.size === 0) { document.getElementById("msg").textContent = "待ち牌を1つ以上選択してください。"; return; }
+      if (soloSubmitting || !current || selected.size === 0) return;
       playClickSE();
-
       const activePid = (soloRun && soloRun.char) || document.getElementById("solo-char").value || "P1";
-
       if (soloSubmode === "free") {
         soloSubmitting = true;
         try {
-          const r = await fetch("/api/check", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ waits: current.waits, selected: [...selected] }),
-          });
+          const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ waits: current.waits, selected: [...selected] }) });
           const d = await r.json();
           document.getElementById("msg").textContent = d.correct ? "正解！" : `不正解… 正解: [${d.waits.join(", ")}]`;
-          if (d.correct) {
-            triggerSoloCorrectCutin(activePid);
-            triggerConfetti(activePid);
-            playCorrectSE(activePid);
-          } else {
-            triggerWrongMark(); triggerScreenShake(true); playWrongSE();
-          }
+          if (d.correct) { triggerSoloCorrectCutin(activePid); triggerConfetti(activePid); playCorrectSE(); }
+          else { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
           selected.clear();
           drawTiles(current.suit, current.hand, false, d.waits, null);
         } finally { soloSubmitting = false; }
         return;
       }
-
       if (!soloRun || soloRun.finished) return;
       soloSubmitting = true;
       try {
-        const res = await fetch("/api/solo/run/answer", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ run_id: soloRun.run_id, selected: [...selected] }),
-        });
+        const res = await fetch("/api/solo/run/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ run_id: soloRun.run_id, selected: [...selected] }) });
         const d = await res.json();
         if (d.error) { document.getElementById("msg").textContent = d.error; return; }
-
         if (d.mode === "time_attack_5") {
-          soloRun.mistakes = d.mistakes;
-          soloPenaltySec = Number(d.penalty_sec || 0);
-          if (!d.correct) {
-            triggerWrongMark(); triggerScreenShake(true); playWrongSE();
-            document.getElementById("msg").textContent =
-              `不正解！ ペナルティ +${d.added_penalty_sec}秒（計+${soloPenaltySec}秒）— もう一度選び直そう！`;
-            renderSoloHud();
-            return;
-          }
+          soloRun.mistakes = d.mistakes; soloPenaltySec = Number(d.penalty_sec || 0);
+          if (!d.correct) { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); document.getElementById("msg").textContent = `不正解！ +${d.added_penalty_sec}秒`; renderSoloHud(); return; }
           if (d.finished) {
-            soloRun.finished = true;
-            setTimerGauge(1, false);
-            document.getElementById("solo-submit").disabled = true;
-            document.getElementById("timer-box").textContent = `完走 ${formatTimeSec(d.time_sec)}`;
-            document.getElementById("msg").textContent =
-              `5問完走！ 合計タイム: ${formatTimeSec(d.time_sec)}（素タイム ${formatTimeSec(d.raw_time_sec)} / 誤答 ${d.mistakes}回）`;
-            triggerSoloCorrectCutin(activePid);
-            triggerConfetti(activePid); playVictoryFanfare(activePid);
-            selected.clear();
-            drawTiles(current.suit, current.hand, false, d.waits, null);
-            const subText = d.updated
-              ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位` : "自己ベスト更新！")
-              : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : "自己ベスト更新ならず");
-            const share = `【清一色 待ち当て】タイムアタック5問完走！合計 ${formatTimeSec(d.time_sec)}（誤答${d.mistakes}回）`;
-            showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, subText, soloRun.char, share);
-            rankingModeTab = "time_attack_5";
-            renderRankingTable("time_attack_5", d.ranking || []);
-            return;
+            soloRun.finished = true; setTimerGauge(1, false); document.getElementById("solo-submit").disabled = true;
+            triggerSoloCorrectCutin(activePid); triggerConfetti(activePid); playVictoryFanfare(activePid);
+            selected.clear(); drawTiles(current.suit, current.hand, false, d.waits, null);
+            showSoloResultCard(`完走！ ${formatTimeSec(d.time_sec)}`, d.rank ? `ランキング ${d.rank}位` : "", soloRun.char, `タイムアタック5問完走 ${formatTimeSec(d.time_sec)}`);
+            renderRankingTable("time_attack_5", d.ranking || []); return;
           }
-          playCorrectSE(activePid);
-          triggerSoloCorrectCutin(activePid);
-          triggerConfetti(activePid, 42);
-          soloRun.question_index = d.question_index;
-          current = d.question;
-          selected.clear();
-          document.getElementById("msg").textContent = `正解！ 【第${d.question_index}問 / ${d.total_questions}問】${current.suit_label}`;
-          renderSoloHud();
-          drawTiles(current.suit, current.hand, true, null, null);
-          return;
+          playCorrectSE(); triggerSoloCorrectCutin(activePid); triggerConfetti(activePid, 42);
+          soloRun.question_index = d.question_index; current = d.question; selected.clear();
+          renderSoloHud(); drawTiles(current.suit, current.hand, true, null, null); return;
         }
-
         if (d.correct) {
-          playCorrectSE(activePid);
-          triggerSoloCorrectCutin(activePid);
-          triggerConfetti(activePid, 42);
-          soloRun.streak = d.streak;
-          soloRun.question_index = d.question_index;
-          current = d.question;
-          selected.clear();
-          document.getElementById("msg").textContent = `正解！ ${d.streak}連勝中！ 【第${d.question_index}問】${current.suit_label}`;
-          renderSoloHud();
-          drawTiles(current.suit, current.hand, true, null, null);
+          playCorrectSE(); triggerSoloCorrectCutin(activePid); triggerConfetti(activePid, 42);
+          soloRun.streak = d.streak; soloRun.question_index = d.question_index; current = d.question; selected.clear();
+          renderSoloHud(); drawTiles(current.suit, current.hand, true, null, null);
         } else {
-          soloRun.finished = true;
-          document.getElementById("solo-submit").disabled = true;
-          document.getElementById("timer-box").textContent = `終了 ${d.streak}連勝`;
-          document.getElementById("msg").textContent =
-            `不正解… 記録: ${d.streak}連勝（${formatTimeSec(d.time_sec)}） 正解: [${(d.waits || []).join(", ")}]`;
+          soloRun.finished = true; document.getElementById("solo-submit").disabled = true;
           triggerWrongMark(); triggerScreenShake(true); playTimeoutSE();
-          selected.clear();
-          drawTiles(current.suit, current.hand, false, d.waits, null);
-          const subText = d.updated
-            ? (d.rank ? `自己ベスト更新！ ランキング ${d.rank}位（${formatTimeSec(d.time_sec)}）` : `自己ベスト更新！（${formatTimeSec(d.time_sec)}）`)
-            : (d.rank ? `自己ベスト更新ならず（現在の順位: ${d.rank}位）` : `所要時間 ${formatTimeSec(d.time_sec)}`);
-          const share = `【清一色 待ち当て】サドンデス ${d.streak}連勝達成！（${formatTimeSec(d.time_sec)}）`;
-          showSoloResultCard(`記録: ${d.streak}連勝`, subText, soloRun.char, share);
-          rankingModeTab = "sudden_death";
+          selected.clear(); drawTiles(current.suit, current.hand, false, d.waits, null);
+          showSoloResultCard(`記録: ${d.streak}連勝`, d.rank ? `ランキング ${d.rank}位` : "", soloRun.char, `サドンデス ${d.streak}連勝`);
           renderRankingTable("sudden_death", d.ranking || []);
         }
       } finally { soloSubmitting = false; }
     }
 
     function showSoloResultCard(title, sub, charPid, shareText = "") {
-      lastShareText = shareText || `【清一色 待ち当て】${title} - ${sub}`;
-      const vCard = document.getElementById("victory-card");
-      const vImg = document.getElementById("victory-img");
-      vCard.classList.remove("char-P1", "char-P2", "char-P3");
-      if (CHAR_FILES[charPid]) vCard.classList.add(`char-${charPid}`);
-      document.getElementById("victory-title").textContent = title;
-      document.getElementById("victory-sub").textContent = sub;
+      lastShareText = shareText || `【清一色 待ち当て】${title}`;
+      const vCard = document.getElementById("victory-card"), vImg = document.getElementById("victory-img");
+      document.getElementById("victory-title").textContent = title; document.getElementById("victory-sub").textContent = sub;
       const vUrl = resolvePlayerAsset(charPid, "victory");
-      if (vUrl) { vImg.src = vUrl; vImg.style.display = ""; restartVictoryAnim(vImg); }
-      else { vImg.style.display = "none"; }
+      if (vUrl) { vImg.style.display = ""; loadTransparentAsset(vUrl, vImg); } else { vImg.style.display = "none"; }
       vCard.classList.add("show");
     }
 
-    document.getElementById("copy-share-btn").onclick = async () => {
-      playClickSE();
-      const text = `${lastShareText}\n${location.origin}/`;
-      try { await navigator.clipboard.writeText(text); } catch (_) {}
-      document.getElementById("copy-share-btn").textContent = "コピー完了！";
-      setTimeout(() => { document.getElementById("copy-share-btn").textContent = "結果をコピー"; }, 1600);
-    };
-    document.getElementById("tweet-share-btn").onclick = () => {
-      playClickSE();
-      const text = `${lastShareText}\n${location.origin}/`;
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    };
+    document.getElementById("copy-share-btn").onclick = async () => { playClickSE(); try { await navigator.clipboard.writeText(`${lastShareText}\n${location.origin}/`); } catch (_) {} };
+    document.getElementById("tweet-share-btn").onclick = () => { playClickSE(); window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(`${lastShareText}\n${location.origin}/`)}`, "_blank", "noopener,noreferrer"); };
 
-    function triggerConfetti(charPid = "P1", count = 120) {
-      const canvas = document.getElementById("confetti-canvas");
-      const ctx = canvas.getContext("2d");
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    function triggerConfetti(charPid = "P1", count = 110) {
+      const canvas = document.getElementById("confetti-canvas"), ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
       const info = CHAR_FILES[charPid] || CHAR_FILES.P1;
-      const colors = info.colors;
-      const shape = info.shape;
       const pieces = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: -20 - Math.random() * canvas.height * 0.4,
-        w: shape === "slash" ? 12 + Math.random() * 10 : 8 + Math.random() * 8,
-        h: shape === "slash" ? 3 + Math.random() * 3 : 6 + Math.random() * 5,
-        vx: (Math.random() - 0.5) * (shape === "paw" ? 5.5 : 3.5),
-        vy: 2.6 + Math.random() * 4.2,
-        rot: Math.random() * Math.PI * 2,
-        vrot: (Math.random() - 0.5) * 0.25,
-        color: colors[Math.floor(Math.random() * colors.length)],
+        x: Math.random() * canvas.width, y: -20 - Math.random() * canvas.height * 0.4,
+        w: 10 + Math.random() * 8, h: 5 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 4, vy: 2.6 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 0.25,
+        color: info.colors[Math.floor(Math.random() * info.colors.length)],
       }));
       if (confettiRaf) cancelAnimationFrame(confettiRaf);
       const start = performance.now();
-      const duration = 2200;
       function frame(now) {
-        const elapsed = now - start;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, elapsed - 1400) / 800);
+        const elapsed = now - start; ctx.clearRect(0, 0, canvas.width, canvas.height);
         for (const p of pieces) {
           p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.rot += p.vrot;
-          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = p.color;
-          if (shape === "paw") {
-            ctx.beginPath();
-            ctx.arc(0, 0, p.w * 0.42, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (shape === "leaf") {
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.w * 0.65, p.h * 0.38, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else {
-            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-          }
-          ctx.restore();
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
         }
-        ctx.globalAlpha = 1;
-        if (elapsed < duration) confettiRaf = requestAnimationFrame(frame);
-        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (elapsed < 2000) confettiRaf = requestAnimationFrame(frame); else ctx.clearRect(0, 0, canvas.width, canvas.height);
       }
       confettiRaf = requestAnimationFrame(frame);
     }
 
     function triggerWrongMark() {
-      const overlay = document.getElementById("wrong-overlay");
-      overlay.classList.remove("show");
-      void overlay.offsetWidth;
-      overlay.classList.add("show");
-      clearTimeout(triggerWrongMark._t);
-      triggerWrongMark._t = setTimeout(() => overlay.classList.remove("show"), 950);
+      const o = document.getElementById("wrong-overlay"); o.classList.remove("show"); void o.offsetWidth; o.classList.add("show");
+      clearTimeout(triggerWrongMark._t); triggerWrongMark._t = setTimeout(() => o.classList.remove("show"), 950);
     }
 
     function connectBattleSocket(channel, roomId) {
-      const cleanId = String(roomId || "").trim().toUpperCase();
-      if (!cleanId) return;
-      leaveCurrentRoomSocket();
-      state = null; soloRun = null; myId = null; isHost = false;
-      selected.clear(); lastCutinToken = -1; lastCountdownKey = ""; lastPeerPreviewKey = "";
-
-      const labelPrefix = channel === "private" ? "フレンド戦" : "オンライン対戦";
-      enterGameArea(channel, `${labelPrefix} / ${cleanId}`);
-      document.getElementById("solo-actions").style.display = "none";
-      document.getElementById("battle-actions").style.display = "";
-      document.getElementById("players-hud").textContent = "接続中…";
-      document.getElementById("timer-box").textContent = "--";
-      document.getElementById("msg").textContent = `ルーム ${cleanId} に接続しています…`;
-      setBoardVisible(false);
-      drawTiles(null, [], false, null, null);
-
+      const cleanId = String(roomId || "").trim().toUpperCase(); if (!cleanId) return;
+      leaveCurrentRoomSocket(); state = null; soloRun = null; myId = null; isHost = false; selected.clear();
+      enterGameArea(channel, `${channel === "private" ? "フレンド戦" : "オンライン対戦"} / ${cleanId}`);
+      document.getElementById("solo-actions").style.display = "none"; document.getElementById("battle-actions").style.display = "";
+      setBoardVisible(false); drawTiles(null, [], false, null, null);
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      const path = channel === "private"
-        ? `/ws/private/${encodeURIComponent(cleanId)}`
-        : `/ws/public/${encodeURIComponent(cleanId)}`;
-      ws = new WebSocket(`${proto}//${location.host}${path}`);
-
+      ws = new WebSocket(`${proto}//${location.host}/ws/${channel}/${encodeURIComponent(cleanId)}`);
       ws.onmessage = (ev) => {
         const m = JSON.parse(ev.data);
-        if (m.type === "welcome") {
-          myId = m.player; isHost = !!m.is_host;
-          const charLabel = CHAR_FILES[myId]?.label || "";
-          document.getElementById("conn-pill").textContent =
-            `${labelPrefix} / ${cleanId}（${myId}${charLabel ? `:${charLabel}` : ""}${isHost ? " / HOST" : ""}）`;
-          if (state && state.phase === "answering" && myId === state.buzzer) sendPreviewSelection();
-          if (state) renderBattle();
-        }
-        if (m.type === "state") {
-          const prevPlayers = state ? (state.players || []) : [];
-          const prevPhase = state ? state.phase : null;
-          const prevFailed = state ? (state.failed || []) : [];
-          const prevScores = state ? (state.scores || {}) : {};
-          state = m;
-          localRemaining = Number(m.remaining || 0);
-
-          if (prevPlayers.length > 0 && (m.players || []).length > prevPlayers.length) playJoinSE();
-          if (prevPhase !== "answering" && m.phase === "answering" && m.buzzer === myId) {
-            selected.clear(); sendPreviewSelection();
-          }
-          if (m.phase === "answering" && m.buzzer && myId && myId !== m.buzzer) {
-            const key = `${m.round_token}:${(m.preview_selected || []).join(",")}`;
-            if (lastPeerPreviewKey && key !== lastPeerPreviewKey) playPeerSelectSE();
-            lastPeerPreviewKey = key;
-          } else {
-            lastPeerPreviewKey = "";
-          }
-
-          if (prevPhase !== "gameover" && m.phase === "gameover" && m.winner) {
-            triggerConfetti(m.winner); playVictoryFanfare(m.winner);
-          } else {
-            const nextScores = m.scores || {};
-            const scorer = Object.keys(nextScores).find(pid => nextScores[pid] > (prevScores[pid] || 0));
-            if (scorer) {
-              triggerConfetti(scorer); playCorrectSE(scorer);
-            } else {
-              const nextFailed = m.failed || [];
-              const newlyFailed = nextFailed.length > prevFailed.length;
-              const failedResult = prevPhase !== "result" && m.phase === "result" && !(m.message || "").includes("正解！");
-              if (failedResult) { triggerWrongMark(); triggerScreenShake(true); playTimeoutSE(); }
-              else if (newlyFailed) { triggerWrongMark(); triggerScreenShake(true); playWrongSE(); }
-            }
-          }
-          renderBattle();
-        }
-      };
-
-      ws.onclose = () => {
-        if (mode === channel) {
-          document.getElementById("msg").textContent = "切断されました。モード選択へ戻って再接続してください。";
-          syncBattleBtns();
-        }
+        if (m.type === "welcome") { myId = m.player; isHost = !!m.is_host; if (state) renderBattle(); }
+        if (m.type === "state") { state = m; localRemaining = Number(m.remaining || 0); renderBattle(); }
       };
     }
 
     function syncBattleBtns() {
       const hostBtn = document.getElementById("host-btn");
-      if (!state || !ws || ws.readyState !== WebSocket.OPEN) {
-        document.getElementById("buzz-btn").disabled = true;
-        document.getElementById("submit-btn").disabled = true;
-        hostBtn.style.display = "none";
-        return;
-      }
+      if (!state || !ws || ws.readyState !== WebSocket.OPEN) { document.getElementById("buzz-btn").disabled = true; document.getElementById("submit-btn").disabled = true; hostBtn.style.display = "none"; return; }
       const failed = state.failed || [];
-      const canBuzz = state.phase === "question" && myId && !failed.includes(myId);
-      const canAns = state.phase === "answering" && myId === state.buzzer;
-      document.getElementById("buzz-btn").disabled = !canBuzz;
-      document.getElementById("submit-btn").disabled = !(canAns && selected.size > 0);
-
+      document.getElementById("buzz-btn").disabled = !(state.phase === "question" && myId && !failed.includes(myId));
+      document.getElementById("submit-btn").disabled = !(state.phase === "answering" && myId === state.buzzer && selected.size > 0);
       if (state.mode === "public") { hostBtn.style.display = "none"; return; }
-      if (isHost && (state.phase === "lobby" || state.phase === "gameover")) {
-        hostBtn.style.display = "";
-        hostBtn.textContent = state.phase === "lobby" ? "ゲーム開始" : "もう一度対戦";
-      } else if (isHost && state.phase === "result") {
-        hostBtn.style.display = "";
-        hostBtn.textContent = state.pending_winner ? "結果発表へ" : "次の問題へ";
-      } else {
-        hostBtn.style.display = "none";
-      }
+      if (isHost && (state.phase === "lobby" || state.phase === "gameover")) { hostBtn.style.display = ""; hostBtn.textContent = state.phase === "lobby" ? "ゲーム開始" : "もう一度対戦"; }
+      else if (isHost && state.phase === "result") { hostBtn.style.display = ""; hostBtn.textContent = state.pending_winner ? "結果発表へ" : "次の問題へ"; }
+      else hostBtn.style.display = "none";
     }
 
     function renderTimerOnly() {
       if (!state) return;
-      const el = document.getElementById("timer-box");
-      const dur = Math.max(0.1, Number(state.phase_duration || 1));
-      const urgent = ["question", "answering"].includes(state.phase) && localRemaining <= 3.0;
+      const el = document.getElementById("timer-box"), dur = Math.max(0.1, Number(state.phase_duration || 1));
       if (state.phase === "countdown") { el.textContent = `開始まで ${Math.max(1, Math.ceil(localRemaining))}秒`; setTimerGauge(localRemaining / dur, false); }
-      else if (state.phase === "question") { el.textContent = `問題残り ${localRemaining.toFixed(1)}秒`; setTimerGauge(localRemaining / dur, urgent); }
-      else if (state.phase === "cutin") { el.textContent = "CUT IN!"; setTimerGauge(1, false); }
-      else if (state.phase === "answering") { el.textContent = `回答残り ${localRemaining.toFixed(1)}秒`; setTimerGauge(localRemaining / dur, urgent); }
-      else if (state.phase === "result" && state.mode === "public") { el.textContent = `次へ ${Math.max(1, Math.ceil(localRemaining))}秒`; setTimerGauge(localRemaining / dur, false); }
+      else if (state.phase === "question") { el.textContent = `問題残り ${localRemaining.toFixed(1)}秒`; setTimerGauge(localRemaining / dur, localRemaining <= 3); }
+      else if (state.phase === "answering") { el.textContent = `回答残り ${localRemaining.toFixed(1)}秒`; setTimerGauge(localRemaining / dur, localRemaining <= 3); }
       else { el.textContent = `${state.target_score || 5}点先取`; setTimerGauge(1, false); }
     }
 
-    function triggerCutin(pid, dur) {
-      playBuzzSE(pid); playCutinSE(pid); triggerScreenShake(false);
-      const overlay = document.getElementById("cutin-overlay");
-      const band = document.getElementById("cutin-band");
-      const img = document.getElementById("cutin-img");
-      const text = document.getElementById("cutin-text");
-      const label = CHAR_FILES[pid]?.label || pid;
-      overlay.classList.remove("char-P1", "char-P2", "char-P3");
-      if (CHAR_FILES[pid]) overlay.classList.add(`char-${pid}`);
-      band.style.setProperty("--dur", `${Math.max(0.2, dur)}s`);
-      text.textContent = `CUT IN!  ${pid}（${label}）`;
-      const url = resolvePlayerAsset(pid, "cutin");
-      if (url) { img.src = url; img.style.display = ""; img.style.animation = "none"; void img.offsetWidth; img.style.animation = ""; }
-      else { img.style.display = "none"; }
-      overlay.classList.remove("show");
-      void band.offsetWidth;
-      overlay.classList.add("show");
-      clearTimeout(triggerCutin._t);
-      triggerCutin._t = setTimeout(() => overlay.classList.remove("show"), dur * 1000);
-    }
-
     function renderBattle() {
-      const prevPhase = state?._prevPhase;
       if (!state) return;
-      const playersEl = document.getElementById("players-hud");
-      playersEl.innerHTML = "";
-      const failed = state.failed || [];
+      const playersEl = document.getElementById("players-hud"); playersEl.innerHTML = "";
       for (const pid of (state.players || [])) {
-        const isBuzzer = pid === state.buzzer && ["cutin", "answering"].includes(state.phase);
-        const div = document.createElement("div");
-        div.className = "player-badge" + (failed.includes(pid) ? " failed" : "") + (isBuzzer ? " active-buzzer" : "");
-        div.dataset.char = pid;
-        const iconUrl = resolvePlayerAsset(pid, "icon");
-        if (iconUrl) {
-          const img = document.createElement("img");
-          img.src = iconUrl; img.alt = pid;
-          div.appendChild(img);
-        }
-        const mark = failed.includes(pid) ? " ×" : (pid === state.buzzer ? " ★" : "");
-        const span = document.createElement("span");
-        span.textContent = `${pid}:${(state.scores && state.scores[pid]) || 0}${mark}`;
-        div.appendChild(span);
-        playersEl.appendChild(div);
+        const div = document.createElement("div"); div.className = "player-badge" + ((state.failed || []).includes(pid) ? " failed" : ""); div.dataset.char = pid;
+        const iconUrl = resolvePlayerAsset(pid, "icon"); if (iconUrl) { const img = document.createElement("img"); img.src = iconUrl; div.appendChild(img); }
+        const span = document.createElement("span"); span.textContent = `${pid}:${(state.scores && state.scores[pid]) || 0}`; div.appendChild(span); playersEl.appendChild(div);
       }
-
-      renderTimerOnly();
-      document.getElementById("msg").textContent = state.message || "";
-
+      renderTimerOnly(); document.getElementById("msg").textContent = state.message || "";
       const showHand = ["question", "cutin", "answering", "result"].includes(state.phase);
       setBoardVisible(showHand);
-      const canAns = state.phase === "answering" && myId && myId === state.buzzer;
-      const isWatchingPeer = state.phase === "answering" && !!state.buzzer && myId !== state.buzzer;
-      const waits = state.phase === "result" ? (state.waits || []) : null;
-      const peerSelected = isWatchingPeer ? (state.preview_selected || []) : null;
-      const peerLabel = state.buzzer ? `${state.buzzer}選択` : "選択中";
-
-      const labelEl = document.getElementById("choices-label");
-      if (isWatchingPeer) {
-        const pickedText = peerSelected && peerSelected.length ? `[${peerSelected.join(", ")}]` : "未選択";
-        labelEl.textContent = `待ち牌（1〜9）— ${state.buzzer} が選択中の牌: ${pickedText}`;
-      } else {
-        labelEl.textContent = "待ち牌を選択（1〜9）";
-      }
-
-      if (showHand) drawTiles(state.suit, state.hand, canAns, waits, peerSelected, peerLabel);
+      if (showHand) drawTiles(state.suit, state.hand, state.phase === "answering" && myId === state.buzzer, state.phase === "result" ? (state.waits || []) : null, state.preview_selected || null, state.buzzer || "選択中");
       else drawTiles(null, [], false, null, null);
-
-      const vCard = document.getElementById("victory-card");
-      if (state.phase === "gameover" && state.winner) {
-        const label = CHAR_FILES[state.winner]?.label || state.winner;
-        const wasGameover = vCard.classList.contains("show");
-        vCard.classList.remove("char-P1", "char-P2", "char-P3");
-        if (CHAR_FILES[state.winner]) vCard.classList.add(`char-${state.winner}`);
-        vCard.classList.add("show");
-        document.getElementById("victory-title").textContent = `優勝: ${state.winner}（${label}）！`;
-        document.getElementById("victory-sub").textContent = "";
-        lastShareText = `【清一色 待ち当て対戦】${state.winner}（${label}）が優勝！`;
-        const vUrl = resolvePlayerAsset(state.winner, "victory");
-        const vImg = document.getElementById("victory-img");
-        if (vUrl) {
-          vImg.src = vUrl; vImg.style.display = "";
-          if (!wasGameover || prevPhase !== "gameover") restartVictoryAnim(vImg);
-        } else { vImg.style.display = "none"; }
-      } else {
-        vCard.classList.remove("show");
-      }
-      state._prevPhase = state.phase;
-
       if (state.phase === "cutin" && state.buzzer && state.round_token !== lastCutinToken) {
-        lastCutinToken = state.round_token;
-        triggerCutin(state.buzzer, state.phase_duration || 0.7);
+        lastCutinToken = state.round_token; playBuzzSE(state.buzzer); playCutinSE(state.buzzer);
+        const o = document.getElementById("cutin-overlay"), img = document.getElementById("cutin-img");
+        o.classList.remove("char-P1", "char-P2", "char-P3"); o.classList.add(`char-${state.buzzer}`);
+        document.getElementById("cutin-text").textContent = `CUT IN! ${state.buzzer}`;
+        const u = resolvePlayerAsset(state.buzzer, "cutin"); if (u) { img.style.display = ""; loadTransparentAsset(u, img); } else img.style.display = "none";
+        o.classList.add("show"); setTimeout(() => o.classList.remove("show"), (state.phase_duration || 0.7) * 1000);
       }
       syncBattleBtns();
     }
 
     setInterval(() => {
       if (mode === "solo" && soloRun && !soloRun.finished) renderSoloHud();
-      if ((mode === "private" || mode === "public") && state && localRemaining > 0) {
-        if (["countdown", "question", "answering", "result"].includes(state.phase)) {
-          localRemaining = Math.max(0, localRemaining - 0.1);
-          renderTimerOnly();
-          if (["countdown", "question", "answering"].includes(state.phase)) {
-            const sec = Math.ceil(localRemaining);
-            if (sec >= 1 && sec <= 3) {
-              const key = `${state.round_token}-${state.phase}-${sec}`;
-              if (key !== lastCountdownKey) { lastCountdownKey = key; playCountdownSE(sec); }
-            }
-          }
-        }
-      }
+      if ((mode === "private" || mode === "public") && state && localRemaining > 0) { localRemaining = Math.max(0, localRemaining - 0.1); renderTimerOnly(); }
     }, 100);
 
-    // モード選択イベント
     document.getElementById("back-lobby-btn").onclick = showLobby;
     document.getElementById("start-solo-btn").onclick = startSelectedSolo;
-
     document.getElementById("create-private-btn").onclick = async () => {
-      playClickSE();
       const targetScore = Math.max(1, Math.min(20, Number(document.getElementById("private-target-score").value || 5)));
-      const infoEl = document.getElementById("private-created-info");
-      infoEl.textContent = "部屋を作成中…";
-      try {
-        const res = await fetch("/api/rooms/private", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ target_score: targetScore }),
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const roomId = String(data.room_id || "").toUpperCase();
-        document.getElementById("private-room-id").value = roomId;
-        infoEl.textContent = `作成完了: ${roomId}（入室中…）`;
-        connectBattleSocket("private", roomId);
-      } catch (_) { infoEl.textContent = "部屋の作成に失敗しました。"; }
+      const data = await (await fetch("/api/rooms/private", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_score: targetScore }) })).json();
+      connectBattleSocket("private", String(data.room_id || "").toUpperCase());
     };
-
-    document.getElementById("join-private-btn").onclick = () => {
-      playClickSE();
-      const roomId = document.getElementById("private-room-id").value.trim().toUpperCase();
-      if (roomId) connectBattleSocket("private", roomId);
-    };
-
-    document.getElementById("quick-public-btn").onclick = async () => {
-      playClickSE();
-      const statusEl = document.getElementById("public-match-status");
-      statusEl.textContent = "マッチング中…";
-      try {
-        const res = await fetch("/api/rooms/public/join", { method: "POST" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        const roomId = String(data.room_id || "").toUpperCase();
-        if (roomId) connectBattleSocket("public", roomId);
-      } catch (_) { statusEl.textContent = "参加に失敗しました。"; }
-    };
-
-    // ソロ・対戦操作
+    document.getElementById("join-private-btn").onclick = () => { const id = document.getElementById("private-room-id").value.trim().toUpperCase(); if (id) connectBattleSocket("private", id); };
+    document.getElementById("quick-public-btn").onclick = async () => { const data = await (await fetch("/api/rooms/public/join", { method: "POST" })).json(); connectBattleSocket("public", String(data.room_id || "").toUpperCase()); };
     document.getElementById("solo-submit").onclick = submitSoloAnswer;
-    document.getElementById("solo-next").onclick = () => {
-      if (soloSubmode === "free") loadSoloFree();
-      else startSoloRun(soloSubmode);
-    };
-    document.getElementById("buzz-btn").onclick = () => { playBuzzSE(myId || "P1"); ws?.send(JSON.stringify({ type: "buzz" })); };
-    document.getElementById("submit-btn").onclick = () => {
-      if (!selected.size) return;
-      playClickSE();
-      ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
-      selected.clear();
-      syncBattleBtns();
-    };
-    document.getElementById("host-btn").onclick = () => {
-      playClickSE();
-      if (!state || state.mode === "public") return;
-      if (state.phase === "lobby" || state.phase === "gameover") ws?.send(JSON.stringify({ type: "start_game" }));
-      else if (state.phase === "result") ws?.send(JSON.stringify({ type: "next_round" }));
-    };
+    document.getElementById("solo-next").onclick = () => soloSubmode === "free" ? loadSoloFree() : startSoloRun(soloSubmode);
+    document.getElementById("buzz-btn").onclick = () => ws?.send(JSON.stringify({ type: "buzz" }));
+    document.getElementById("submit-btn").onclick = () => { if (!selected.size) return; ws?.send(JSON.stringify({ type: "answer", selected: [...selected] })); selected.clear(); syncBattleBtns(); };
+    document.getElementById("host-btn").onclick = () => { if (!state) return; ws?.send(JSON.stringify({ type: state.phase === "result" ? "next_round" : "start_game" })); };
 
-    // キーボード操作
     document.addEventListener("keydown", (e) => {
       if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
       if (mode === "solo") {
-        if (e.key >= "1" && e.key <= "9") {
-          if (soloRun && soloRun.finished) return;
-          const n = Number(e.key);
-          if (!current) return;
-          selected.has(n) ? selected.delete(n) : selected.add(n);
-          playClickSE();
-          drawTiles(current.suit, current.hand, true, null, null);
-        } else if (e.code === "Enter") {
-          e.preventDefault(); submitSoloAnswer();
-        } else if (e.code === "Space") {
-          e.preventDefault();
-          if (soloSubmode === "free") loadSoloFree();
-          else startSoloRun(soloSubmode);
-        }
-        return;
-      }
-      if ((mode !== "private" && mode !== "public") || !state) return;
-      const failed = state.failed || [];
-      if (e.code === "Space" && state.phase === "question" && myId && !failed.includes(myId)) {
-        e.preventDefault(); playBuzzSE(myId); ws?.send(JSON.stringify({ type: "buzz" }));
-      } else if (e.code === "Enter" && state.phase === "answering" && myId === state.buzzer && selected.size > 0) {
-        e.preventDefault(); playClickSE();
-        ws?.send(JSON.stringify({ type: "answer", selected: [...selected] }));
-        selected.clear();
+        if (e.key >= "1" && e.key <= "9" && current && !(soloRun && soloRun.finished)) {
+          const n = Number(e.key); selected.has(n) ? selected.delete(n) : selected.add(n); playClickSE(); drawTiles(current.suit, current.hand, true, null, null);
+        } else if (e.code === "Enter") { e.preventDefault(); submitSoloAnswer(); }
+        else if (e.code === "Space") { e.preventDefault(); soloSubmode === "free" ? loadSoloFree() : startSoloRun(soloSubmode); }
       }
     });
 
@@ -2511,17 +1329,9 @@
       syncAudioButtons();
       document.getElementById("solo-name").value = localStorage.getItem("mwq_solo_name") || "";
       document.getElementById("solo-char").value = localStorage.getItem("mwq_solo_char") || "P1";
-      lockSoloNameIfSet();
-      syncRosterSelection();
-      syncSoloLobbyControls();
-      try {
-        const r = await fetch("/api/assets");
-        const j = await r.json();
-        assetFiles = j.files || [];
-      } catch (_) {}
-      loadRanking("time_attack_5");
-      sendPresenceHeartbeat();
-      setInterval(sendPresenceHeartbeat, 10000);
+      lockSoloNameIfSet(); syncRosterSelection(); syncSoloLobbyControls();
+      try { assetFiles = (await (await fetch("/api/assets")).json()).files || []; } catch (_) {}
+      loadRanking("time_attack_5"); sendPresenceHeartbeat(); setInterval(sendPresenceHeartbeat, 10000);
       window.addEventListener("pagehide", sendPresenceLeave);
     })();
   </script>
