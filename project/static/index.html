@@ -53,7 +53,6 @@
       min-height: 100vh;
       transition: background 0.45s ease;
     }
-    /* 3コンボ以上のフィーバー：盤面外周の輝きのみ強調し、牌の視認性は維持 */
     body.fever-mode {
       background:
         repeating-linear-gradient(
@@ -187,97 +186,6 @@
       background: radial-gradient(circle at 50% 0%, rgba(45, 148, 102, 0.28), rgba(9, 25, 18, 0.92) 78%);
     }
     #choices-panel { padding-top: 22px; overflow: visible; }
-
-    /* 枠なし・背景同化型のキャラステージ */
-    .char-stage {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      min-height: 196px;
-      padding: 18px 28px;
-      border-radius: 12px;
-      margin-bottom: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 227, 155, 0.42);
-      background: radial-gradient(circle at 78% 50%, rgba(255, 190, 85, 0.22), rgba(9, 24, 18, 0.96) 72%);
-      transition: background 0.35s ease, border-color 0.35s ease;
-    }
-    .char-stage.char-P1 {
-      border-color: #ffbe55;
-      background: radial-gradient(circle at 80% 50%, rgba(201, 59, 43, 0.26), rgba(12, 24, 18, 0.97) 72%);
-    }
-    .char-stage.char-P2 {
-      border-color: #67e8f9;
-      background: radial-gradient(circle at 80% 50%, rgba(139, 92, 246, 0.26), rgba(11, 20, 28, 0.97) 74%);
-    }
-    .char-stage.char-P3 {
-      border-color: #6ee7b7;
-      background: radial-gradient(circle at 80% 50%, rgba(16, 185, 129, 0.25), rgba(9, 29, 24, 0.97) 74%);
-    }
-    .stage-info { position: relative; z-index: 2; max-width: 610px; }
-    .stage-tag {
-      display: inline-block;
-      font-size: 0.76rem;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(255, 227, 155, 0.14);
-      border: 1px solid var(--gold);
-      color: var(--gold-bright);
-      margin-bottom: 8px;
-    }
-    .stage-name { font-size: 1.55rem; font-weight: 900; color: var(--gold-bright); letter-spacing: 0.06em; }
-    .stage-line { margin-top: 6px; font-size: 1rem; color: #f6f0e2; font-weight: 700; }
-    .stage-hint { margin-top: 8px; font-size: 0.82rem; color: rgba(246, 240, 226, 0.76); }
-
-    .stage-actor-wrap {
-      position: relative;
-      z-index: 2;
-      width: 210px;
-      height: 162px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .stage-actor {
-      max-height: 158px;
-      max-width: 205px;
-      object-fit: contain;
-      cursor: pointer;
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
-      transform-origin: 50% 85%;
-    }
-    .char-stage.char-P1 .stage-actor { animation: hawkIdle 3.2s ease-in-out infinite; }
-    .char-stage.char-P2 .stage-actor { animation: catIdle 2.3s cubic-bezier(0.35, 0.1, 0.25, 1) infinite; }
-    .char-stage.char-P3 .stage-actor { animation: pandaIdle 4.2s ease-in-out infinite; }
-    .stage-actor.pose-hit { animation: poseStrike 0.58s cubic-bezier(0.16, 1.35, 0.28, 1) !important; }
-
-    @keyframes hawkIdle {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50%      { transform: translate3d(5px, -5px, 0) scale(1.03); }
-    }
-    @keyframes catIdle {
-      0%, 100% { transform: translate3d(0, 0, 0) scaleY(1); }
-      22%      { transform: translate3d(0, 5px, 0) scaleY(0.9); }
-      48%      { transform: translate3d(0, -11px, 0) scaleY(1.05); }
-    }
-    @keyframes pandaIdle {
-      0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-      50%      { transform: translate3d(0, -4px, 0) scale(1.025); }
-    }
-    @keyframes poseStrike {
-      0%   { transform: translate3d(-18px, 0, 0) scale(0.92); filter: brightness(1.4) drop-shadow(0 0 16px rgba(255, 227, 155, 0.65)); }
-      45%  { transform: translate3d(10px, -6px, 0) scale(1.1); filter: brightness(1.2) drop-shadow(0 0 22px rgba(255, 227, 155, 0.75)); }
-      100% { transform: translate3d(0, 0, 0) scale(1); }
-    }
 
     /* 雀士ショーケース */
     .roster-grid {
@@ -474,7 +382,7 @@
     #solo-next, #host-btn { background: linear-gradient(180deg, #328c64, #1e5c41); }
     #buzz-btn { background: linear-gradient(180deg, #d84938, #992619); }
 
-    /* 外周だけの集中線＆衝撃波（中央の牌・テキストを塞がない） */
+    /* 外周だけの集中線＆衝撃波 */
     .speed-lines {
       display: none;
       position: fixed;
@@ -539,7 +447,7 @@
       100% { transform: translate(-50%, -95%) scale(1.08); opacity: 0; }
     }
 
-    /* カットイン＆ソロ正解キメ演出（枠なし・光の帯＋透過キャラ） */
+    /* カットイン＆ソロ正解キメ演出 */
     .cutin-overlay, .solo-fx-overlay {
       display: none;
       position: fixed;
@@ -661,18 +569,6 @@
     </div>
 
     <section id="lobby-panel">
-      <div class="char-stage char-P1" id="char-stage">
-        <div class="stage-info">
-          <div class="stage-tag" id="stage-tag">P1 STAGE</div>
-          <div class="stage-name" id="stage-name">鷹（P1）</div>
-          <div class="stage-line" id="stage-line">「一閃で待ちを射抜く」</div>
-          <div class="stage-hint">キャラをクリックすると踏み込みポーズ。連続正解でピッチ上昇＆フィーバー演出が発動！</div>
-        </div>
-        <div class="stage-actor-wrap">
-          <img class="stage-actor" id="stage-actor" src="/assets/hawk_flying.png" alt="選択中キャラ">
-        </div>
-      </div>
-
       <div class="roster-grid" id="roster-grid">
         <div class="roster-card active" data-char="P1">
           <img id="roster-img-P1" src="/assets/hawk_icon.png" alt="鷹">
@@ -838,7 +734,6 @@
     const CHAR_FILES = {
       P1: {
         icon: "hawk_icon.png",
-        stage: "hawk_flying.png",
         cutin: "hawk_cutin.png",
         victory: "hawk_win.png",
         label: "鷹",
@@ -848,7 +743,6 @@
       },
       P2: {
         icon: "cat_icon.png",
-        stage: "cat.png",
         cutin: "cat_cutin.png",
         victory: "cat_win.png",
         label: "猫",
@@ -858,7 +752,6 @@
       },
       P3: {
         icon: "panda_icon.png",
-        stage: "panda.png",
         cutin: "panda_cutin.png",
         victory: "panda_win.png",
         label: "パンダ",
@@ -1100,26 +993,6 @@
       triggerScreenShake._t = setTimeout(() => wrap.classList.remove("shake", "flash-red"), 480);
     }
 
-    function triggerStagePose() {
-      const actor = document.getElementById("stage-actor"); if (!actor) return;
-      actor.classList.remove("pose-hit"); void actor.offsetWidth; actor.classList.add("pose-hit");
-      clearTimeout(triggerStagePose._t);
-      triggerStagePose._t = setTimeout(() => actor.classList.remove("pose-hit"), 600);
-    }
-
-    function syncCharStage(pid) {
-      const info = CHAR_FILES[pid] || CHAR_FILES.P1;
-      const stage = document.getElementById("char-stage"), actor = document.getElementById("stage-actor");
-      stage.classList.remove("char-P1", "char-P2", "char-P3"); stage.classList.add(`char-${pid}`);
-      document.getElementById("stage-tag").textContent = `${pid} STAGE`;
-      document.getElementById("stage-name").textContent = `${info.label}（${pid}）`;
-      document.getElementById("stage-line").textContent = info.quote;
-      const stageUrl = resolvePlayerAsset(pid, "stage") || resolvePlayerAsset(pid, "victory") || resolvePlayerAsset(pid, "icon");
-      if (stageUrl) { actor.alt = info.label; loadTransparentAsset(stageUrl, actor); }
-      triggerStagePose();
-    }
-    document.getElementById("stage-actor").onclick = () => { triggerStagePose(); playCutinSE(document.getElementById("solo-char").value || "P1"); };
-
     function triggerSoloCorrectCutin(pid) {
       const info = CHAR_FILES[pid] || CHAR_FILES.P1;
       const overlay = document.getElementById("solo-fx-overlay"), card = document.getElementById("solo-fx-card"), img = document.getElementById("solo-fx-img");
@@ -1158,7 +1031,6 @@
           if (pid === "P3") sub.textContent = u ? "解放済み" : "🔒 どちらかのモードで50位以内";
         }
       }
-      syncCharStage(charVal);
     }
 
     for (const card of document.querySelectorAll(".roster-card")) {
